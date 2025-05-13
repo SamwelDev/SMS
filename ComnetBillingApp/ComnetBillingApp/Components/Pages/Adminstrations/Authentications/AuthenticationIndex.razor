@@ -1,0 +1,80 @@
+﻿@page "/administration"
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Administration</PageTitle>
+
+<div class="px-3 py-4" style="background-color: #f5f7fa;">
+    <div class="d-md-flex justfy-content-center">
+        <div class="card bg-transparent border-0 text-center" style="height: 45vh !important; width: 13vw;">
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <div class="nav-link text-decoration-none @(ShowAuthenticationPage == true ? "Active" : "")" aria-current="page" role="button" @onclick="ViewAuthenticationPage">
+                        <div class="rounded d-flex align-items-center @(ShowAuthenticationPage == true ? "bg-white border py-2 fw-medium" : "")">
+                            <div class="bg-primary rounded-end-5 p-0 m-0 @(ShowAuthenticationPage == true ? "" : "d-none")" style="width: 3px; height: 24px;"></div>
+                            <div class="text-center p-1"><p class="ps-3 p-0 m-0"><i class="me-2 @(ShowAuthenticationPage == true ? "bi-shield-slash-fill" : "bi-shield-slash")"></i>Authentications</p></div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <div class="nav-link text-decoration-none @(ShowConfigurationPage == true ? "Active" : "")" role="button" @onclick="ViewConfigurationPage">
+                        <div class="rounded d-flex align-items-center @(ShowConfigurationPage == true ? "bg-white border py-2 fw-medium" : "")">
+                            <div class="bg-primary rounded-end-5 p-0 m-0 @(ShowConfigurationPage == true ? "" : "d-none")" style="width: 3px; height: 24px;"></div>
+                            <div class="text-center p-1"><p class="ps-3 p-0 m-0"><i class="me-2 @(ShowConfigurationPage == true ? "bi-gear-fill" : "bi-gear")"></i>Configuration</p></div>
+                        </div>
+                    </div>
+                </li>
+             </ul>
+        </div>
+        <div class="justify-content-center pt-2">
+            <div class="border bg-white rounded ms-3 d-md-flex py-3" style="max-height: 100vh !important; width: 70.5vw;">
+                @if (ShowAuthenticationPage)
+                {
+                    <ComnetBillingApp.Components.Pages.Adminstrations.Authentications.RolePermissions.AuthPages />
+                }
+                else if (ShowConfigurationPage)
+                {
+                    <ComnetBillingApp.Components.Pages.Adminstrations.Configurations.ConfigurationIndex />
+                }
+               
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+@code {
+    bool ShowAuthenticationPage = true;
+    bool ShowConfigurationPage = false;
+    bool ShowOthersPage = false;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ShowAuthenticationPage = true;
+    }
+
+    private void ViewAuthenticationPage()
+    {
+        ShowAuthenticationPage = true;
+        ShowConfigurationPage = false;
+        ShowOthersPage = false;
+    }
+
+    private void ViewConfigurationPage()
+    {
+        ShowConfigurationPage = true;
+        ShowAuthenticationPage = false;
+        ShowOthersPage = false;
+    }
+
+    private void ViewOthersPage()
+    {
+        ShowOthersPage = true;
+        ShowConfigurationPage = false;
+        ShowAuthenticationPage = false;
+    }
+}

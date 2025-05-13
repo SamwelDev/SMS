@@ -1,0 +1,424 @@
+﻿@page "/sites"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+
+@rendermode InteractiveServer
+
+
+<PageTitle>Comnet · Site List</PageTitle>
+<ComnetBillingApp.Components.Layout.PageHeader Title="Site Page" SubTitle="@SubTtile" Description="Use this page to manage sites" />
+
+<div>
+    @if (ShowLoader)
+    {
+        <ComnetBillingApp.Components.Layout.DataLoader/>
+    }
+    else
+    {
+        <div class="px-5 py-5">
+
+            <div class="p-3">
+                
+
+                <hr />
+                <div>
+
+                    <div class="row mb-3">
+                        <div class="col">
+                            <div class="d-flex align-items-center">
+                                Sites per page:
+                                <select class="form-select ms-1" @bind="@pagination.ItemsPerPage" style="max-width: 200px !important">
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="d-flex justify-content-end align-items-center">
+                                <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px !important" @bind="SearchCriteria" placeholder="Search Site" />
+                                <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end" @onclick="FilterData"><i class="bi-search"></i></button>
+                                <div class="btn-group ms-1">
+                                    <button type="button" class="btn btn-secondary dropdown-toggle rounded-0 rounded-end" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi-calendar-date"></i> Date
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-dark" style="width: 300px; min-width: 300px !important;">
+                                        <div class="p-3">
+                                            <div class="mb-3">
+                                                <label for="fromDate" class="form-label">From</label>
+                                                <input type="date" class="form-control" @bind="@FromDate" max="@ToDate.ToString("dd-MM-yyyy")" id="fromDate" placeholder="From" />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="toDate" class="form-label">To</label>
+                                                <input type="date" class="form-control" @bind="@ToDate" max="@FromDate.ToString("dd-MM-yyyy")" id="toDate" placeholder="To" />
+                                            </div>
+                                            <hr />
+                                            <button type="button" class="btn btn-primary" @onclick="FilterDate"><i class="bi-filter"></i> Apply Filter</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <QuickGrid Class="table table-striped list-table table-sm border align-middle" Items="Sites" Pagination="@pagination">
+                        <PropertyColumn Property="site => site.PlotNumber" Title="Plot Number" />
+                        <PropertyColumn Property="site => site.Street" Title="Street" />
+                        <PropertyColumn Property="site => site.Shehia" Title="Shehia" />
+                        <PropertyColumn Property="site => site.District" Title="District" />
+                        <PropertyColumn Property="site => site.Region" Title="Region" />
+
+                        <TemplateColumn Context="site" Class="text-end">
+                            <button type="button" class="btn btn-secondary bg-opacity-10 btn-sm" title="View" @onclick="(() => OpenSiteProfile(site.Id))">
+                                <i class="bi bi-eye fs-5"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary bg-opacity-10 btn-sm" title="Edit" @onclick="(() => ToggleOffcanvas(site.Id))" data-bs-toggle="offcanvas" data-bs-target="#editOffcanvas">
+                                <i class="bi bi-pencil fs-5"></i>
+                            </button>
+                        </TemplateColumn>
+                    </QuickGrid>
+                    <Paginator State="@pagination" />
+
+
+                </div>
+
+            </div>
+
+
+
+        </div>
+
+    }
+</div>
+
+<div class="offcanvas offcanvas-bottom @(isOffcanvasEditOpen ? "show" : "")" tabindex="-1" id="offcanvasEdit" aria-labelledby="offcanvasEditLabel"
+     style="visibility: @(isOffcanvasEditOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasEditLabel"><i class="bi bi-pencil-square me-2"></i>Edit Site</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvasEdit" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+        <div class="container">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <EditForm method="post" Model="Site" OnValidSubmit="UpdateSite" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <input type="hidden" name="Site.Id" value="@Site.Id" />
+
+                        <div class="col-md-6">
+                         <div class="form-floating mb-3">
+                          <InputSelect id="CustomerId" @bind-Value="Site.CustomerId" class="@($"form-select {(Site.CustomerId == 0 ? "is-invalid" : "is-valid")}")">
+                                        <option value="0" selected>choose..</option>
+                                        @foreach (var customer in CustomerList)
+                                        {
+                                            <option value="@customer.Key">@customer.Value</option>
+                                        }
+                                        
+                          </InputSelect>
+                          <label class="form-label">Inquiry</label>
+                          <ValidationMessage For="() => Site.CustomerId" class="text-danger"/>
+                        </div>
+
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="plotnumber" @bind-Value="Site.PlotNumber" class="form-control border-secondary" placeholder="Plot Number" />
+                            <label for="plotnumber" class="form-label">Plot Number:</label>
+                            <ValidationMessage For="() => Site.PlotNumber" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="street" @bind-Value="Site.Street" class="@(string.IsNullOrEmpty(Site.Street) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Street" />
+                            <label for="street" class="form-label">Street:</label>
+                            <ValidationMessage For="() => Site.Street" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="shehia" @bind-Value="Site.Shehia" class="form-control border-secondary" placeholder="Shehia"/>
+                            <label for="shehia" class="form-label">Shehia:</label>
+                            <ValidationMessage For="() => Site.Shehia" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="district" @bind-Value="Site.District" class="@(string.IsNullOrEmpty(Site.District) ? "form-control is-invalid" : "form-control is-valid")" placeholder />
+                            <label for="district" class="form-label">District:</label>
+                            <ValidationMessage For="() => Site.District" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="region" @bind-Value="Site.Region" class="@(string.IsNullOrEmpty(Site.Region) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Region" />
+                            <label for="region" class="form-label">Region:</label>
+                            <ValidationMessage For="() => Site.Region" class="text-danger" />
+                        </div>
+
+                        <hr />
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi-save"></i> Save Changes</button>
+                            <button type="button" class="btn btn-danger" @onclick="CloseOffcanvasEdit" data-bs-dismiss="offcanvas"><i class="bi-x-lg"></i> Cancel</button>
+                        </div>
+                    </EditForm>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasProfile" aria-labelledby="offcanvasProfileLabel"
+     style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasProfileLabel"><i class="bi-view-stacked"></i>View Details</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+    
+        <div class="">
+            <div class="col">
+                <div class="card shadow p-3">
+
+                     <div>
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi bi-calendar-check fs-1"></i><br />
+                                        Issued Date<br />
+                                        <strong class="ms-1">@site.RecordedDate.ToString("F")</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi bi-person-circle fs-1"></i><br />
+                                        Inquiry Name<br />
+                                        <strong class="ms-1">@site.Customer?.Name</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-house fs-1"></i><br />
+                                        Plot Number<br />
+                                        <strong class="ms-1">@site.PlotNumber</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-file-earmark icon fs-1"></i><br />
+                                        Street<br />
+                                        <strong class="ms-1">@site.Street</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi bi-person-badge-fill fs-1"></i><br />
+                                        PreparedBy<br />
+                                        <strong class="ms-1">@site.RecordedById</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi bi-person-badge-fill fs-1"></i><br />
+                                        PostedBy<br />
+                                        <strong class="ms-1">@site.RecordedById</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-map fs-1"></i><br />
+                                        Shehia<br />
+                                        <strong class="ms-1">@site.Shehia</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-building fs-1"></i><br />
+                                        District<br />
+                                        <strong class="ms-1">@site.District</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-geo-alt fs-1 "></i><br />
+                                        Region<br />
+                                        <strong class="ms-1">@site.Region</strong>
+                                    </td>
+                                </tr>
+
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-compass fs-1"></i><br />
+                                        Latitude<br/>
+                                        <strong class="ms-1">@site.Latitude</strong>
+                                    </td>
+
+                                    <td class="text-center py-3">
+                                        <i class="bi-compass fs-1"></i><br />
+                                        Longitude<br />
+                                        <strong class="ms-1">@site.Longitude</strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                 </div>
+            </div>
+@*               <div class="col col-md-8">
+                <h5 class="fst-italic text-black"> Summary of Site</h5>
+                <hr />
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-summary" role="tabpanel" aria-labelledby="nav-summary-tab" tabindex="0">
+                        <SiteSummaryPage Id=@Id />
+                    </div>
+                              
+                </div>
+
+            </div>
+ *@
+        </div>
+    </div>
+</div>
+
+
+
+@* @if (ShowCreateSite)
+{
+    <Create OnClosePage="CloseSiteDialogs" />
+}
+ *@
+@* @if (ShowEditSite)
+{
+    <Edit OnClosePage="CloseSiteDialogs" Id="@SelectedSiteId"/>
+}
+ *@
+@code {
+    [SupplyParameterFromForm]
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    public Site? Site { get; set; } = new();
+    Site? site { get; set; } = new();
+
+    IQueryable<Site>? Sites;
+
+    public int Id { get; set; }
+    Dictionary<int, string>? CustomerList;
+
+    List<Site> SitesList = new();
+    bool ShowCreateSite = false;
+    bool ShowEditSite = false;
+    bool ShowSiteProfile = false;
+    int SelectedSiteId;
+    Site SelectedSite = new();
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    bool ShowLoader = false;
+    bool isOffcanvasEditOpen = false;
+    bool isOffcanvasVisible = false;
+    bool isOffcanvasProfileOpen = false;
+    bool isOffcanvasOpen = false;
+
+    DateTime FromDate;
+    DateTime ToDate;
+
+
+    String? SearchCriteria;
+    string SubTtile = "- All";
+
+    protected override void OnInitialized()
+    {
+        FromDate = DateTime.UtcNow.AddHours(3).Date;
+        ToDate = DateTime.UtcNow.AddHours(3).Date;
+
+        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        Sites = DB.Sites;
+        Site ??=  DB.Sites.FirstOrDefault(x=> x.Id == Id);
+    }
+
+    private void AddNewSite()
+    {
+        ShowCreateSite = true;
+
+    }
+
+    private void CloseSiteDialogs()
+    {
+        ShowCreateSite = false;
+        ShowEditSite = false;
+        ShowSiteProfile = false;
+    }
+    private void EditSite(Site site)
+    {
+        SelectedSite = site;
+        ShowEditSite = true;
+
+    }
+
+    private void OpenSiteProfile(int siteId)
+    {
+        site = DB.Sites.FirstOrDefault(x => x.Id == siteId);
+        isOffcanvasOpen = true;
+    }
+    private void CloseOffcanvas()
+    {
+        isOffcanvasOpen = false;
+    }
+
+
+    private void FilterData()
+    {
+        ShowLoader = true;
+        try
+        {
+            if (SearchCriteria is not null && !string.IsNullOrEmpty(SearchCriteria))
+            {
+                string criteria = SearchCriteria.ToLower();
+                Sites = DB.Sites.Where(x => x.Region!.ToLower().Contains(criteria) || x.District!.ToLower().Contains(criteria));
+                Console.WriteLine(criteria);
+               /// ShowLoader = false;
+            }
+
+        }
+        catch(Exception e)
+        {
+        }
+
+
+
+    }
+    private void ToggleOffcanvas(int siteId)
+    {
+        Site = DB.Sites.FirstOrDefault(x => x.Id == siteId);
+        isOffcanvasEditOpen = !isOffcanvasEditOpen;
+
+    }
+
+    private void CloseOffcanvasEdit()
+    {
+        isOffcanvasEditOpen = false;
+    }
+    private async Task UpdateSite()
+    {
+        DB.Attach(Site!).State = EntityState.Modified;
+
+        try
+        {
+            await DB.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!SiteExists(Site!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/sites");
+    }
+    private bool SiteExists(int id)
+    {
+        return DB.Sites.Any(e => e.Id == id);
+    }
+
+    private async Task FilterDate()
+    {
+        ShowLoader = true;
+        await Task.Delay(1);
+        Sites = DB.Sites.Include(x => x.Customer).Where(x => x.RecordedDate >= FromDate && x.RecordedDate <= ToDate);
+        ShowLoader = false;
+
+
+
+    }
+}

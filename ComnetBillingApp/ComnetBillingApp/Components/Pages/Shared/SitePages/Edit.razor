@@ -1,0 +1,131 @@
+﻿@page "/sites/edit"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+
+<div class="offcanvas offcanvas-bottom @(isOffcanvasEditOpen ? "show" : "")" tabindex="-1" id="offcanvasEdit" aria-labelledby="offcanvasEditLabel"
+     style="visibility: @(isOffcanvasEditOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasEditLabel"><i class="bi bi-pencil-square me-2"></i>Edit Site</h5>
+        <button type="button" class="btn-close" @onclick="ClosePage" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+        <div class="container">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <EditForm method="post" Model="Site" OnValidSubmit="UpdateSite" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <input type="hidden" name="Site.Id" value="@Site.Id" />
+
+                        <div class="form-floating mb-3">
+                            <InputText id="plotnumber" @bind-Value="Site.PlotNumber" class="form-control" placeholder="Plot Number" />
+                            <label for="plotnumber" class="form-label">Plot Number:</label>
+                            <ValidationMessage For="() => Site.PlotNumber" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="street" @bind-Value="Site.Street" class="form-control" placeholder="Street" />
+                            <label for="street" class="form-label">Street:</label>
+                            <ValidationMessage For="() => Site.Street" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="shehia" @bind-Value="Site.Shehia" class="form-control" placeholder="Shehia" />
+                            <label for="shehia" class="form-label">Shehia:</label>
+                            <ValidationMessage For="() => Site.Shehia" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="district" @bind-Value="Site.District" class="form-control" placeholder />
+                            <label for="district" class="form-label">District:</label>
+                            <ValidationMessage For="() => Site.District" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="region" @bind-Value="Site.Region" class="form-control" placeholder="Region" />
+                            <label for="region" class="form-label">Region:</label>
+                            <ValidationMessage For="() => Site.Region" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-2">
+                            <InputNumber id="latitude" @bind-Value="Site.Latitude" class="form-control" placeholder="Latitude" />
+                            <label for="latitude" class="form-label">Latitude:</label>
+                            <ValidationMessage For="() => Site.Latitude" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-2">
+                            <InputNumber id="longitude" @bind-Value="Site.Longitude" class="form-control" placeholder="Longitude" />
+                            <label for="longitude" class="form-label">Longitude:</label>
+                            <ValidationMessage For="() => Site.Longitude" class="text-danger" />
+                        </div>
+                        <hr />
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi-save"></i> Save Changes</button>
+                            <button type="button" class="btn btn-danger" @onclick="ClosePage" data-bs-dismiss="offcanvas"><i class="bi-x-lg"></i> Cancel</button>
+                        </div>
+                    </EditForm>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+
+    [Parameter] public Site Site { get; set; } = new();
+
+    // [SupplyParameterFromForm]
+    //Site? Site { get; set; }
+    Dictionary<int, string>? CustomerList;
+    bool isOffcanvasEditOpen = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        // Site ??= await DB.Sites.Where(x => x.Id == Id).FirstOrDefaultAsync();
+        //Site = await DB.Sites.Where(x => x.Id == Id).FirstOrDefaultAsync();
+
+        if (Site is null)
+        {
+            NavigationManager.NavigateTo("/site");
+        }
+        isOffcanvasEditOpen = true;
+        ClosePage();
+    }
+
+
+    private async Task UpdateSite()
+    {
+        DB.Attach(Site!).State = EntityState.Modified;
+
+        try
+        {
+            await DB.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!SiteExists(Site!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                //throw;
+            }
+        }
+
+        await DB.SaveChangesAsync();
+    }
+
+    private bool SiteExists(int id)
+    {
+        return DB.Sites.Any(e => e.Id == id);
+    }
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+}

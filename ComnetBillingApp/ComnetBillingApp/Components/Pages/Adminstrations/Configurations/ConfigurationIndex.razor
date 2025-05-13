@@ -1,0 +1,139 @@
+﻿@inject ApplicationDbContext DB
+@rendermode InteractiveServer
+
+
+<div class="py-5 px-5">
+
+    <div>
+        <h3 class="fw-lighter"><i class="bi-geo-alt"></i>Manage Zones</h3>
+       <h4 class="fw-lighter fst-italic">Add or Edit zone in this section</h4>
+     </div>
+    <hr />
+
+    <div class="border-0 bg-white rounded ms-1 d-md-flex py-3 pt-3" style="max-height: 80vh !important; width: 65.5vw;">
+        <table class="table align-middle">
+            <thead>
+                    @if (ShowAddZone)
+                    {
+                        <tr>
+                            <th>
+                                <input type="text" class="form-control" @bind="ZoneInput.Name" placeholder="Enter new zone"/>
+                            </th>
+                            <th>
+                                <button class="btn btn-success " type="button" title="Save" @onclick="AddZone"><i class="bi-save">Save</i></button>
+                                <button class="btn btn-outline-danger text-danger" type="button" title="Cancel" @onclick="CloseDialog"><i class="bi-x-lg"></i>Cancel</button>
+                            </th>
+                    </tr>
+                }else
+                {
+                    <tr class="text-end">
+                        <th colspan="100%" class="text-end" style="padding-right: 0; text-align: right;">
+                            <button class="btn btn-primary py-1 px-2" style="float: right;">
+                                <i class="bi-plus" title="Add Zone" @onclick="OpenZone"></i>
+                            </button>
+                        </th>
+                    </tr>
+
+                }
+                <tr class="border border-bottom">
+                    <th class="fs-6 fw-bold">Name</th>
+                    <th class="fs-6 text-end ps-3">Action</th>
+                </tr>
+            </thead>
+            <tbody class="border">
+                @foreach(var data in ZoneList)
+                {
+                    @if(ShowEditZone &&SelectedZone.Id == data.Id){
+                        <tr class=" border-top">
+                            <td ><input type="text" class="form-control" @bind="data.Name"/></td>
+                            <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-success btn-sm" title="Save" @onclick="AddNewChanges"><i class="bi-save"></i></button>
+                                <button class="btn btn-outline-secondary text-danger btn-sm" type="button" title="cancel" @onclick="CloseEditZone"><i class="bi-x-lg"></i></button>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td class="@(SelectedZone.Id == data.Id && ShowEditZone == true ? "bg-danger bg-opacity-25" : "")">@data?.Name?.ToUpper()</td>
+                            <td class="text-end  text-nowrap @(SelectedZone.Id == data.Id && ShowEditZone == true ? "bg-danger bg-opacity-25" : "")">
+                                <button type="button" class="btn  bg-opacity-10 btn-sm text-decoration-none" title="Edit" @onclick="(() => EditSelectedZone(data))"><i class="bi-pencil"></i></button>
+                            </td>
+                             
+                        </tr>
+                       
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    List<Zone> ZoneList = new();
+    Zone SelectedZone = new();
+    Zone ZoneInput = new();
+
+    bool ShowAddZone = false;
+    bool ShowEditZone = false;
+    bool ShowDeleteZone = false;
+
+    string Previous = string.Empty;
+    protected override void OnInitialized()
+    {
+        ZoneList = DB.Zones.ToList();
+    }
+    private void CloseDialog()
+    {
+        ShowAddZone = false;
+    }
+    private void OpenZone()
+    {
+        ShowAddZone = true;
+    }
+    private void EditSelectedZone(Zone zone)
+    {
+        SelectedZone = zone;
+        ShowEditZone = true;
+        Previous = SelectedZone.Name ?? "";
+    }
+    private void DeleteSelectedZone(Zone zones)
+    {
+        SelectedZone = zones;
+        ShowDeleteZone = true;
+    }
+    private void CloseEditZone()
+    {
+        ShowEditZone = false;
+    }
+
+    private async Task AddNewChanges()
+    {
+        try
+        {
+            DB.Zones.Add(SelectedZone);
+            await DB.SaveChangesAsync();
+        }
+        catch(Exception)
+        {
+            //throw;
+        }
+        CloseEditZone();
+
+
+    }
+    private void AddZone()
+    {
+        try
+        {
+            DB.Zones.Add(ZoneInput);
+            DB.SaveChanges();
+            StateHasChanged();
+        }
+        catch (Exception)
+        {
+            //throw;
+        }
+        CloseDialog();
+    }
+}

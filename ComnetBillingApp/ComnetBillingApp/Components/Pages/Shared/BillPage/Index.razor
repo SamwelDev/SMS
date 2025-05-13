@@ -1,0 +1,214 @@
+﻿@page "/bill"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Create Bills</PageTitle>
+
+<ComnetBillingApp.Components.Layout.PageHeader Title="Daily Bills" Description="Collection of daily bills for Physical Installation service per Inquiry" />
+<hr />
+
+<div class="p-3 pt-0">
+    <div class="p-3 container shadow">
+   
+        <div class="d-flex mb-2 mt-2">
+            <p class="lead p-0 m-0"><i class="bi-calendar"> </i> @DateTime.Now.ToLongDateString() Receiving Register</p>
+        </div>
+        <hr />
+
+        <div class="mt-3">
+            <EditForm method="post" Model="Bill" OnValidSubmit="HandleValidSubmit" FormName="Create" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="row g-3">
+
+                    @if (Inquirycounter < 1)
+                    {
+
+                        <div class="alert alert-danger border-success-subtle" role="alert">
+
+                            <div class="d-flex">
+                                <p class="m-0 pe-2"><i class="bi-exclamation-circle fs-4 me-2"></i>Oops no inquiry complete surveyed in this current month (<strong>@CreatedDate.ToString("D")</strong>)</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col col-md-6 mb-1">
+                            <div class="form-floating">
+                                <InputSelect id="CustomerId" @bind-Value="Bill.CustomerId" class="@($"form-select {(Bill.CustomerId == 0 ? "is-invalid" : "is-valid")}")">
+                                    <option value="0" selected>Choose...</option>
+                                    @foreach (var customer in CustomerList)
+                                    {
+                                        <option value="@customer.Key">@customer.Value.Name</option>
+                                    }
+                                </InputSelect>
+                                <label for="CustomerId">Inquiry List:</label>
+                            </div>
+                        </div>
+
+                    }
+
+                    <div class="col col-md-6 mb-1">
+                        <div class="form-floating">
+                            <InputSelect id="ServiceId" @bind-Value="Bill.ServiceId" class="form-select border-secondary">
+                                <option value="0" selected>select..</option>
+                                @foreach (var service in ServiceList)
+                                {
+                                    <option value="@service.Key">@service.Value</option>
+                                }
+                            </InputSelect>
+                            <label for="ServiceId">Service:</label>
+                        </div>
+
+                    </div>
+
+                    <div class="col col-md-12 mb-1">
+                        <div class="form-floating">
+                            <InputNumber id="AmountDue" @bind-Value="Bill.AmountDue" class="@($"form-control {(Bill.AmountDue == 0? "is-invalid" : "is-invalid")}")" placeholder="Amount Due" />
+                            <label for="AmountDue">Installation Amount:</label>
+                        </div>
+
+                    </div>
+
+                    <div class="col col-md-6 mb-1">
+                        <div class="form-floating">
+                            <InputDate id="DueDate" @bind-Value="Bill.DueDate" class="form-control" disabled />
+                            <label for="DueDate"> Issued Date:</label>
+                        </div>
+
+                    </div>
+
+                    <div class="col col-md-6 mb-1">
+                        <div class="form-floating">
+                            <InputText id="ReferenceNumber" @bind-Value="Bill.ReferenceNumber" class="@(string.IsNullOrEmpty(Bill.ReferenceNumber) && !isFormValid ? "form-control is-invalid" : "form-control")" placeholder="Reference Number" disabled />
+                            <label for="ReferenceNumber">Reference Number:</label>
+                        </div>
+
+                    </div>
+
+                    <div class="col col-md-12 mb-1">
+                        <div class="form-floating">
+                            <InputSelect class="@($"form-select {(Bill.InvoicingSystemModeId == 0 ? "is-invalid" : "is-valid")}")" @bind-Value="Bill.InvoicingSystemModeId" placeholder="Invoicing System Mode">
+                                <option value="0" selected>select..</option>
+                                @foreach (var data in InvoicingModes)
+                                {
+                                    <option value="@data.Key">@data.Value</option>
+                                }
+                            </InputSelect>
+                            <label for="InvoicingSystemModeId">Invoicing System Mode:</label>
+
+                        </div>
+                    </div>
+
+                    <div class="col col-md-12 mb-1">
+                        <div class="form-floating">
+                            <InputSelect id="PaymentModeId" @bind-Value="Bill.PaymentModeId" class="form-select border-secondary">
+                                <option value="0" selected>select...</option>
+                                @foreach (var paymentMode in PaymentModes)
+                                {
+                                    <option value="@paymentMode.Key">@paymentMode.Value</option>
+                                }
+                            </InputSelect>
+                            <label for="PaymentModeId">Payment Mode:</label>
+                        </div>
+
+
+                    </div>
+
+                    <div class="form-group mb-2 mb-1">
+                        <InputCheckbox id="IsPaid" @bind-Value="Bill.IsPaid" class="form-check-input" />
+                        <label for="isApproved" class="form-check-label">Is Approved?</label>
+                    </div>
+                    <hr />
+                    <div class="col-md-12 mb-1">
+                        <div class="col text-center text-xl-end">
+                            <button type="submit" class="btn btn-primary shadow shadow-sm" onclick="@(!isFormValid)"><i class="bi-save me-2"></i>Process</button>
+                            <button type="button" class="btn btn-danger shadow shadow-sm" @onclick="Cancel"><i class="bi-x-lg"></i>Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                
+            </EditForm>
+
+        </div>
+    </div>
+
+</div>
+
+@code{
+    Dictionary<int,string> ServiceList = new();
+    Dictionary<int,string> InvoicingModes = new();
+    Dictionary<int,Customer> CustomerList = new();
+    Dictionary<int,string> PaymentModes = new();
+    private bool isFormValid = false;
+    [SupplyParameterFromForm]
+    Bill Bill { get; set; } = new();
+    string? LoggedInUserId;
+
+    public DateTime CreatedDate;
+    string DisplayRange = "";
+    DateTime startedActDate = DateTime.Now;
+    DateTime endActDate = DateTime.Now.AddDays(6);
+    [Parameter] public int Inquirycounter { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Bill.DueDate = DateTime.Now;
+        Bill.RecordedDate = DateTime.Now;
+        CreatedDate = DateTime.Now.Date;
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            LoggedInUserId = user.Identity.Name;
+        }
+        Bill.RecordedById = LoggedInUserId;
+
+        Bill.ReferenceNumber = GenerateReferenceNo();
+
+
+        var startOfMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+        var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
+        DisplayRange = $"{startedActDate.ToString("MMM.dd.yyyy")} - {endActDate.ToString("MMM.dd.yyyy")}";
+
+        var completedCustomer = await DB.Schedules.Where(x => x.SurveyStatusId == 4).Select(x => x.CustomerId).Distinct().ToListAsync();
+        ServiceList = DB.Services.ToDictionary(x => x.Id, x => x.Name);
+        InvoicingModes = DB.InvoicingSystemModes.ToDictionary(x => x.Id, x => x.Name);
+        CustomerList = DB.Customers.Where(x => completedCustomer.Contains(x.Id)).Where(x => x.RecordedDate >= startOfMonth && x.RecordedDate <= endActDate).ToDictionary(x => x.Id);
+        Inquirycounter = CustomerList.Count;
+
+        PaymentModes = DB.PaymentModes.ToDictionary(x => x.Id, x => x.Name);
+    }
+    private async Task HandleValidSubmit()
+    {
+        DB.Bills.Add(Bill);
+        await DB.SaveChangesAsync();
+        Bill = new Bill();
+        isFormValid = true;
+        StateHasChanged();
+
+    }
+
+    private string GenerateReferenceNo()
+    {
+        return "REF-" + DateTime.UtcNow.ToString("mmDDyyyyHHmmss") + "-" + Guid.NewGuid().ToString().Substring(0, 6).ToUpper();
+    }
+    private void UpdateFormValidity()
+    {
+        isFormValid = Bill.CustomerId > 0 && Bill.ServiceId > 0 && !string.IsNullOrWhiteSpace(Bill.ReferenceNumber) && Bill.DueDate != default;
+    }
+    private void Cancel()
+    {
+        Bill.AmountDue = 0;
+        Bill = new Bill();
+        isFormValid = true;
+        StateHasChanged();
+
+    }
+}

@@ -1,0 +1,250 @@
+﻿@page "/customers"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · All Inquiries</PageTitle>
+<ComnetBillingApp.Components.Layout.PageHeader Title="Inquiry Page" SubTitle="@SubTitle" Description="Use this page to manage Inquiries" />
+
+<div>
+    @if (ShowLoader)
+    {
+        <ComnetBillingApp.Components.Layout.DataLoader/>
+    }
+    else
+    {
+        <div class="px-5 py-5">
+            <div class="p-3">
+               
+                <hr />
+
+                <div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <div class="d-flex align-items-center">
+                                Inquiries per page:
+                                <select class="form-select " @bind="@pagination.ItemsPerPage" style="max-width: 200px !important">
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="d-flex justify-content-end align-items-center ">
+                                @* Filter By:
+                            <select @onchange="OnStatusChanged" class="form-select" style="max-width:200px;">
+                            <option value="0">All</option>
+                            @foreach (var status in SurveyStatus)
+                            {
+                            <option value="@status.Key">@status.Value</option>
+                            }
+                            </select>
+                            *@
+                                <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px;" @bind="SearchCriteria" placeholder="Search inquiry" />
+                                <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end me-2" @onclick="FilterData"><i class="bi-search"></i></button>
+                                <div class="btn-group ms-1">
+                                    <button type="button" class="btn btn-secondary dropdown-toggle rounded-0 rounded-end" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi-calendar-date"></i> Date
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-dark" style="width: 300px; min-width: 300px !important;">
+                                        <div class="p-3">
+                                            <div class="mb-3">
+                                                <label for="fromDate" class="form-label">From</label>
+                                                <input type="date" class="form-control" @bind="@FromDate" max="@ToDate.ToString("dd-MM-yyyy")" id="fromDate" placeholder="From" />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="toDate" class="form-label">To</label>
+                                                <input type="date" class="form-control" @bind="@ToDate" max="@FromDate.ToString("dd-MM-yyyy")" id="toDate" placeholder="To" />
+                                            </div>
+                                            <hr />
+                                            <button type="button" class="btn btn-primary" @onclick="FilterDate"><i class="bi-filter"></i> Apply Filter</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @*                        // <button type="button" class="btn btn-primary text-white rounded-5" title="Add New Customer" style="height:40px;" @onclick="AddNewCustomer"><i class="bi bi-plus text-white"></i></button>
+                            *@
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <QuickGrid Class="table table table-striped list-table table-sm border align-middle" Items="Customers" Pagination="@pagination">
+                    <PropertyColumn Property="customer => customer.Name" Title="Name" />
+                    <PropertyColumn Property="customer => customer.ContactPerson" Title="Contact Person" />
+                    <PropertyColumn Property="customer => customer.PrimaryEmail" Title=" Email" />
+                    <PropertyColumn Property="customer => customer.PrimaryPhone" Title=" Phone" />
+                    <PropertyColumn Property="customer => customer.City" Title="City" />
+                    <TemplateColumn Context="customer" Title="Type">
+                        <div>@customer.CustomerType?.Name</div>
+                    </TemplateColumn>
+
+                    <TemplateColumn Context="customer" Class="text-end text-nowrap">
+                        <button type="button" class="btn btn-secondary bg-opacity-10 btn-sm" title="View" @onclick="(() => OpenCustomerProfile(customer))"><i class="bi bi-eye fs-5"></i></button>
+                        <button type="button" class="btn btn-primary bg-opacity-10 btn-sm" title="Edit" @onclick="(() => EditCustomer(customer))"><i class="bi bi-pencil fs-5"></i></button>
+                    </TemplateColumn>
+                </QuickGrid>
+                <Paginator State="@pagination" />
+            </div>
+
+
+
+        </div>
+
+    }
+</div>
+
+
+
+
+@* @if (ShowCreateCustomers)
+{
+    <Create OnClosePage="CloseCustomerDialogs" />
+}
+ *@
+@if (ShowEditCustomer)
+{
+    <Edit OnClosePage="CloseCustomerDialogs" Customer=@SelectedCustomer />
+}
+
+@if (ShowCustomerProfile)
+{
+    <Details OnClosePage="CloseCustomerDialogs" Customer=@SelectedCustomer />
+}
+
+
+@code {
+    IQueryable<Customer>? Customers;
+    IQueryable<Customer>? StatusList;
+    List<Customer>? FilteredCustomers;
+    List<SurveyStatus>? SurveyStatuses;
+
+    Dictionary<int, string> SurveyStatus = new();
+    bool ShowCreateCustomers = false;
+    bool ShowEditCustomer = false;
+    bool ShowCustomerProfile = false;
+    Customer SelectedCustomer = new();
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    bool ShowLoader = false;
+    String? SearchCriteria;
+    int SelectedStatusId = 0; // Default 
+    bool isLoading = false;
+    bool _isLoadingCustomers = false;
+    DateTime FromDate;
+    DateTime ToDate;
+
+    string SubTitle = "- All";
+    string CurrentPage = "All";
+
+    protected override void OnInitialized()
+    {
+        FromDate = DateTime.UtcNow.AddHours(3).Date;
+        ToDate = DateTime.UtcNow.AddHours(3).Date;
+
+        Customers = DB.Customers.Include(x => x.CustomerType);
+        SurveyStatus = DB.SurveyStatuses.ToDictionary(x => x.Id, x => x.Name);
+        SurveyStatuses = DB.SurveyStatuses.ToList();
+        LoadCustomers();
+    }
+
+    private void LoadCustomers()
+    {
+        isLoading = true; 
+        try
+        {
+            if (SelectedStatusId == 0)
+            {
+                Customers = DB.Customers.Include(x => x.CustomerType);
+            }
+            else
+            {
+                Customers = DB.Customers.Include(x => x.CustomerType).Where(x => x.SurveyStatusId == SelectedStatusId);
+            }
+        }
+        finally
+        {
+            isLoading = false; 
+        }
+
+        Console.WriteLine(SelectedStatusId);
+    }
+
+    private void OnStatusChanged(ChangeEventArgs e)
+    {
+        SelectedStatusId = Convert.ToInt32(e.Value);
+        Console.WriteLine(SelectedStatusId);
+        LoadCustomers(); 
+    }
+
+
+
+    private void AddNewCustomer()
+    {
+        ShowCreateCustomers = true;
+    }
+
+    private void CloseCustomerDialogs()
+    {
+        ShowCreateCustomers = false;
+        ShowEditCustomer = false;
+        ShowCustomerProfile = false;
+    }
+    private void EditCustomer(Customer customer)
+    {
+        SelectedCustomer = customer;
+        ShowEditCustomer = true;
+    }
+    private void OpenCustomerProfile(Customer customer)
+    {
+        SelectedCustomer = customer;
+        ShowCustomerProfile = true;
+    }
+    private async Task FilterData()
+    {
+        ShowLoader = true;
+        try
+        {
+
+            if (!string.IsNullOrEmpty(SearchCriteria))
+            {
+                string criteria = SearchCriteria.ToLower();
+                Customers =  DB.Customers.Where(x => x.Name.ToLower().Contains(criteria) || x.City.ToLower().Contains(criteria));
+            }
+            else
+            {
+                Customers =DB.Customers.Include(x => x.City);
+            }
+        }
+        catch (Exception ex)
+        {
+
+        }
+        finally
+        {
+            ShowLoader = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+    private async Task FilterDate()
+    {
+        ShowLoader = true;
+        await Task.Delay(1);
+        Customers = DB.Customers.Include(x => x.CustomerType).Include(x => x.SurveyStatus).Where(x => x.RecordedDate >= FromDate && x.RecordedDate <= ToDate);
+
+    }
+
+    private void SwitchPageView( string page)
+    {
+        CurrentPage = page;
+        SubTitle = $"- {CurrentPage}";
+    }
+}
+

@@ -1,0 +1,138 @@
+﻿@page "/site"
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@using Microsoft.AspNetCore.Components.Forms
+@inject NavigationManager NavigationManager
+@using Microsoft.EntityFrameworkCore
+
+@inject IJSRuntime JSRuntime
+
+
+<div class="px-4">
+    <div class="w-100">
+        <div class="row  py-2 px-3">
+            <div class="col-12 col-md-6 col-xl-4">
+                <form method="post" class="mt-3">
+
+                    <div class="form-floating mb-3 flex-fill me-3">
+                        <input type="text" @bind="Site.Region" class="form-control " id="dataField" placeholder="Region" />
+                        <label asp-for="Address" class="control-label">Region</label>
+                    </div>
+
+                    <div class="form-floating mb-3 flex-fill me-3">
+                        <input type="text" @bind="Site.PlotNumber" class="form-control " id="dataField" placeholder="Plot Number" />
+                        <label asp-for="Address" class="control-label">Plot Number</label>
+                    </div>
+
+                    <div class="form-floating mb-3 flex-fill me-3">
+                        <input type="text" @bind="Site.Shehia" class="form-control" id="dataField" placeholder="Shehia" />
+                        <label class="control-label">Shehia</label>
+                    </div>
+
+                    <div class="form-floating mb-3 flex-fill me-3">
+                        <input @bind="Site.Longitude" type="number" class="form-control" id="longitude" placeholder="Longitude" readonly />
+                        <label asp-for="Longitude" class="control-label">Longitude</label>
+
+                    </div>
+                    <div class="form-floating mb-3 flex-fill me-3">
+                        <input @bind="Site.Latitude" type="number" class="form-control" id="latitude" placeholder="Latitude" readonly />
+                        <label class="control-label">Latitude</label>
+                    </div>
+                    <div class="form-group text-end">
+                        <a asp-page="Index" class="btn btn-danger rounded-1"><i class="bi-x"></i> Cancel</a>
+                        <button type="submit" class="btn btn-primary rounded-1"><i class="bi-save"></i> Save</button>
+                    </div>
+
+                </form>
+
+
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-8 p-2 mt-1 card">
+                <div class="card-body p-0 rounded-0">
+                    <div id="Map" style="width: 100%; height: 600px">
+                    </div>
+                    <div class="d-none alert alert-danger" id="ErrorMessage">
+                        <p><strong><i class="bi-info"></i>Error</strong> Could not load the map. Refresh the page to reload the map</p>
+                    </div>
+                </div>
+                <div class="card-arrow">
+                    <div class="card-arrow-top-left"></div>
+                    <div class="card-arrow-top-right"></div>
+                    <div class="card-arrow-bottom-left"></div>
+                    <div class="card-arrow-bottom-right"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    private IJSObjectReference module;
+    Dictionary<int, string> CustomerList = new();
+    string? SelectedSite;
+    Site Site { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        //base.OnInitialized();
+        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "./js/site.js");
+            StateHasChanged();
+        }
+
+    }
+    private async Task OnZoneSiteChanged(ChangeEventArgs args)
+    {
+        var selectedValue = args.Value.ToString();
+
+        if (args.Value != null)
+        {
+            SelectedSite = args.Value.ToString() ?? "";
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("updateMapWithZoneSite", SelectedSite);
+            }
+            catch (JSException ex)
+            {
+
+            }
+        }
+
+        if (!string.IsNullOrEmpty(selectedValue))
+        {
+            var nameToSearch = selectedValue.Trim().ToLower();
+
+            var location = DB.Locations
+                .FirstOrDefault(loc => loc.Name.ToLower() == nameToSearch);
+
+            if (location != null)
+            {
+                Console.WriteLine($"Mapped Location: {location.Name}, ID: {location.Id}");
+                //Site.LocationId = location.Id;
+            }
+            else
+            {
+                Console.WriteLine($"Location not found for: {selectedValue}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("No location selected.");
+        }
+
+        //Console.WriteLine($"Current LocationId: {customer.LocationId}");
+
+
+    }
+
+}

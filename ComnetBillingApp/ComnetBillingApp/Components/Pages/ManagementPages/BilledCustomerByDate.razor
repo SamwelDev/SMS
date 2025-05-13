@@ -1,0 +1,19 @@
+﻿@inject ApplicationDbContext DB
+
+<div class="px-3">
+    <div class="table table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <tr class="bi-cursor:pointer"> 
+                <th></th>
+                <th >Issued Date</th>
+                <th>customer Name</th>
+                <th>Reference Number</th>
+                <th>Amount</th>
+            </tr>
+        </table>
+    </div>
+</div>
+@code{
+    [Parameter] public DateTime StartDate { get; set; }
+    [Parameter] public DateTime EndDate { get; set; }
+}

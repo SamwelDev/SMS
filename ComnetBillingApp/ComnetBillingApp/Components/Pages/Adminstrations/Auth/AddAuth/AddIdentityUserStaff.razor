@@ -1,0 +1,230 @@
+﻿@using ComnetBillingApp.Services
+@using ComnetBillingApp.Services.Com
+@using Microsoft.AspNetCore.Identity
+@using System.Text
+@using Microsoft.AspNetCore.WebUtilities
+@inject UserManager<ApplicationUser> userManager
+@inject ApplicationDbContext AppDbContext
+@inject AuthenticationStateProvider AppAuthProvider
+@inject HelperService _appHelper
+@inject IConfiguration AppConfig
+@inject EmailSender AppMailSender
+
+
+@rendermode InteractiveServer
+
+<div class="card" style="max-height:54vh;">
+    <div class="card-body p-5 me-1 overflow-auto">
+        <div class="list-group">
+            @foreach (var data in TechniciaList)
+            {
+                if (!ArleadyRegisteredStaffsAsUsers.Contains(data.Email))
+                {
+                    <label class="list-group-item p-3  border-start-0 rounded-0 border-end-0">
+                        <div class="d-flex justify-content-between">
+                            <div class="d-flex">
+                                <input class="form-check-input me-1" type="checkbox" id="@data.Id" @bind-value="SelectedStaff.Id" @onclick="(() => ViewSelectedStaff(data))">
+                                <p class="p-0 m-0 ms-3">@data.Name</p>
+                            </div>
+                            <p class="p-0 m-0 opacity-75">@data.Email</p>
+                            <p class="p-0 m-0 opacity-75">@data.Phone</p>
+                        </div>
+
+
+                    </label>
+
+                }
+            }
+
+        </div>
+
+    </div>
+    <div class="p-3 border-top d-flex justify-content-between" style="position: sticky;">
+
+        <div class="me-4">
+            <small class="fw-medium">Selected technician</small>  
+            <div class="overflow-x-auto">
+                @foreach (var select in selectedPeople)
+                {
+                    <span class="badge rounded-pill shadow-sm bg-success text-light me-2 px-2">
+                        @select
+                    </span>
+                }
+            </div>
+          
+        </div>
+
+        <hr />
+
+        <div class="text-end text-nowrap mb-3 me-3">
+            <button type="button" class="btn btn-danger" @onclick="CancelCreateUser"><i class="bi-x-lg"></i> Cancel</button>
+            <button type="submit" class="btn btn-primary" @onclick="AddSelectedStaff"><i class="bi-save"></i> Save User</button>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public EventCallback OnSaveStaffUser { get; set; }
+    List<Staff> TechniciaList = new();
+    List<string> selectedStaff = new();
+    List<ApplicationUser> ApplicationUserList = new();
+    List<IdentityRole>? AppRole { get; set; }
+    ApplicationUser CurrentUser = new();
+
+    bool SelectAgentUser = false;
+    Staff SelectedStaff { get; set; } = new();
+    Staff? StaffstInput;
+    string values;
+    List<string> selectedPeople = new();
+    bool ShowMessage = false;
+    List<string> ArleadyRegisteredStaffsAsUsers = new();
+
+    int staffId;
+
+    protected override void OnInitialized()
+    {
+
+        var user = (Task.Run(() => AppAuthProvider.GetAuthenticationStateAsync()).Result).User;
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+        {
+            var id = user.Claims.First().Value;
+            CurrentUser = AppDbContext.ApplicationUsers
+            .FirstOrDefault(x => x.Id == id) ?? new();
+        }
+        TechniciaList = AppDbContext.Staffs.Where(x => x.IsActive == true).ToList();
+        SelectAgentUser = true;
+        ApplicationUserList = AppDbContext.ApplicationUsers.Where(x => x.IsDeleteApproved == false).Where(x => x.StaffId != null).ToList();
+
+        foreach (var staffuser in ApplicationUserList.Where(x => x.StaffId == staffId))
+        {
+            ArleadyRegisteredStaffsAsUsers.Add(staffuser.UserName);
+        }
+        CancelCreateUser();
+
+    }
+
+
+    private void ViewSelectedStaff(Staff staff)
+    {
+        staffId = staff.Id;
+
+        if (SelectAgentUser)
+        {
+            var UserName = staff.Email;
+
+            if (selectedPeople.Contains(UserName))
+            {
+                selectedPeople.Remove(UserName);
+            }
+            else
+            {
+                selectedPeople.Add(UserName);
+            }
+        }
+
+    }
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+    private async Task AddSelectedStaff()
+    {
+        var appuser = CreateUser();
+        var currentUser = (await AppAuthProvider.GetAuthenticationStateAsync()).User;
+        var currentUserId = currentUser.Claims.First().Value;
+        try
+        {
+            foreach (var userName in selectedPeople)
+            {
+                var existingUser = await AppDbContext.Users
+                               .FirstOrDefaultAsync(x => x.UserName == userName || x.Email == userName);
+                var selectedPersonPassword = _appHelper.GetRandomPassword(12);
+                var staff = await AppDbContext.Staffs.FirstOrDefaultAsync(x => x.Email == userName);
+                var selectedStaffId = staff!.Id;
+                var selectedStaffName = staff.Name;
+                var selectedStaffPhone = staff.Phone;
+                var selectedStaffEmail = staff.Email;
+                var rolename = staff.Name;
+                var selelctedPersonNomalizedEmail = staff.Email!.ToUpper();
+                var selectedPersonNomalizedUserName = userName!.ToUpper();
+                var selectedPersonFullName = selectedStaffName;
+
+                if (existingUser == null)
+                {
+                    var newAppUser = new ApplicationUser
+                        {
+
+                            StaffId = selectedStaffId,
+                            FullName = selectedPersonFullName,
+                            UserName = userName,
+                            Email = selectedStaffEmail,
+                            NormalizedUserName = selectedPersonNomalizedUserName,
+                            PhoneNumber = selectedStaffPhone,
+                            PasswordHash = selectedPersonPassword,
+                            NormalizedEmail = selelctedPersonNomalizedEmail,
+                            CreatedDate = DateTime.UtcNow.AddHours(3),
+                            CreatedByUserId = currentUserId,
+                            EmailConfirmed = true,
+                            LockoutEnabled = true,
+                            PhoneNumberConfirmed = true,
+                            UserStatusId = 1,
+                            AccessLevelId = 4,
+                            ZoneId = 1,
+                        };
+                    var password = "User@1234";
+                    var result = await userManager.CreateAsync(newAppUser, password);
+                    if (result.Succeeded)
+                    {
+                        var selectedApplicationRole = rolename;
+                        var UserId = await userManager.GetUserIdAsync(appuser);
+                        var roleAddResult = await userManager.AddToRoleAsync(newAppUser, selectedApplicationRole);
+                        var code = await userManager.GenerateEmailConfirmationTokenAsync(newAppUser);
+                        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+                        List<string> emails = new List<string>();
+                        if (newAppUser.Email != null)
+                        {
+                            emails.Add(newAppUser.Email);
+                        }
+                        string[] placeholders = new string[] { "[NAME]", "[PSWD]" };
+                        string[] values = new string[] { newAppUser.FullName ?? "User", password };
+                        //var emailResult = await AppMailSender.SendPasswordResetEmail(newAppUser.FullName ?? "User", emails, string.Empty, AppConfig.GetSection("AppSettings").GetValue<int>("UserRegistrationEmailId"), placeholders, values);
+
+                    }
+
+                    await AppDbContext.AddAsync(newAppUser);
+                    await AppDbContext.SaveChangesAsync();
+                    CancelCreateUser();
+                    CloseOffcanvas();
+                    StateHasChanged();
+                }
+
+            }
+
+        }catch(Exception ex)
+        {
+            Console.WriteLine($"Error >900 : {ex.Message}");
+        }
+       
+        Console.WriteLine($"Technician added successfilly in the db {staffId}");
+    }
+
+    private void CancelCreateUser()
+    {
+        selectedPeople = new();
+    }
+    private void CloseOffcanvas()
+    {
+        OnClosePage.InvokeAsync();
+    }
+}

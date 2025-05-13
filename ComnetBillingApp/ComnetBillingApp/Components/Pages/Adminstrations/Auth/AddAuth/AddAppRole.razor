@@ -1,0 +1,111 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext DB
+@inject RoleManager<IdentityRole> AppRoleManager
+@inject NavigationManager NavigationManager
+
+
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.70); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(IsOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasBottom" data-bs-scroll="true" data-bs-backdrop="static" aria-labelledby="offcanvasBottomLabel" style="visibility: @(IsOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header border-bottom p-3">
+        <h3 class="offcanvas-title" id="offcanvasBottomLabel"><i class="bi-plus"></i>Add Application Role</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" @onclick="ClosePage"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <div class="container mt-4">
+            <div class="card bg-light">
+                <div class="px-3 py-4">
+                    <div class="form-floating mb-3 flex-fill me-3">
+                        <input type="text" id="rolename" @bind="ApplicationInput.Name" class="form-control" placeholder="Enter Application role name">
+                        <label for="rolename">Enter Application role name</label>
+                    </div>
+
+                    @if (ShowErrorMessage)
+                    {
+                        <div class="alert alert-danger mb-3" role="alert">
+                            @ErrorMessage
+                        </div>
+                    }
+                    else if (ShowSuccessMessage)
+                    {
+                        <div class="alert alert-success mb-3" role="alert">
+                            @SuccessMessage
+                        </div>
+                    }
+
+                </div>
+                <div class="border-top px-3 py-3 text-end text-nowrap">
+                    @if (SavingData)
+                    {
+                        <div class="spinner-border text-secondary align-middle" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <button type="button" class="btn btn-danger" disabled><i class="bi-x-lg"></i> Back To Roles</button>
+                        <button type="submit" class="btn btn-primary" disabled><i class="bi-save"></i> Save role</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-danger" @onclick="ClosePage"><i class="bi-x-lg"></i> Back To Roles</button>
+                        <button type="submit" class="btn btn-primary" @onclick="AddApplicationRole"><i class="bi-save"></i> Save role</button>
+                    }
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    IdentityRole ApplicationInput = new();
+    bool SavingData = false;
+    bool ShowErrorMessage = false;
+    bool ShowSuccessMessage = false;
+
+    string ErrorMessage = "";
+    string SuccessMessage = "";
+    bool IsOffcanvasOpen = false;
+
+    protected async override void OnInitialized()
+    {
+        ErrorMessage = "";
+    }
+
+    private async Task AddApplicationRole()
+    {
+        SavingData = true;
+        ShowErrorMessage = false;
+        ShowSuccessMessage = false;
+
+        try
+        {
+            var result = await AppRoleManager.CreateAsync(ApplicationInput);
+            ShowSuccessMessage = true;
+            SuccessMessage = "New role added Successfull";
+
+            await Task.Delay(1);
+            NavigationManager.NavigateTo("/auths");
+        }
+        catch (Exception ex)
+        {
+            //throw;
+            ErrorMessage = ex.Message;
+        }
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsOffcanvasOpen = true;
+
+            StateHasChanged(); 
+        }
+    }
+
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+   
+}

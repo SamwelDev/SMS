@@ -1,0 +1,173 @@
+﻿@page "/billed"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.QuickGrid
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Billed List</PageTitle>
+<ComnetBillingApp.Components.Layout.PageHeader Title="Bill Page" SubTitle="@SubTitle" Description="Use this page to manage bills" />
+
+<div class="px-5 py-5">
+    <div class="">
+       
+        <hr />
+    </div>
+    @if (Bill == null)
+    {
+        <em>Loading, please wait...</em>
+    }
+    else
+    {
+        <div class="row mb-3">
+            <div class="col">
+                <div class="d-flex align-items-center">
+                    bills per page
+                    <select class="form-select " @bind="@pagination.ItemsPerPage" style="max-width: 200px !important">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex justify-content-end align-items-center">
+                    <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px !important" @bind="SearchCriteria" placeholder="Search bills" />
+                    <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end" @onclick="FilterData"><i class="bi-search"></i></button>
+                    <div class="btn-group ms-1">
+                        <button type="button" class="btn btn-secondary dropdown-toggle rounded-0 rounded-end" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi-calendar-date"></i> Date
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-dark" style="width: 300px; min-width: 300px !important;">
+                            <div class="p-3">
+                                <div class="mb-3">
+                                    <label for="fromDate" class="form-label">From</label>
+                                    <input type="date" class="form-control" @bind="@FromDate" max="@ToDate.ToString("yyyy-MM-dd")" id="fromDate" placeholder="From" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="toDate" class="form-label">To</label>
+                                    <input type="date" class="form-control" @bind="@ToDate" max="@FromDate.ToString("yyyy-MM-dd")" id="toDate" placeholder="To" />
+                                </div>
+                                <hr />
+                                <button type="button" class="btn btn-primary" @onclick="FilterDate"><i class="bi-filter"></i> Apply Filter</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <QuickGrid Class="table table-striped list-table table-sm border align-middle" Items="Bill" Pagination="@pagination">
+            <TemplateColumn Context="bill" Title="Issued Date">
+                @bill.DueDate.ToString("yyyy-MM-dd HH:mm:ss")
+            </TemplateColumn>
+
+@*            <TemplateColumn Context="bill" Title="Service">
+               @bill.Service?.Name
+           </TemplateColumn>
+ *@            <TemplateColumn Context="bill" Title="Installation Amount">
+                @bill.AmountDue.ToString("#,##0.00")
+            </TemplateColumn>
+
+            <PropertyColumn Property="bill => bill.ReferenceNumber " Title="Reference Number" />
+
+            <TemplateColumn Context="bill" Title="Payment Status">
+                @if (bill.IsPaid)
+                {
+                    <span class="badge bg-success">Paid</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Not Paid</span>
+                }
+            </TemplateColumn>
+
+            <TemplateColumn Context="bill" Class="text-align-right text-end">
+                <button type="button" class="btn btn-secondary bg-opacity-10 btn-sm mt-1 mt-sm-0" title="View" @onclick="(() => OpenProfile(bill.Id))">
+                    <i class="bi bi-eye fs-5"></i>
+                </button>
+            </TemplateColumn>
+
+        </QuickGrid>
+         <Paginator State="@pagination" />
+    }
+  
+
+</div>
+
+@if (ShowBillProfile)
+{
+    <BillDetails OnClosePage="CloseBillDialog" Id=@SelectedBillId />
+}
+
+@code {
+    IQueryable<Bill>? Bill;
+    public Bill? NewBill { get; set; } = new();
+
+    public int Id { get; set; }
+
+    bool ShowBillProfile = false;
+    string? SearchCriteria;
+    int SelectedBillId;
+    DateTime FromDate;
+    DateTime ToDate;
+    bool ShowLoader = false;
+
+    Bill? bill;
+    string SubTitle = " - All";
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    protected override void OnInitialized()
+    {
+        FromDate = DateTime.UtcNow.AddHours(3).Date;
+        ToDate = DateTime.UtcNow.AddHours(3).Date;
+        Bill = DB.Bills.Include(x => x.InvoicingSystemMode);
+
+    }
+
+    private void OpenProfile(int billId)
+    {
+        SelectedBillId = billId;
+        ShowBillProfile = true;
+    }
+    private void CloseBillDialog()
+    {
+        ShowBillProfile = false;
+
+    }
+
+    private void FilterData()
+    {
+        try
+        {
+            if (SearchCriteria is not null && !string.IsNullOrEmpty(SearchCriteria))
+            {
+                string criteria = SearchCriteria.ToLower();
+                Bill = DB.Bills.Where(x => x.ReferenceNumber.ToString().Contains(criteria));
+            }
+
+        }
+        catch (Exception e)
+        {
+        }
+    }
+
+    private async Task FilterDate()
+    {
+        ShowLoader = true;
+        await Task.Delay(1);
+        Bill = DB.Bills.Include(x => x.Customer).Include(x => x.Service).Include(x => x.InvoicingSystemMode).Where(x => x.DueDate >= FromDate && x.DueDate <= ToDate);
+        ShowLoader = false;
+    }
+    private void ShowPageView()
+    {
+        
+    }
+}

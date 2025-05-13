@@ -1,0 +1,45 @@
+﻿@inject NavigationManager AppNavManager
+
+<div class="p-3">
+
+    <p class="lead">Current Active Sessions</p>
+    <div class="rounded-3 mb-3 bg-light border d-flex p-3 justify-content-between" style="max-height: 15vh;">
+        <div>
+            <div class="d-flex">
+                <small class="opacity-50">Logged in at </small>
+                <p class="p-0 m-0 ms-2"> 08:30AM</p>
+            </div>
+            <div class="d-flex">
+                <p class="p-0 m-0 fw-bold me-2">Windows > </p>
+                <p class="p-0 m-0 fw-bold"> Microsoft edge</p>
+            </div>
+           @*  @Online
+            @if (SelectedApplicationUser.Login== 2)
+            {
+                <p class="p-0 m-0 text-success fw-bold">Online</p>
+            }
+            else
+            {
+                <p class="p-0 m-0 text-danger fw-bold">Offline</p>
+            } *@
+ 
+        </div>
+        <div class="text-end p-3">
+            <button class="btn btn-sm btn-dark shadow-sm rounded-0">LOGOUT USER</button>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    string? Online;
+    [Parameter] public ApplicationUser SelectedApplicationUser { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+      
+       
+    }
+
+   
+}

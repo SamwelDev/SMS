@@ -1,0 +1,35 @@
+﻿ @inject NavigationManager AppNavManager
+
+
+<div class="navbar-nav flex-grow-1 justify-content-center">
+    <nav class="navbar navbar-expand-lg fixed-top bg-body-tertiary border-top border-bottom py-0">
+        <div class="container-fluid">
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav">
+
+                    <a class="nav-item text-decoration-none @(CurrentPage == "" ? "text - secondary" : "text - bg - dark") small" href="/inquiry/" title="Home">
+                        <div class="text-center"><i class= "bi-house fs-6" ></i></div >
+                        <div class= "text-center"> Home </div >
+                    </a>
+
+                        
+
+
+                    <li class="nav-item">
+                      <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("customers") ? "bg-secondary bg-opacity-25" : "")" href="/customers/" title="Inquiries"><i class="bi-question-circle"></i><br />Inquiries</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+</div>
+@code{
+    [Parameter] public ApplicationUser CurrentUser { get; set; } = new();
+
+    string? CurrentPage;
+    protected override void OnInitialized()
+    {
+        CurrentPage = AppNavManager.Uri;
+    }
+} 

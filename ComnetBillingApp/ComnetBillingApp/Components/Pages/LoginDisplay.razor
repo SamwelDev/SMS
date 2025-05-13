@@ -1,0 +1,51 @@
+﻿@inject NavigationManager NavigationManager
+<AuthorizeView>
+	<Authorized>
+		<a class="nav-item text-decoration-none text-light small" href="">@greeting, @CurrentUser.UserName @loggingOut</a>
+		<div class="vr mx-3"></div>
+		<form method="post" action="Account/Logout">
+			<AntiforgeryToken />
+			<input type="hidden" name="ReturnUrl" value="@currentUrl" />
+			<button type="submit" class="nav-link btn btn-link border rounded-circle bg-dark bg-opacity-75 bg-gradient text-light d-flex justify-content-center align-items-center" title="Log out" style="width: 36px; height: 36px;"><i class="bi-lock"></i></button>
+		</form>
+	</Authorized>
+</AuthorizeView>
+
+
+@code {
+	[Parameter] public ApplicationUser CurrentUser { get; set; } = new();
+	string greeting = string.Empty;
+	string loggingOut = string.Empty;
+	private string? currentUrl;
+
+	int TimeOffset;
+
+	protected async override void OnInitialized()
+	{
+		currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+		NavigationManager.LocationChanged += OnLocationChanged;
+		DateTime now = DateTime.UtcNow.AddHours(3);
+
+		if (now.Hour < 12)
+		{
+			greeting = "morning";
+		}
+		else if (now.Hour < 17)
+		{
+			greeting = "after-noon";
+		}
+		else
+		{
+			greeting = "evening";
+		}
+		greeting = "Good " + greeting;
+	}
+
+	private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+	{
+		currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+		StateHasChanged();
+	}
+
+
+}

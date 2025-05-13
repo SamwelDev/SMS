@@ -1,0 +1,664 @@
+﻿@using ComnetBillingApp.Services
+@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext DB
+@inject AuthenticationStateProvider AppAuthProvider
+@inject HelperService AppHelper
+@inject UserManager<ApplicationUser> AppUserManager
+@inject RoleManager<IdentityRole> AppRoleManager
+@inject NavigationManager AppNavManager
+@inject AuthenticationStateProvider AppAuthProvider
+@inject NavigationManager Navigation
+
+
+@rendermode InteractiveServer
+
+@attribute [Authorize]
+
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.70); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(IsOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasForm" aria-labelledby="offcanvasFormLabel" data-bs-backdrop="static" style="visibility: @(IsOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header p-3">
+        <h5 id="offcanvasFormLabel"><i class="bi-person"></i> User Profile</h5>
+        <button type="button" class="btn-close" @onclick="ClosePage" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body p-5">
+        <div class="container">
+            <div class="card bg-white shadow">
+                <div class="bg-light d-flex px-3 py-3 justify-content-between align-middle" style="max-height: 32vh;">
+                    
+                        <div class="d-flex align-middle ms-1">
+                            <div class="align-content-center">
+                                <div class="align-middle">
+                                      @if (SelectedApplicationUser.Photo != null)
+                                      {
+                                          <img src="data:image/png;base64,@Convert.ToBase64String(SelectedApplicationUser.Photo)" width="96" class="pe-none me-2 rounded-circle" role="img" />
+                                      }
+                                      else
+                                      {
+                                          <img src="assets/person.png" class="pe-none me-2 rounded-circle" width="96" role="img"/>
+                                      }
+                                </div>
+                                 
+                            </div>
+
+                        <div class="align-content-center ms-2">
+                                 <div class ="align-middle">
+                                      <h3 class="m-0 p-0">@SelectedApplicationUser.FirstName @SelectedApplicationUser.LastName</h3>
+                                      <p class="m-0 p-0">@AppHelper.GetUserRole(SelectedApplicationUser.Id)</p>
+
+                                @if (SelectedApplicationUser.UserStatusId == 2 && SelectedApplicationUser.IsDeleted == false)
+                                {
+                                    <button class="btn btn-sm rounded-5 btn-success">@SelectedApplicationUser.UserStatus?.Name</button>
+                                }
+                                else if (SelectedApplicationUser.UserStatusId == 1 && SelectedApplicationUser.IsDeleted == false)
+                                {
+                                    <button class="btn btn-sm rounded-5 btn-secondary">@SelectedApplicationUser.UserStatus?.Name</button>
+                                }
+                                else if (SelectedApplicationUser.UserStatusId == 3 && SelectedApplicationUser.IsDeleted == false)
+                                {
+                                    <button class="btn btn-sm rounded-5 btn-danger">@SelectedApplicationUser.UserStatus?.Id</button>
+                                }
+                                else if (SelectedApplicationUser.UserStatusId == 4 && SelectedApplicationUser.IsDeleted == false)
+                                {
+                                    <button class="btn btn-sm rounded-5 btn-dark">@SelectedApplicationUser.UserStatus?.Name</button>
+                                }
+                                else if (SelectedApplicationUser.UserStatusId == 5 && SelectedApplicationUser.IsDeleted == false)
+                                {
+                                    <button class="btn btn-sm rounded-5 btn-warning">@SelectedApplicationUser.UserStatus?.Name</button>
+                                }
+
+                                @if ((SelectedApplicationUser.UserStatusId == 2 && SelectedApplicationUser.IsApproved == true && SelectedApplicationUser.IsDeleted == false) || (SelectedApplicationUser.UserStatusId == 1 && SelectedApplicationUser.IsApproved == true && SelectedApplicationUser.IsDeleted == false))
+                                {
+                                    <button class="btn btn-sm rounded-5 btn-outline-success ms-1">Approved</button>
+                                }
+                                else if ((SelectedApplicationUser.UserStatusId == 2 && SelectedApplicationUser.IsApproved == false && SelectedApplicationUser.IsDeleted == false) || (SelectedApplicationUser.UserStatusId == 1 && SelectedApplicationUser.IsApproved == false && SelectedApplicationUser.IsDeleted == false))
+                                {
+                                    <button class="btn btn-sm btn-outline-danger ms-1 rounded-5">Not Approved</button>
+                                }
+                                else if (SelectedApplicationUser.IsDeleted == true)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger rounded-5" disabled>DELETED USER</button>
+                                }
+                            </div>
+                             </div>
+                             
+                        </div>
+
+                    <div class="align-middle d-flex align-middle">
+                            <div class="mb-3">
+                                @if (ShowPasswordEditor)
+                                {
+                                    <p class="lead p-0 m-0 mb-3">Change password</p>
+                                    @if (!string.IsNullOrEmpty(ChangePasswordMessage))
+                                    {
+                                        <p class="alert aler-danger mb-3">@ChangePasswordMessage</p>
+                                    }
+                                    <div class="d-flex">
+                                        <div>
+                                              <div class="form-floating mb-1 me-2">
+                                                  <input type="password" class="form-control" id="oldPassword" @bind="OldPassword" placeholder="Old Password">
+                                                  <label for="oldPassword">Old Password</label>
+                                              </div>
+                                              @if (PasswordFormIsSubmitted && OldPasswordIsEmpty)
+                                              {
+                                                  <span class="text-danger text-italic">Old password is required</span>
+                                              } 
+                                        </div>
+                                        
+                                        <div>
+                                        <div class="form-floating mb-1">
+                                            <input type="password" class="form-control" id="newPassword" @bind="NewPassword" placeholder="New Password">
+                                            <label for="newPassword">New Password</label>
+                                        </div>
+                                             @if (PasswordFormIsSubmitted && NewPasswordIsEmpty)
+                                             {
+                                                 <span class="text-danger text-italic">New password is required</span>
+                                             }
+                                        </div>
+                                        
+                                        
+                                    </div>
+                                    <div>
+                                         <div class="form-floating mb-1">
+                                             <input type="password" class="form-control" id="confirmNewPassword" @bind="ConfirmNewPassword" placeholder="Confirm New Password">
+                                             <label for="confirmNewPassword">Confirm New Password</label>
+                                         </div>
+                                             @if (PasswordFormIsSubmitted && ConfirmNewPasswordIsEmpty)
+                                             {
+                                                 <span class="text-danger text-italic">New password confirmation is required</span>
+                                             }
+                                             @if (PasswordConfirmationisInvalid)
+                                             {
+                                                 <span class="text-danger text-italic">New password and its confirmation do not match</span>
+                                             }
+                                    </div>
+                                    
+                                    <div class="mt-3 text-end">
+                                         <button type="button" class="btn btn-dark rounded-0" @onclick="CancelChangePassword"><i class="bi-x"></i> Cancel</button>
+                                         <button type="button" class="btn btn-primary rounded-0" @onclick="UpdateChangePassword"><i class="bi-check-all"></i> Change Password</button>
+                                    </div>
+                                }
+                            @if (ShowConfirmationModal)
+                            {
+
+                                <div class="bg-white p-3 mb-3 border">
+                                    <p class="lead"><i class="bi-exclamation-circle fs-3"></i> @ConfirmationModalMessage</p>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="userHasConfirmedChange" @bind="UserHasConfirmedChange" />
+                                        <label class="form-check-label" for="userHasConfirmedChange">Yes, I understand the risk and would like to continue</label>
+                                    </div>
+                                    <div class="text-end mt-3">
+                                        @if (ProcessingRequest)
+                                        {
+                                            <div class="spinner-border" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <button type="button" class="btn btn-danger btn-sm rounded-0" @onclick="CloseConfirmationModal"><i class="bi-person-dash"></i> Cancel</button>
+                                            <button type="button" class="btn btn-success btn-sm ms-2 rounded-0" disabled><i class="bi-person-check"></i> Confirm</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-danger btn-sm rounded-0" @onclick="CloseConfirmationModal"><i class="bi-person-dash"></i> Cancel</button>
+                                            @if (UserHasConfirmedChange) 
+                                            {
+                                                <button type="button" class="btn btn-success btn-sm ms-2 rounded-0" @onclick="SubmitConfirmationModal"><i class="bi-person-check"></i> Confirm</button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-success btn-sm ms-2 rounded-0" disabled><i class="bi-person-check"></i> Confirm</button>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            @if (ShowConfirmationResultMessage)
+                            {
+                                <div class="alert alert-@ResultBackground alert-dismissible fade show my-3" role="alert">
+                                    @ResultMessage
+                                    <button type="button" class="btn-close" aria-label="Close" @onclick="CloseResultMessage"></button>
+                                </div>
+                            }
+
+                            @if (ShowResultMessage)
+                            {
+                                <div class="alert alert-@ResultBackground alert-dismissible fade show my-3" role="alert">
+                                    @ResultMessage
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" @onclick="CloseResultMessage"></button>
+                                </div>
+                            }
+                            </div>
+                            
+                        </div>
+                </div>
+                <div style="max-height: 38vh;">
+                    <div class="border-bottom border-top bg-White d-md-flex justify-content-between">
+                        <div class="d-flex justify-content-between">
+                            <ul class="nav nav-underline pt-2">
+                                <li class="ps-3 nav-item">
+                                    <button type="button" class="nav-link1 border-0 bg-white fw-light fs-5 py-2 active" aria-current="page" data-bs-toggle="tab" data-bs-target="#nav-user-details">Personal Details</button>
+                                </li>
+                                <li class="nav-item px-3">
+                                    <button type="button" class="nav-link1 border-0 bg-white fw-light fs-5 py-2" aria-current="page" data-bs-toggle="tab" data-bs-target="#nav-user-authentication">
+                                        Authentications
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                        
+
+                        <div class="align-middle d-flex text-end me-3 pt-2">
+                            @if (SelectedApplicationUser.UserStatusId == 1 && SelectedApplicationUser.IsDeleted == false)
+                            {
+                                <button type="button" class="btn btn-success btn-sm ms-2 rounded-0 mb-2" @onclick="ActivateUser"><i class="bi-okey"></i> Activate User</button>
+                            }
+                            else if (SelectedApplicationUser.IsApproved == false && SelectedApplicationUser.UserStatusId != 3 && SelectedApplicationUser.IsDeleted == false)
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm ms-2 rounded-0 mb-2" @onclick="ApproveUser"><i class="bi-okey"></i> Approve User</button>
+                            }
+                            @if (SelectedApplicationUser.UserStatusId != 3 && SelectedApplicationUser.IsDeleted == false)
+                            {
+                               <button type="button" class="btn btn-primary btn-sm ms-1 rounded-0 mb-2" @onclick="ChangePassword"><i class="bi-person-check"></i> Change Password</button>
+                            }
+                            <AuthorizeView Roles="Admin">
+                                <Authorized>
+                                    @if (SelectedApplicationUser.IsDeleted == true && SelectedApplicationUser.IsDeleteApproved == false)
+                                    {
+                                        <button type="button" class="btn btn-secondary btn-sm ms-2 rounded-0 mb-2" @onclick="RestoreDeletedUser"><i class="bi-okey"></i> Restore Deleted</button>
+                                    }
+                                    @if (SelectedApplicationUser.IsDeleted == true && SelectedApplicationUser.IsDeleteApproved == false)
+                                    {
+                                        <button type="button" class="btn bg-danger text-light btn-sm ms-1 rounded-0 mb-2" @onclick="ApproveDeleted"><i class="bi-person-check"></i> Approve Deleted</button>
+                                    }
+                                    
+                                </Authorized>
+                            </AuthorizeView>
+                            @if (SelectedApplicationUser.IsDeleted == true && SelectedApplicationUser.IsDeleteApproved == false)
+                            {
+                                <button type="button" class="btn bg-black text-light btn-sm ms-1 rounded-0 mb-2" @onclick="RestoreUser"><i class="bi-person-check"></i> Restore User</button>
+                            }
+                            
+                            else if (SelectedApplicationUser.IsDeleted == false)
+                            {
+                                <button type="button" class="btn btn-danger btn-sm ms-1 rounded-0 mb-2" @onclick="DeleteUser"><i class="bi-person-check"></i> Delete User</button>
+                            }
+                            @if (SelectedApplicationUser.UserStatusId != 3 && SelectedApplicationUser.IsDeleted == false)
+                            {
+                                <button type="button" class="btn btn-warning btn-sm ms-1 rounded-0 mb-2" @onclick="SuspendUser"><i class="bi-person-check"></i> Suspend</button>
+                            }
+                            @if (SelectedApplicationUser.UserStatusId == 3 && SelectedApplicationUser.IsDeleted == false)
+                            {
+                                <button type="button" class="btn btn-info btn-sm ms-1 rounded-0 mb-2" @onclick="ActivateUser"><i class="bi-person-check"></i> Reactivate</button>
+                            }
+                        </div>
+                        
+                    </div>
+                </div>
+                <div class="tab-content overflow-auto" id="nav-tabContent">
+                    <div class="tab-pane show active" id="nav-user-details" role="tabpanel" aria-labelledby="nav-user-details-tab" tabindex="0">
+                        <AppUserProfileDetails SelectedApplicationUser="SelectedApplicationUser"/>
+                    </div>
+                    <div class="tab-pane fade" id="nav-user-authentication" role="tabpanel" aria-labelledby="nav-user-authentication-tab" tabindex="0">
+                        <AppUserProfileAuthentications SelectedApplicationUser="SelectedApplicationUser"/>
+                    </div>
+                     <div class="tab-pane fade" id="nav-user-login-sessions" role="tabpanel" aria-labelledby="nav-user-login-sessions-tab" tabindex="0">
+                        <AppUserProfileLoginSessions SelectedApplicationUser="SelectedApplicationUser"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public ApplicationUser SelectedApplicationUser { get; set; } = new();
+    [Parameter] public UserStatus UserStatus { get; set; } = new();
+    List<ApplicationAction> ApplicationActionList = new();
+    List<RolePermission> RolePermissionList = new();
+    List<IdentityRole>? ApplicationRoles { get; set; }
+
+    bool ShowConfirmationModal = false;
+    bool IsOffcanvasOpen = false;
+    bool ShowPasswordEditor = false;
+    bool ShowResultMessage = false;
+    bool ShowConfirmationResultMessage = false;
+    bool ShowDeleteApproveToast = false;
+    bool ShowReasonInput = false;
+
+    bool PasswordFormIsSubmitted = false;
+    bool OldPasswordIsEmpty = false;
+    bool NewPasswordIsEmpty = false;
+    bool ConfirmNewPasswordIsEmpty = false;
+    bool PasswordFormIsValid = false;
+    bool PasswordConfirmationisInvalid = false;
+    bool ProcessingRequest = false;
+    bool TempSelectedValue = false;
+
+    bool UserHasConfirmedChange = false;
+
+    string ConfirmationModalMessage = string.Empty;
+    string ChangePasswordMessage = string.Empty;
+    string AffectedColumn = string.Empty;
+
+    string NewEmail = string.Empty;
+    string NewPhoneNumber = string.Empty;
+    string NewWorkPhone = string.Empty;
+    string NewHomePhone = string.Empty;
+
+    string SelectedRole = string.Empty;
+    string OldPassword = string.Empty;
+    string NewPassword = string.Empty;
+    string ConfirmNewPassword = string.Empty;
+    string ResultMessage = string.Empty;
+    string ResultBackground = string.Empty;
+
+    int SelectedLevelId;
+    int SelectedZoneId;
+    int SelectedOfficeId;
+
+    int NoOfDeletedUsers = new();
+
+    bool AllowEditor { get; set; }
+    [CascadingParameter]
+    private Task<AuthenticationState>? stateAuthenticate { get; set; }
+
+    protected async override void OnInitialized()
+    {
+       
+        ApplicationActionList = DB.ApplicationActions.ToList();
+        RolePermissionList = DB.RolePermissions.Include(x => x.ApplicationAction).Include(x => x.ApplicationRole).ToList();
+        ApplicationRoles = AppRoleManager.Roles.Where(x => x.Name != SelectedApplicationUser.Id).ToList();
+
+        SelectedRole = AppHelper.GetUserRole(SelectedApplicationUser.Id);
+        // SelectedLevelId = SelectedApplicationUser.AccessLevelId ?? 0;
+        // SelectedZoneId = SelectedApplicationUser.ZoneId ?? 0;
+
+        NewEmail = SelectedApplicationUser.Email ?? "";
+        NewPhoneNumber = SelectedApplicationUser.PhoneNumber ?? "";
+
+        IsOffcanvasOpen = true;
+        StateHasChanged();
+
+    }
+    private  void ClosePage()
+    {     
+        OnClosePage.InvokeAsync();
+        IsOffcanvasOpen = false;
+        ShowDeleteApproveToast = true;
+    }
+
+
+    private void ChangePassword()
+    {
+        ShowPasswordEditor = true;
+    }
+
+    private async Task UpdateChangePassword()
+    {
+        PasswordFormIsSubmitted = true;
+        if (string.IsNullOrEmpty(OldPassword))
+        {
+            OldPasswordIsEmpty = true;
+        }
+        else
+        {
+            OldPasswordIsEmpty = false;
+        }
+        if (string.IsNullOrEmpty(NewPassword))
+        {
+            NewPasswordIsEmpty = true;
+        }
+        else
+        {
+            NewPasswordIsEmpty = false;
+        }
+        if (string.IsNullOrEmpty(ConfirmNewPassword))
+        {
+            ConfirmNewPasswordIsEmpty = true;
+        }
+        else
+        {
+            ConfirmNewPasswordIsEmpty = false;
+        }
+        if (NewPasswordIsEmpty == false && ConfirmNewPasswordIsEmpty == false)
+        {
+            if (!NewPassword.Equals(ConfirmNewPassword))
+            {
+                PasswordConfirmationisInvalid = true;
+            }
+            else
+            {
+                PasswordConfirmationisInvalid = false;
+            }
+        }
+        if (OldPasswordIsEmpty == false && NewPasswordIsEmpty == false && ConfirmNewPasswordIsEmpty == false)
+        {
+            PasswordFormIsValid = true;
+            var result = await AppHelper.ChangeUserPassword(SelectedApplicationUser, OldPassword, NewPassword);
+            if (result.Item1 == 0)
+            {
+                CancelChangePassword();
+            }
+            else
+            {
+                ChangePasswordMessage = result.Item2;
+            }
+        }
+        else
+        {
+            PasswordFormIsValid = false;
+        }
+    }
+
+    private void OpenOffcanvas()
+    {
+        IsOffcanvasOpen = true;
+    }
+
+    
+
+
+    private void CancelChangePassword()
+    {
+        PasswordFormIsSubmitted = false;
+        OldPasswordIsEmpty = false;
+        NewPasswordIsEmpty = false;
+        ConfirmNewPasswordIsEmpty = false;
+        PasswordFormIsValid = false;
+        PasswordConfirmationisInvalid = false;
+        ShowPasswordEditor = false;
+    }
+
+    private void ActivateUser()
+    {
+        ShowPasswordEditor = false;
+        try
+        {
+            CloseConfirmationModal();
+            TempSelectedValue = true;
+            ShowConfirmationModal = true;
+            AffectedColumn = "UserStatusId";
+            ConfirmationModalMessage = "You are about to activate user.";
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    private void DeleteUser()
+    {
+        ShowPasswordEditor = false;
+        CloseConfirmationModal();
+        TempSelectedValue = true;
+        AffectedColumn = "IsDeleted";
+        ShowConfirmationModal = true;
+        ShowReasonInput = true;
+        ConfirmationModalMessage = "You are about to delete a user.";
+
+        // Add you cant delete your self
+
+    }
+
+    private void ApproveDeleted()
+    {
+        ShowPasswordEditor = false;
+        ShowPasswordEditor = false;
+        CloseConfirmationModal();
+        TempSelectedValue = true;
+        AffectedColumn = "IsDeleteApproved";
+        ShowConfirmationModal = true;
+        ConfirmationModalMessage = "You are about to approve delete of a user.";
+    }
+
+    private async void RestoreDeletedUser()
+    {
+        ShowPasswordEditor = false;
+        ShowPasswordEditor = false;
+        CloseConfirmationModal();
+        //ShowConfirmationModal = true;
+        //ConfirmationModalMessage = "You are about to restore a user who was previously approved to be deleted.";
+
+        SelectedApplicationUser.IsDeleted = false;
+        SelectedApplicationUser.UserStatusId = 1;
+        SelectedApplicationUser.IsApproved = false;
+        SelectedApplicationUser.IsDeleteApproved = false;
+        DB.Entry(SelectedApplicationUser).State = EntityState.Modified;
+        DB.SaveChanges();
+        StateHasChanged();
+
+      
+    }
+
+    private void SuspendUser()
+    {
+        ShowPasswordEditor = false;
+        try
+        {
+            CloseConfirmationModal();
+            TempSelectedValue = true;
+            AffectedColumn = "UserStatusId";
+            ShowConfirmationModal = true;
+            ConfirmationModalMessage = "You are about to suspend user.";
+        }
+        catch (Exception)
+        {
+            //throw;
+        }
+    }
+
+    private async void RestoreUser()
+    {
+        ShowPasswordEditor = false;
+        CloseConfirmationModal();
+       // ShowConfirmationModal = true;
+       // ConfirmationModalMessage = "You are about to restore a user who was previously deleted.";
+
+        SelectedApplicationUser.IsDeleted = false;
+        SelectedApplicationUser.UserStatusId = 1;
+        SelectedApplicationUser.IsApproved = false;
+        // SelectedApplicationUser.IsDeleteApproved = false;
+        DB.Entry(SelectedApplicationUser).State = EntityState.Modified;
+        DB.SaveChanges();
+        StateHasChanged();
+    }
+
+    private async void ApproveUser()
+    {
+        ShowPasswordEditor = false;
+        CloseConfirmationModal();
+        //CloseEditors();
+        TempSelectedValue = true;
+        AffectedColumn = "IsApproved";
+        ShowConfirmationModal = true;
+        ConfirmationModalMessage = "You are about to approve a user.";
+
+    }
+
+    private void CloseConfirmationModal()
+    {
+        TempSelectedValue = false;
+        AffectedColumn = string.Empty;
+        ShowConfirmationModal = false;
+        ConfirmationModalMessage = string.Empty;
+        ShowConfirmationResultMessage = false;
+    }
+
+    private async Task SubmitConfirmationModal()
+    {
+
+        var currentUser = (await AppAuthProvider.GetAuthenticationStateAsync()).User;
+        var currentUserId = currentUser.Claims.First().Value;
+
+        ProcessingRequest = true;
+        await Task.Delay(10);
+        if (UserHasConfirmedChange)
+        {
+            string column = string.Empty;
+            if (AffectedColumn == "PasswordHash")
+            {
+                // Reset password
+                var p_result = await AppHelper.ResetUserPassword(SelectedApplicationUser, AppNavManager.BaseUri);
+                //var p_result = await AppAdminService.SaveApplicationUserNewPassword(SelectedApplicationUser);
+                if (p_result.Item1 == 0)
+                {
+                    ResultMessage = $"User password has been reset successfully.";
+                    ResultBackground = "success";
+                }
+                else
+                {
+                    ResultMessage = $"User password was not reset. Please check with the system administrator for more on what was the error." + p_result.Item2;
+                    ResultBackground = "danger";
+                }
+                CloseConfirmationModal();
+                ShowConfirmationResultMessage = true;
+                ProcessingRequest = false;
+                return;
+            }
+            else if (AffectedColumn == "IsApproved")
+            {
+                SelectedApplicationUser.IsApproved = TempSelectedValue;
+                SelectedApplicationUser.ApprovedDate = DateTime.Now;
+                SelectedApplicationUser.ApprovedByUserId = currentUserId;
+                column = "approve";
+
+           
+                try
+                {
+                    DB.Logs.Add(new()
+                        {
+                            Description = "Application user deleted" + "(" + " " + "Name:" + " " + SelectedApplicationUser.FirstName.ToUpper() + " " + SelectedApplicationUser.LastName.ToUpper() + " " + "username:" + " " + SelectedApplicationUser?.UserName?.ToUpper() + ")",
+                            LogDate = DateTime.Now,
+                            AppLogTypeId = 2,
+                            UserId = currentUserId
+                        });
+                    await DB.SaveChangesAsync();
+                }
+                catch (Exception)
+                {
+                   // throw;
+                }
+            }
+            else if (AffectedColumn == "IsDeleteApproved")
+            {
+                column = "approved deleted";
+                SelectedApplicationUser.IsDeleteApproved = TempSelectedValue;
+                SelectedApplicationUser.DeleteApprovedDate = DateTime.Now;
+                SelectedApplicationUser.DeleteApprovedByUserId = currentUserId;
+            }
+
+            if (AffectedColumn == "UserStatusId" && SelectedApplicationUser.UserStatusId == 1)
+            {
+                SelectedApplicationUser.UserStatusId = 2;
+                column = "activation";
+            }
+            else if (AffectedColumn == "UserStatusId" &&  SelectedApplicationUser.UserStatusId != 3)
+            {
+                SelectedApplicationUser.UserStatusId = 3;
+                column = "suspended";
+
+            }
+            //else 
+            if ((SelectedApplicationUser.UserStatusId == 3 || SelectedApplicationUser.UserStatusId == 4))
+            {
+                SelectedApplicationUser.UserStatusId = 1;
+                column = "reactivate";
+                DB.Entry(SelectedApplicationUser).State = EntityState.Modified;
+                DB.SaveChanges();
+            }
+            else if (SelectedApplicationUser.UserStatusId == 5)
+            {
+                SelectedApplicationUser.UserStatusId = 2;
+                column = "reactivation";
+            }
+
+            DB.Entry(SelectedApplicationUser).State = EntityState.Modified;
+            await DB.SaveChangesAsync();
+
+            ResultMessage = $"User {column} state has been updated successfully.";
+            ResultBackground = "success";
+            //  ShowHomePhoneEditor = false;
+        }
+        CloseConfirmationModal();
+        //   CloseEditors();
+        ShowConfirmationResultMessage = true;
+        ProcessingRequest = false;
+    }
+
+    private void ReactivateUser()
+    {
+
+    }
+
+    private void CloseResultMessage()
+    {
+        // SavingData = false;
+        ShowResultMessage = false;
+        ResultBackground = string.Empty;
+        ResultMessage = string.Empty;
+        ShowConfirmationResultMessage = false;
+    }
+
+  
+}

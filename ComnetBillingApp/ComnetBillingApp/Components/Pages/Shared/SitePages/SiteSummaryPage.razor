@@ -1,0 +1,64 @@
+﻿@inject ComnetBillingApp.Data.ApplicationDbContext DB
+
+
+<div class="m-3 ">
+    <div class="d-md-flex mb-3 row">
+        <div class="col col-md-6">
+            <div class="card bg-opacity-25 flex-fill p-3 shadow-sm">
+                <p class="lead">Total Sites</p>
+                <div class="d-flex">
+                    <div class="col-8 d-flex justify-content-left align-self-left align-content-left">
+                        <h1 class="lead fs-1 align-self-center"><i class="bi bi-house-door"></i></h1>
+                        <h1 class="lead fs-3 mt-2 ms-2">@TotalSites</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col col-md-6">
+            <div class="card  bg-opacity-25 flex-fill p-3 shadow-sm">
+                <p class="lead">Total Assigned</p>
+                <div class="d-flex">
+                    <div class="col-8 d-flex justify-content-left align-self-left align-content-left">
+                        <h1 class="lead fs-1 align-self-center"><i class="bi bi-people"></i></h1>
+                        <h1 class="lead fs-3 mt-2 ms-2">@TotalAssignedStaff</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+   @*  <div class="d-md-flex row">
+        <div class="col col-md-3 card bg-info bg-opacity-25 flex-fill p-3 shadow-sm" style="max-height: 25vh;">
+            <div>
+                <p class="lead">Most Surveyed Region</p>
+                <div class="d-flex">
+                    <div class="col-8 border-end d-flex justify-content-left align-self-left align-content-left">
+                        <h1 class="lead fs-1 align-self-center"><i class="bi bi-geo-alt"></i></h1>
+                        <h1 class="lead fs-3 mt-2 ms-2"></h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> *@
+</div>
+
+@code {
+    int TotalSites = new();
+    int TotalAssignedStaff = new();
+    string? MostSirveyedRegion;
+    List<Site>? Sites;
+    List<Schedule>? Schedules;
+
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+         Sites = DB.Sites.ToList();
+        TotalSites = Sites.Count();
+        TotalAssignedStaff = DB.Schedules.Where(x => x.CustomerId == Id).Count();
+    }
+
+}

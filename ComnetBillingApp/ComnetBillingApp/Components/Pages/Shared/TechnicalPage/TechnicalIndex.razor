@@ -1,0 +1,159 @@
+﻿@page "/technical"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+<PageTitle>Technical </PageTitle>
+
+<div class="p-3">
+    <div class="p-3">
+       @*  <div>
+            <h3 class="text-dark lead"><i class="bi bi-gear"></i>Technical Details </h3>
+        </div>
+        <h5 class="fst-italic">Technical details for physical installation </h5>
+        <hr /> *@
+        <div>
+            <EditForm method="post" Model="technicalDetail" OnValidSubmit="HandleValidSubmit" FormName="Create" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+@*                 <div class="col col-md-12">
+                    <div class="form-floating mb-2">
+                        <InputSelect id="customerId" class="form-select" @bind-Value="technicalDetail.CustomerId">
+                            <option value="0" selected>select..</option>
+                            @foreach (var data in CustomerList)
+                            {
+                                <option value="@data.Key">@data.Value</option>
+                            }
+                        </InputSelect>
+                        <label for="customerId">Customer</label>
+                    </div>
+                </div>
+ *@
+             @*     <div class="form-group">
+                <label for="deviceId">Device</label>
+                <InputSelect id="deviceId" class="form-control" @bind-Value="technicalDetail.DeviceId">
+                @foreach (var device in devices)
+                {
+                <option value="@device.Id">@device.Name</option>
+                }
+                </InputSelect>
+                </div>
+                 *@
+                <div class="row">
+                    <div class="col col-md-4">
+                        <div class="form-floating mb-2">
+                            <InputText id="tower" class="form-control" @bind-Value="technicalDetail.Tower" placeholder="Tower" />
+                            <label for="tower">Tower</label>
+                        </div>
+
+                    </div>
+
+                    <div class="col col-md-8">
+                        <div class="form-floating mb-2">
+                            <InputText id="accessPoint" class="@(string.IsNullOrEmpty(technicalDetail.AccessPoint) && !isFormValid ? "form-control is-invalid" : "form-control")" @bind-Value="technicalDetail.AccessPoint" placeholder="Access Point" />
+                            <label for="accessPoint">Access Point</label>
+                        </div>
+                    </div>
+
+                </div>
+@*                  <div class="col col-md-12">
+                    <div class="form-floating mb-2">
+                        <InputText id="description" class="@(string.IsNullOrEmpty(technicalDetail.Desription) && !isFormValid ? "form-control is-invalid" : "form-control")" @bind-Value="technicalDetail.Desription" placeholder="Dicription" />
+                        <label for="description">Description</label>
+                    </div>
+
+                </div> 
+ *@          
+               
+              <div class="row">
+                <div class="col col-md-4">
+                    <div class="form-floating mb-2">
+                        <InputText id="ipAddress" class="@(string.IsNullOrEmpty(technicalDetail.IpAddress) && !isFormValid ? "form-control is-invalid" : "form-control")" @bind-Value="technicalDetail.IpAddress" placeholder="Ip Address" />
+                        <label for="ipAddress">IP Address</label>
+                    </div>
+                </div>
+
+                <div class=" col col-md-8">
+                    <div class="form-floating">
+                        <InputText id="macAddress" class="@(string.IsNullOrEmpty(technicalDetail.MacAddress) && !isFormValid ? "form-control is-invalid" : "form-control")" @bind-Value="technicalDetail.MacAddress" placeholder="Mac Address" />
+                        <label for="macAddress">MAC Address</label>
+                    </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col col-md-4">
+                    <div class="form-floating mb-2">
+                        <InputText id="unitModel" class="@(string.IsNullOrEmpty(technicalDetail.UnitModel) && !isFormValid ? "form-control is-invalid" : "form-control")" @bind-Value="technicalDetail.UnitModel" placeholder="Unit Model" />
+                        <label for="unitModel">Unit Model</label>
+                    </div>
+
+                </div>
+
+                    <div class="col col-md-8">
+                        <div class="form-floating mb-2">
+                            <InputText id="additionalNotes" class="form-control" @bind-Value="technicalDetail.AdditionalNotes" placeholder="Addition Notes" />
+                            <label for="additionalNotes">Additional Notes</label>
+                        </div>
+
+                    </div>
+
+              </div>
+
+
+                <div class="form-group mb-2">
+                    <InputCheckbox id="isApproved" class="form-check-input" @bind-Value="technicalDetail.IsApproved" />
+                    <label for="isApproved" class="form-check-label">Is Approved?</label>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <div class="col text-center text-xl-end">
+                        <button type="submit" class="btn btn-success shadow shadow-sm" onclick="@(!isFormValid)"><i class="bi-save"></i>Save</button>
+                        <button type="button" class="btn btn-danger shadow shadow-sm" @onclick="Cancel"><i class="bi-x-lg"></i>Cancel</button>
+                    </div>
+                </div>
+            </EditForm>
+
+        </div>
+    </div>
+
+</div>
+
+@code{
+    Dictionary<int, string> CustomerList = new();
+    Dictionary<int, string> DeviceList = new();
+    [SupplyParameterFromForm]
+    TechnicalDetail technicalDetail { get; set; } = new();
+
+    [Parameter]
+    public int Id { get; set; }
+
+
+    bool isFormValid = false;
+
+
+    protected override void OnInitialized()
+    {
+        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        //DeviceList = DB.Devices.ToDictionary(x => x.Id, x => x.Id);
+    }
+    private void HandleValidSubmit()
+    {
+        DB.TechnicalDetails.Add(technicalDetail);
+        DB.SaveChanges();
+        technicalDetail = new TechnicalDetail();
+        isFormValid = true;
+        StateHasChanged();
+
+    }
+    private void Cancel()
+    {
+        technicalDetail = new TechnicalDetail();
+        isFormValid = true;
+    }
+
+}

@@ -1,0 +1,406 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext AppDbContext
+
+@rendermode InteractiveServer
+
+<div class="table table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr class="border-bottom">
+                <th scope="col" width="20%" class="fs-6 fw-bold">ROLE</th>
+                <th scope="col" width="80%" class="fs-6 fw-bold">PERMISSION</th>
+                <th scope="col" width="5%" class="fs-6 fw-bold text-align-right">ACTION</th>
+            </tr>
+        </thead>
+        <tbody class="table-group-divider">
+            @foreach (var role in ApplicationRoleList)
+            {
+                <tr>
+                    <td class="fs-6 pe-5">@role?.Name?.ToUpper()</td>
+                    <td class="border border-start-1 border-end-1 border-top-0 border-bottom-0">
+                        
+                        <div>
+                            @foreach (var action in RolePermissionList)
+                            {
+                                if (role?.Id == action.ApplicationRoleId)
+                                {
+                                    <span class="badge fw-normal text-dark  border mx-1 my-1 p-2 rounded-5">@action?.ApplicationAction?.Name</span>
+                                }
+                            }
+                        </div>
+                    </td>
+                    <td class="text-nowrap text-end">
+                        <button class="btn py-1 btn-outline-success border-0 rounded-5" title="Manage Permissions" @onclick="(() => OpenAddPermission(role))"><i class="bi-person-gear px-1"></i></button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (ShowAddPermission)
+{
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-labelledby="addZoneModalLabel" aria-hidden="true" style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content rounded-1s">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="addNewUserDialogLabel">Manage role permissions</h1>
+                    <button type="button" class="btn-close" @onclick="CloseAddPermission" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body ps-0">
+                    <div class="d-flex">
+                        <div class="me-5 h-100 col-2">
+                            <ul class="nav nav-pills flex-column" aria-orientation="vertical">
+                                <li class="nav-item">
+                                    <button class="nav-link link-body-emphasis w-100 border-end rounded-0" type="button" role="tab" aria-selected="false" style="height: 40px">
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link link-body-emphasis w-100 border-start border-top border-end border-bottom rounded-0 v-tab active" data-bs-toggle="tab" data-bs-target="#addSection" type="button" role="tab" aria-selected="true" @onclick="@(() => SwitchPage("Add"))">
+                                        <div class="d-flex align-items-center justify-content-start ms-4">
+                                            <i class="bi-person-plus-fill me-2"></i>
+                                            <span class="flex-grow-1 text-start">Create</span>
+                                        </div>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link link-body-emphasis w-100 border-start border-top border-end border-bottom rounded-0 v-tab" data-bs-toggle="tab" data-bs-target="#viewSection" type="button" role="tab" aria-selected="false" @onclick="@(() => SwitchPage("View"))">
+                                        <div class="d-flex align-items-center justify-content-start ms-4">
+                                            <i class="bi-eye me-2"></i>
+                                            <span class="flex-grow-1 text-start">View</span>
+                                        </div>
+                                    </button>
+                                </li>
+                                
+                               
+                                <li class="nav-item">
+                                    <button class="nav-link link-body-emphasis w-100 border-start border-top border-end border-bottom rounded-0 v-tab" data-bs-toggle="tab" data-bs-target="#allSection" type="button" role="tab" aria-selected="false" @onclick="@(() => SwitchPage("All"))">
+                                        <div class="d-flex align-items-center justify-content-start ms-4">
+                                            <i class="bi-list-task me-2"></i>
+                                            <span class="flex-grow-1 text-start">All Actions</span>
+                                        </div>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link link-body-emphasis w-100 border-end rounded-0" type="button" role="tab" aria-selected="false" style="height: 40px">
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="flex-grow-1 pe-4">
+                            <div class="tab-content">
+                                @if (CurrentPage == "Create")
+                                {
+                                    <div class="card mb-3 overflow-auto" style="max-height:500px;">
+                                        <div class="card-body">
+                                            <blockquote class="blockquote mt-0">
+                                                <div class="row">
+                                                    @foreach (var action in ApplicationActionList.Where(x => x.Name.Contains("Create", StringComparison.OrdinalIgnoreCase)))
+                                                    {
+                                                        <div class="col-12 col-md-4 mb-2">
+                                                            <div class="form-check form-switch">
+                                                                <input class="form-check-input" type="checkbox"
+                                                                checked="@selectedActionIds.Contains(action.Id)" @onchange="() => OnActionToggled(action)" id="flexSwitchCheck@(action.Id)">
+                                                                <label class="form-check-label" for="flexSwitchCheck@(action.Id)">
+                                                                    <span class="badge border bg-light text-muted">@action.Name</span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </blockquote>
+                                        </div>
+                                      
+                                    </div>
+                                }
+                                else if (CurrentPage == "View")
+                                {
+                                    <div class="card mb-3 overflow-auto" style="max-height:500px;">
+                                        <div class="card-body">
+                                            <blockquote class="blockquote mt-0">
+                                                <div class="row">
+                                                    @foreach (var action in ApplicationActionList.Where(x => x.Name.Contains("View", StringComparison.OrdinalIgnoreCase)))
+                                                    {
+                                                        <div class="col-12 col-md-4 mb-2">
+                                                            <div class="form-check form-switch">
+                                                                <input class="form-check-input" type="checkbox"
+                                                                checked="@selectedActionIds.Contains(action.Id)" @onchange="() => OnActionToggled(action)" id="flexSwitchCheck@(action.Id)">
+                                                                <label class="form-check-label" for="flexSwitchCheck@(action.Id)">
+                                                                    <span class="badge border bg-light text-muted">@action.Name</span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </blockquote>
+                                        </div>
+                                    
+                                    </div>
+                                }
+                                else if (CurrentPage == "All")
+                                {
+                                    <div class="card mb-3 overflow-auto" style="max-height:500px;">
+                                        <div class="card-body">
+                                            <blockquote class="blockquote mt-0">
+                                                <div class="row">
+                                                    @foreach (var action in ApplicationActionList)
+                                                    {
+                                                        <div class="col-12 col-md-4 mb-2">
+                                                            <div class="form-check form-switch">
+                                                                <input class="form-check-input" type="checkbox"
+                                                                checked="@selectedActionIds.Contains(action.Id)" @onchange="() => OnActionToggled(action)" id="flexSwitchCheck@(action.Id)">
+                                                                <label class="form-check-label" for="flexSwitchCheck@(action.Id)">
+                                                                    <span class="badge border text-muted bg-light">@action.Name</span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </blockquote>
+                                        </div>
+                                      
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-1 ps-4 border-top w-100">
+                    <p class="text-muted lead sticky-top">Applied actions for @selectedRole!.Name role</p>
+                </div>
+                <div class="w-100 ps-4" style="height: calc(100vh - 800px); overflow-y: auto;">
+                    <blockquote class="blockquote mb-4">
+                        @foreach (var action in ApplicationActionList.Where(a => selectedActionIds.Contains(a.Id)))
+                        {
+                            <span class="badge text-dark me-2 mb-2">@action.Name</span>
+                        }
+                    </blockquote>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger rounded-1" @onclick="CloseAddPermission" data-bs-dismiss="modal"><i class="bi-x"></i> Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-1" id="createuser" @onclick="HandleAddSubmitAsync"><i class="bi-save"></i> Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@code {
+    IdentityRole SelectedRole { get; set; } = new();
+    List<RolePermission> RolePermissionList = new();
+    List<IdentityRole> ApplicationRoleList = new();
+    ApplicationAction SelectedApplicationAction = new();
+    List<ApplicationAction> ApplicationActionList = new();
+
+    RolePermission RolePermissionInput { get; set; } = new();
+    public bool ShowAddPermission { get; set; } = false;
+    public IdentityRole? selectedRole { get; set; }
+    private HashSet<int> selectedActionIds = new();
+    private bool isProcessing = false;
+
+    bool ShowAddActionDialog = false;
+    bool ShowAddActionToRole = false;
+    string CurrentPage = "Create";
+    bool ShowAddRolePermisions = false;
+
+    int SelectedRoleId;
+    int SelectedActionId;
+    string message = "";
+
+    protected override void OnInitialized()
+    {
+        ApplicationActionList = AppDbContext.ApplicationActions.ToList();
+        ApplicationRoleList = AppDbContext.Roles.ToList();
+        RolePermissionList = AppDbContext.RolePermissions.Include(x => x.ApplicationAction).Include(x => x.ApplicationRole).ToList();
+    }
+
+    private void CloseDialog()
+    {
+        message = "";
+        ShowAddActionToRole = false;
+    }
+
+    private void OpenAddActionRole(IdentityRole role)
+    {
+        ShowAddActionDialog = true;
+        SelectedRole = role;
+        Console.WriteLine(role);
+    }
+
+    private void CloseAddActionRole()
+    {
+        ShowAddActionDialog = false;
+    }
+    public void OpenAddPermission(IdentityRole role)
+    {
+        selectedRole = role;
+        ShowAddPermission = true;
+
+        // Load existing permissions for the selected role
+        var existingPermissions = AppDbContext.RolePermissions
+            .Where(p => p.ApplicationRoleId == role.Id)
+            .Select(p => p.ApplicationActionId)
+            .ToList();
+
+        // Clear previous selections and add existing permissions
+        selectedActionIds.Clear();
+        foreach (var actionId in existingPermissions)
+        {
+            selectedActionIds.Add(actionId);
+        }
+    }
+
+    private void CloseAddPermission()
+    {
+        ShowAddPermission = false;
+        CurrentPage = "Create";
+        StateHasChanged(); // Ensure UI refresh
+    }
+
+    private void OnActionToggled(ApplicationAction action)
+    {
+        if (selectedActionIds.Contains(action.Id))
+        {
+            selectedActionIds.Remove(action.Id); // Deselect if already selected
+        }
+        else
+        {
+            selectedActionIds.Add(action.Id); // Select if not selected
+        }
+        LogSelectedActions(); // Log selected actions
+    }
+    private void LogSelectedActions()
+    {
+        Console.Clear(); // Optional: Clear console before logging
+        foreach (var actionId in selectedActionIds)
+        {
+            var action = ApplicationActionList.FirstOrDefault(a => a.Id == actionId);
+            if (action != null)
+            {
+                Console.WriteLine($"Selected Action: {action.Name}");
+            }
+        }
+    }
+
+
+    private async Task HandleAddSubmitAsync()
+    {
+
+        if (isProcessing) return; // Prevent re-entry
+
+        isProcessing = true; // Set flag to true
+
+        try
+        {
+            if (selectedRole == null)
+            {
+                Console.WriteLine("No role selected.");
+                return;
+            }
+
+            // Get all existing permissions for the selected role
+            var existingPermissions = await AppDbContext.RolePermissions
+                .Where(p => p.ApplicationRoleId == selectedRole.Id)
+                .ToListAsync();
+
+            // Store IDs of existing permissions
+            var existingActionIds = existingPermissions.Select(p => p.ApplicationActionId).ToHashSet();
+
+            // Add new permissions
+            foreach (var actionId in selectedActionIds)
+            {
+                if (!existingActionIds.Contains(actionId))
+                {
+                    var newPermission = new RolePermission
+                        {
+                            ApplicationRoleId = selectedRole.Id,
+                            ApplicationActionId = actionId
+                        };
+
+                    AppDbContext.RolePermissions.Add(newPermission);
+                   // Console.WriteLine($"Adding Permission for Action ID: {actionId}");
+                }
+            }
+
+            // Remove unchecked permissions
+            foreach (var actionId in existingActionIds)
+            {
+                if (!selectedActionIds.Contains(actionId))
+                {
+                    var permissionToRemove = existingPermissions.FirstOrDefault(p =>
+                        p.ApplicationRoleId == selectedRole.Id && p.ApplicationActionId == actionId);
+
+                    if (permissionToRemove != null)
+                    {
+                        AppDbContext.RolePermissions.Remove(permissionToRemove);
+                        Console.WriteLine($"Removing Permission for Role ID: {selectedRole.Id}, Action ID: {actionId}");
+                    }
+                }
+            }
+
+            await AppDbContext.SaveChangesAsync();
+            Console.WriteLine("Permissions processed successfully.");
+
+            // Close the modal and refresh the permissions
+            CloseAddPermission();
+            await RefreshPermissionsAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred while processing permissions: {ex.Message}");
+        }
+        finally
+        {
+            isProcessing = false; // Reset flag
+        }
+    }
+
+    private async Task RefreshPermissionsAsync()
+    {
+        // Refresh the RolePermissions list
+        RolePermissionList = await AppDbContext.RolePermissions.ToListAsync();
+        StateHasChanged(); // Refresh UI
+    }
+
+    private void SwitchPage(string page)
+    {
+        CurrentPage = page;
+    }
+    private async Task SaveActionToRole()
+	{
+		try
+		{
+			if (SelectedRole != null && SelectedActionId > 0)
+			{
+				RolePermissionInput = new RolePermission
+					{
+						ApplicationRoleId = SelectedRole.Id,
+						ApplicationActionId = SelectedActionId,
+						AssignedDate = DateTime.Now,
+						IsApproved = true,
+						IsDeleted = false,
+						IsDeleteApproved = false
+					};
+
+				await AppDbContext.RolePermissions.AddAsync(RolePermissionInput);
+				await AppDbContext.SaveChangesAsync();
+				StateHasChanged();
+				message = "Save Successfull";
+
+				RolePermissionList = AppDbContext.RolePermissions.Include(x => x.ApplicationAction).Include(x => x.ApplicationRole).ToList();
+				ShowAddActionToRole = false;
+			}
+			else
+			{
+				message = "Invalid data. Please select a role and action.";
+			}
+		}
+		catch (Exception ex)
+		{
+			message = "fail to Save Role Permission!" + ex.Message + ex.StackTrace;
+			//throw;
+		}
+	}
+}

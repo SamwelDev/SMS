@@ -1,0 +1,154 @@
+﻿@page "/staff/details"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasForm" aria-labelledby="offcanvasFormLabel" data-bs-backdrop="static" style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header p-3">
+        <h5 id="offcanvasFormLabel"><i class="bi-view-stacked"></i> View Detail</h5>
+        <button type="button" class="btn-close" @onclick="ClosePage" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body p-5">
+
+        <div class="">
+            <div class="col">
+                <div class="card shadow p-3">
+
+                    <div>
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-person-gear fs-1"></i><br />
+                                        Name<br />
+                                        <strong class="ms-1">@staff.Name</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-shield-lock fs-1"></i><br />
+                                        Title<br />
+                                        <strong class="ms-1">@staff.TechnicianTitle!.Name</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-telephone fs-1"></i><br />
+                                        Phone<br />
+                                        <strong class="ms-1">@staff.Phone</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-envelope fs-1"></i><br />
+                                        Email<br />
+                                        <strong class="ms-1">@staff.Email</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-bell fs-1"></i><br />
+                                        Status<br />
+                                        @if (staff.IsActive)
+                                        {
+                                            <strong class="ms-1 badge bg-success">Active</strong>
+
+                                        }
+                                        else
+                                        {
+                                            <strong class="ms-1 badge bg-success">Active</strong>
+
+                                        }
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi bi-person-badge-fill fs-1"></i><br />
+                                        CheckedBy<br />
+                                        <strong class="ms-1">@staff.RecordedById</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-clipboard fs-1"></i><br />
+                                        Assigned/Not<br />
+                                        @if (staff.TechnicianStatusId == 1)
+                                        {
+                                            <span class="badge bg-success">Assigned</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Not Assigned</span>
+
+                                        }
+                                       @*  @if (AsignedTech != null && AsignedTech.TeamLeader != null && AsignedTech.TeamLeader.Id > 0)
+                                        {
+                                            <span class="badge bg-success">Assigned</span>
+                                            <br />
+                                            <strong class="ms-1">@AsignedTech.TeamLeader.Name</strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Not Assigned</span>
+                                        } *@
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-person fs-1"></i><br />
+                                        Contact Person<br />
+                                        <strong class="ms-1">@staff.ContactName</strong>
+                                    </td>
+
+                                    <td class="text-center py-3">
+                                        <i class="bi-house-door fs-1"></i><br />
+                                        Address<br />
+                                        <strong class="ms-1">@staff.Address</strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+
+                
+  </div>
+
+
+@code {
+    Dictionary<int, string>? TechStatus;
+    Dictionary<int, string>? TechTitles;
+    Staff staff { get; set; } = new();
+    public Schedule? AsignedTech;
+   
+
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public int Id { get; set; }
+    bool isOffcanvasOpen = false;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        staff =DB.Staffs.FirstOrDefault(m => m.Id == Id);
+
+        if (staff is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+
+        //AsignedTech = await DB.Schedules.Include(x => x.TeamLeader).FirstOrDefaultAsync(x => x.Id == Id);
+
+
+        TechStatus = DB.TechnicianStatuses.ToDictionary(x => x.Id, x => x.Name);
+        TechTitles = DB.TechnicianTitles.ToDictionary(x => x.Id, x => x.Name);
+        isOffcanvasOpen = true;
+
+    }
+    
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+}

@@ -1,0 +1,205 @@
+﻿@inherits LayoutComponentBase
+@inject IConfiguration AppConfig
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager AppNavManager
+@inject AuthenticationStateProvider AppAuthProvider
+@using ComnetBillingApp.Components.Account.Pages
+@inject UserPermissionStore AppPermission
+
+
+<div class="page">
+    
+    @if(SelectedApplicationUser.AccessLevelId == 1 || SelectedApplicationUser.AccessLevelId == 2)
+    {
+        <main class="d-flex flex-nowrap">
+
+            <NavMenu CurrentUser=SelectedApplicationUser />
+
+            <div class="flex-grow-1 bg-white">
+                <header>
+                    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-0 w-100 bg-dark">
+                        <a class="navbar-brand ms-3" asp-area="" asp-page="/Index"><span class="d-none d-lg-block text-uppercase">@ApplicationName </span><span class="d-block d-lg-none text-uppercase">@ShortAppName</span></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between" style="padding-right: 80px">
+                            <div class="navbar-nav flex-grow-1">
+                            </div>
+                            <LoginDisplay CurrentUser=SelectedApplicationUser />
+                        </div>
+                    </nav>
+                </header>
+                <main role="main" class="overflow-auto border-bottom" style="height: calc(100vh - 56.8px); background-color: #f5f7fa;">
+                    @Body
+                </main>
+            </div>
+        </main>
+
+    }else if (SelectedApplicationUser.AccessLevelId == 3)
+    {
+        <main class="d-flex flex-nowrap">
+
+
+            <div class="flex-grow-1 bg-white ">
+                <header>
+                    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-0 w-100 bg-dark">
+                        <a class="navbar-brand ms-3" asp-area="" asp-page="/Index"><span class="d-none d-lg-block text-uppercase">@ApplicationName </span><span class="d-block d-lg-none text-uppercase">@ShortAppName</span></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="d-flex d-block flex-row mx-md-auto mx-0 align-items-center Justify-content-between" style="padding-right: 80px">
+                            <div class="navbar-nav flex-grow-1">
+                                <ul class="navbar-nav">
+                                    <li class="nav-item">
+                                        <a class="nav-link  text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("inquiry") ? "bg-secondary bg-opacity-25" : "")" href="/customerList/" title="Home"><i class="bi-house fs-3"></i><br />Home</a>
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("customers") ? "bg-secondary bg-opacity-25" : "")" href="/customers/" title="Inquiry List"><i class="bi-people fs-3"></i><br />Inquiry List</a>
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                </ul>
+                            </div>
+                        </div>
+                            <LoginDisplay CurrentUser=SelectedApplicationUser />
+                    </nav>
+                </header>
+               <main role="main" class="border-bottom" style="background-color: #f5f7fa;">
+                 @Body
+               </main>
+
+            </div>
+        </main>
+
+    }
+    else if (SelectedApplicationUser.AccessLevelId == 4)
+    {
+        <main class="d-flex flex-nowrap">
+
+
+            <div class="flex-grow-1 bg-white">
+                <header>
+                    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-0 w-100 bg-dark">
+                    
+                        <a class="navbar-brand ms-3" asp-area="" asp-page="/Index"><span class="d-none d-lg-block text-uppercase">@ApplicationName </span><span class="d-block d-lg-none text-uppercase">@ShortAppName</span></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="d-flex d-block flex-row mx-md-auto mx-0 align-items-center Justify-content-between" style="padding-right: 80px">
+                            <div class="navbar-nav flex-grow-1">
+                                 <div class="vr"></div>
+                                <ul class="navbar-nav">
+                                    <li class="nav-item">
+                                        <a class="nav-link  text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("techns") ? "bg-secondary bg-opacity-25" : "")" href="/techns/" title="Home" ><i class="bi-house fs-3 "></i><br />Home</a>
+
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("sitelist") ? "bg-secondary bg-opacity-25" : "")" href="/sitelist/" title="Create site"><i class="bi-pin-map fs-3"></i><br />Create Site</a>
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("sites") ? "bg-secondary bg-opacity-25" : "")" href="/sites/" title="Sites"><i class="bi-clipboard-data fs-3"></i><br />Site List</a>
+
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                 </ul>
+                            </div
+                        </div>
+                        <LoginDisplay CurrentUser=SelectedApplicationUser />
+
+                    </nav>
+                </header>
+
+                <main role="main" class="border-bottom" style="background-color: #f5f7fa;">
+                  @Body
+                </main>
+
+               
+            </div>
+        </main>
+
+    }
+    else
+    {
+        <main class="overflow-hidden">
+            <Login />
+        </main>
+    }
+
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+
+@code{
+    [CascadingParameter]
+    private Task<AuthenticationState>? stateAuthenticate { get; set; }
+    ApplicationUser SelectedApplicationUser { get; set; } = new();
+    bool UserNotAuthenticated = false;
+    string greeting = string.Empty;
+    string ApplicationName = string.Empty;
+    string ShortAppName = string.Empty;
+    string? CurrentPage;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            CurrentPage = AppNavManager.Uri;
+            ApplicationName = (AppConfig.GetSection("AppSettings").GetSection("ApplicationName").Value ?? "");
+            ShortAppName = (AppConfig.GetSection("AppSettings").GetSection("ApplicationShortName").Value ?? "");
+            var user = (Task.Run(() => AppAuthProvider.GetAuthenticationStateAsync()).Result).User;
+
+            if (user == null || !user.Claims.Any())
+            {
+                UserNotAuthenticated = true;
+            }
+            else
+            {
+                AppPermission.SetUserPermissions(user.Identity?.Name ?? "");
+                if (user.Identity != null && user.Identity.IsAuthenticated)
+                {
+                    UserNotAuthenticated = false;
+                    var id = user.Claims.First().Value;
+                    var username = user.Identity.Name ?? "";
+
+                    SelectedApplicationUser = DB.ApplicationUsers.FirstOrDefault(x => x.Id == id) ?? new();
+                    if (SelectedApplicationUser.AccessLevelId == 4)
+                    {
+                        SelectedApplicationUser = DB.ApplicationUsers
+                        .FirstOrDefault(x => x.Id == id) ?? new();
+
+
+                    }
+
+                }
+            }
+
+
+            DateTime now = DateTime.UtcNow.AddHours(3);
+            if (now.Hour < 12)
+            {
+                greeting = "morning";
+            }
+            else if (now.Hour < 17)
+            {
+                greeting = "after-noon";
+            }
+            else
+            {
+                greeting = "evening";
+            }
+            greeting = "Good" + greeting;
+        }
+        catch (Exception)
+        {
+            //throw;
+        }
+    }
+
+}

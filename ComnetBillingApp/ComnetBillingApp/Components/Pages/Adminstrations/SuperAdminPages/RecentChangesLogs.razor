@@ -1,0 +1,104 @@
+﻿@inject NavigationManager AppNavManager
+
+@rendermode InteractiveServer
+
+<div class="border rounded bg-white pb-2" style="max-height: 60vh;">
+    <div class="mx-3" style="position:sticky;">
+        <p class="lead fs-2 ps-3 pt-3 text-body">System changes</p>
+
+        <AuthorizeView Roles="Super Admin">
+            <Authorized>
+                <ul class="nav border-0 ">
+                    <li class="nav-item align-items-center">
+                        <button type="button" class="border-0 bg-gradient fw-light nav-link fs-5 align-items-center @(ShowRecentChangesLogsAppUser == true ? "Active" : "")" @onclick="ViewRecentChangesLogsAppUser">
+                            Application user
+                            <div class="d-flex justify-content-center w-100">
+                                <div class="bg-primary rounded-5 mt-3 w-100 align-self-center @(ShowRecentChangesLogsAppUser == true ? "" : "d-none")" style="height: 3px;"></div>
+                            </div>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="border-0 bg-gradient nav-link fw-light  position-relative fs-5 @(ShowRecentChangesLogsAuth == true ? "Active" : "")" @onclick="ViewRecentChangesLogsAuth">
+                            Authentication
+                            <div class="d-flex justify-content-center w-100">
+                                <div class="bg-primary rounded-5 mt-3 w-100 align-items-center @(ShowRecentChangesLogsAuth == true ? "" : "d-none")" style="height: 3px;"></div>
+                            </div>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="border-0 bg-gradient nav-link fw-light fs-5 @(ShowRecentChangesLogsOthers == true ? "Active" : "")" @onclick="ViewRecentChangesLogsOthers">
+                            Other changes
+                            <div class="d-flex justify-content-center w-100">
+                                <div class="bg-primary rounded-5 mt-3 w-100 text-center @(ShowRecentChangesLogsOthers == true ? "" : "d-none")" style="height: 3px;"></div>
+                            </div>
+                        </button>
+                    </li>
+                </ul>
+            </Authorized>
+            <NotAuthorized>
+                <div class="px-3">
+@*                      <RecentChangesLogs />
+ *@                 </div>
+            </NotAuthorized>
+        </AuthorizeView>
+        
+    </div>
+    <AuthorizeView Roles="Super Admin">
+        <Authorized>
+            <div class="tab-content px-3" id="nav-tabContent">
+                @if (ShowRecentChangesLogsAppUser)
+                {
+                    <RecentChangesLogsAppUser />
+                }
+                else if (ShowRecentChangesLogsAuth)
+                {
+                    <RecentChangesLogsAuth />
+                }
+                else if (ShowRecentChangesLogsOthers)
+                {
+                    <RecentChangesLogsOthers />
+                }
+            </div>
+        </Authorized>
+        </AuthorizeView>
+    
+</div>
+
+@code {
+    //private HubConnection? hubConnection;
+
+    bool ShowRecentChangesLogsAppUser = true;
+    bool ShowRecentChangesLogsAuth = false;
+    bool ShowRecentChangesLogsOthers = false;
+
+    protected override void OnInitialized()
+    {
+        // on initialize check if notfication > 0 if yes show badge else hide badge
+        // ShowUnreadAuthNotifications = true;
+    }
+
+
+    private void ViewRecentChangesLogsAppUser()
+    {
+        ShowRecentChangesLogsAppUser = true;
+        ShowRecentChangesLogsOthers = false;
+        ShowRecentChangesLogsAuth = false;
+    }
+
+    private void ViewRecentChangesLogsAuth()
+    {
+        ShowRecentChangesLogsAppUser = false;
+        ShowRecentChangesLogsOthers = false;
+        ShowRecentChangesLogsAuth = true;
+    }
+
+    private void ViewRecentChangesLogsOthers()
+    {
+        ShowRecentChangesLogsOthers = true;
+        ShowRecentChangesLogsAppUser = false;
+        ShowRecentChangesLogsAuth = false;
+    }
+
+    //public bool IsConnected => hubConnection?.State == HubConnectionState.Connected;
+
+}

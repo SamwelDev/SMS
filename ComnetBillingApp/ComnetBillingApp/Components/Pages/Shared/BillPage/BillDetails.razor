@@ -1,0 +1,106 @@
+﻿@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isOffcanvasProfileOpen ? "show" : "")" tabindex="-1" id="offcanvasProfile" aria-labelledby="offcanvasProfileLabel"
+     style="visibility: @(isOffcanvasProfileOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasProfileLabel"><i class="bi-view-stacked me-2"></i>View Details </h5>
+        <hr />
+        <button type="button" class="btn-close" @onclick="ClosePage" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+       
+        <div class="">
+            <div class="col">
+                <div class="card shadow p-3">
+               
+                    <div>
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr class="border-top-0">
+                                        <td class="border-0 text-center py-3">
+                                            <i class="bi bi-calendar-check fs-1"></i><br />
+                                            Issued Date<br />
+                                            <strong class="ms-1">@bills?.DueDate.ToString("F")</strong>
+                                        </td>
+                                        <td class="text-center py-3">
+                                            <i class="bi bi-person-circle fs-1"></i><br/>
+                                            Customer Name<br />
+                                            <strong class="ms-1">@bills?.Customer?.Name</strong>
+                                        </td>
+                                        <td class="border-0 text-center py-3">
+                                            <i class="bi-tools fs-1"></i><br />
+                                            Service<br />
+                                            <strong class="ms-1">@bills?.Service?.Name</strong>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-bottom-0">
+                                        <td class="border-0 text-center py-3">
+                                            <i class="bi-file-earmark icon fs-1"></i><br />
+                                            Reference Number<br />
+                                            <strong class="ms-1">@bills?.ReferenceNumber</strong>
+                                        </td>
+                                        <td class="text-center py-3">
+                                        <i class="bi bi-person-badge-fill fs-1"></i><br />
+                                        PreparedBy<br />
+                                            <strong class="ms-1">@bills?.RecordedById</strong>
+                                        </td>
+                                        <td class="border-0 text-center py-3">
+                                            <i class="bi bi-person-badge-fill fs-1"></i><br/>
+                                            PostedBy<br />
+                                            <strong class="ms-1">@bills?.RecordedById</strong>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-bottom-0">
+                                        <td class="border-0 text-center py-3">
+                                            <i class="bi bi-cash-stack fs-1"></i><br />
+                                            Installation Amount<br />
+                                        <strong class="ms-1">@bills?.AmountDue.ToString("#,##0.00")</strong>
+                                        </td>
+                                        <td class="text-center py-3">
+                                            <i class="bi-wallet fs-1"></i><br />
+                                            Invoicing Mode<br />
+                                            <strong class="ms-1">@bills?.InvoicingSystemMode?.Name</strong>
+                                        </td>
+                                        <td class="border-0 text-center py-3">
+                                            <i class="bi-credit-card fs-1 "></i><br />
+                                            Payment Mode<br />
+                                            <strong class="ms-1">@bills?.PaymentMode?.Name</strong>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                </div>
+
+            </div>
+
+           
+        </div>
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public int Id { get; set; }
+    Bill? bills { get; set; } = new();
+    bool isOffcanvasProfileOpen = false;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        bills = await DB.Bills.FirstOrDefaultAsync(x => x.Id == Id); 
+
+        isOffcanvasProfileOpen = true;
+
+        StateHasChanged();
+    }
+
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+}

@@ -1,0 +1,61 @@
+﻿@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@using ComnetBillingApp.Services
+@using ComnetBillingApp.Shared.Models.Logs
+@inject AuthenticationStateProvider AppAuthProvider
+@inject HelperService AppHelper
+
+
+@if (logs is null)
+{
+    <div class="m-3">
+        <p class="fw-lighter mt-3 opacity-50"> No changes available</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive text-start">
+        <div style="position:sticky;">
+            <table class="table">
+                <thead class="">
+                    <tr>
+                        <th class="ps-3 fs-6 fw-bold" style="width: 50%;">ACTION</th>
+                        <th class="fs-6 fw-bol" style="width: 25%;">CHANGE BY</th>
+                        <th class="fs-6 fw-bol" style="width: 10%;">ROLE</th>
+                        <th class="pe-3 fs-6 fw-bol text-end" style="width: 15%;">DATE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="overflow-auto" style="max-height: 39vh;">
+            <table class="table">
+                <tbody>
+                    @foreach (var item in logs)
+                    {
+                        <tr>
+                            <td class="ps-3 py-3 text-secondary lh-sm fw-normal align-middle" style="width: 50%;">@item.Description</td>
+                            <td class="py-3 text-secondary fw-normal align-middle" style="width: 25%;">@AppHelper.GetUserUsername(item.UserId)</td>
+                            <td class="py-3 text-secondary fw-normal align-middle" style="width: 10%;">@AppHelper.GetUserRole(item.UserId)</td>
+                            <td class="py-3 text-secondary fw-normal align-middle text-end" style="width: 15%;">@item.LogDate</td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+
+@code {
+    List<AppLog>? logs { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        logs = DB.Logs.Where(x => x.AppLogTypeId == 2).OrderByDescending(x => x.LogDate).ToList();
+    }
+
+}

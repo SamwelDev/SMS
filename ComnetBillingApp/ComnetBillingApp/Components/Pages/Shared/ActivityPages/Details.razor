@@ -1,0 +1,55 @@
+﻿@page "/schedules/details"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Schedule</h2>
+    <hr />
+    @if (schedule is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">CustomerId</dt>
+            <dd class="col-sm-10">@schedule.CustomerId</dd>
+            <dt class="col-sm-2">StartDate</dt>
+            <dd class="col-sm-10">@schedule.StartDate</dd>
+            <dt class="col-sm-2">EndDate</dt>
+            <dd class="col-sm-10">@schedule.EndDate</dd>
+            <dt class="col-sm-2">SiteId</dt>
+            <dd class="col-sm-10">@schedule.SiteId</dd>
+            <dt class="col-sm-2">TeamLeaderId</dt>
+            <dd class="col-sm-10">@schedule.TeamLeaderId</dd>
+            <dt class="col-sm-2">SurveyStatusId</dt>
+            <dd class="col-sm-10">@schedule.SurveyStatusId</dd>
+        </dl>
+        <div>
+            <a href="@($"/schedules/edit?id={schedule.Id}")">Edit</a> |
+            <a href="@($"/schedules")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Schedule? schedule;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        schedule = await DB.Schedules.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (schedule is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

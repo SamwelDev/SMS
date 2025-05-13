@@ -1,0 +1,313 @@
+﻿@using ComnetBillingApp.Services
+@using Microsoft.AspNetCore.SignalR.Client
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@inject SmsNotification _serrvice
+@inject IJSRuntime _Js
+
+@attribute [Authorize]
+
+
+
+
+<PageTitle>Comnet · New Activity</PageTitle>
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasForm" aria-labelledby="offcanvasFormLabel" data-bs-backdrop="static" style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+
+    <div class="offcanvas-header p-3 hSBorder bg-secondary-subtle ms-5">
+        <p id="offcanvasFormLabel" class="lead p-0 m-0">
+            <i class="bi bi-calendar"></i> @DateTime.Now.ToLongDateString() Create Activity
+            @if (Schedule.SurveyStatusId == 7)
+            {
+                <span class="badge bg-success">Pending</span>
+            }
+            else
+            {
+                <span class="badge bg-success">New</span>
+
+            }
+
+        </p>
+
+        <button type="button" class="btn-close" @onclick="ClosePage" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <div class="container mt-2">
+            <div class="card">
+                <div class="card-body border p-5 bg-secondary-subtle shadow-sm">
+
+                    <EditForm method="post" Model="Schedule" OnValidSubmit="AddSchedule" FormName="create" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" />
+
+                        <div class="p-3">
+
+                            <h5 class="fst-italic text-muted">(Inquiries for the Month of  @DateTime.Now.ToString("MMMM yyyy"))</h5>
+                            @if(Inquirycounter <1)
+                            {
+
+                                <div class="mb-3 alert alert-danger border-success-subtle" role="alert">
+
+                                    <div class="d-flex">
+                                        <p class="m-0 pe-2"><i class="bi-exclamation-circle fs-4 me-2"></i>Oops no inquiry in this current month (<strong>@CreatedDate.ToString("D")</strong>)</p>
+                                    </div>
+                                </div>
+                            }else{
+                                <div class="col col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <InputSelect id="customerid" @bind-Value="Schedule.CustomerId" class="@($"form-select {(Schedule.CustomerId == 0 ? "is-invalid" : "is-valid")}")" placeholder="Customer Name">
+                                            <option value="0" selected>choose:</option>
+                                            @foreach (var customer in InquiryList!)
+                                            {
+                                                <option value="@customer.Id">@customer.Name - @customer.RecordedDate.ToString("D")</option>
+                                            }
+                                        </InputSelect>
+                                        <label for="customerid" class="form-label">Inquiry Name</label>
+                                        <ValidationMessage For="() => Schedule.CustomerId" class="text-danger" />
+                                    </div>
+                                </div>
+                            }
+
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <InputDate @bind-Value="Schedule.StartDate" class="form-control border-secondary" palceholder="Activity Date" disabled />
+                                        <label class="form-label">Activity Date:</label>
+                                        <ValidationMessage For="() => Schedule.StartDate" class="text-danger" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <InputDate id="enddate" 
+                                        @bind-Value="Schedule.EndDate"
+                                        class="form-control border-secondary" placeholder="Actvity End Date" />
+                                        <label for="enddate" class="form-label">Deadline:</label>
+                                        <ValidationMessage For="() => Schedule.EndDate" class="text-danger" />
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <div class="col col-md-12">
+                                <div class="form-floating mb-3">
+                                    <InputSelect id="teamleaderid"
+                                    @bind-Value="Schedule.TeamLeaderId"
+                                                 @onchange="OnAssignTech"
+                                    class="@($"form-select {(Schedule.TeamLeaderId == 0 ? "is-invalid" : "is-valid")}")"
+                                    placeholder="Leader">
+                                        <option value="0" selected>choose:</option>
+                                        @foreach (var data in staffs!)
+                                        {
+                                            <option value="@data.Id">@data.Name - @data.TechnicianTitle?.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="teamleaderid" class="form-label">Assign To</label>
+                                    <ValidationMessage For="() => Schedule.TeamLeaderId" class="text-danger" />
+                                </div>
+                            </div>
+
+                            <hr />
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary"><i class="bi-save"></i>Create Activity</button>
+                                <button type="button" class="btn btn-danger" @onclick="ClosePage"><i class="bi-x-lg"></i> Cancel</button>
+                            </div>
+                        </div>
+
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [SupplyParameterFromForm]
+    Schedule Schedule { get; set; } = new();
+    [Parameter] public int Inquirycounter { get; set; }
+    [Parameter] public DateTime ResgisteredDate { get; set; }
+    private HubConnection? _connection;
+    Schedule UpdateToActivityStatus { get; set; } = new();
+
+
+
+    Dictionary<int, string>? CustomersList;
+    Dictionary<int, string>? SiteList;
+    Dictionary<int, string>? StatusList;
+    Dictionary<int, string>? Titles;
+    Dictionary<int, string>? StaffTech;
+    public  DateTime CreatedDate;
+    DateTime startedActDate = DateTime.Now;
+    DateTime endActDate = DateTime.Now.AddDays(6);
+    string DisplayRange = "";
+    List<Customer>? InquiryList;
+    List<Staff>? staffs;
+    bool isOffcanvasOpen = false;
+    string? LoggedInUserId;
+    private const int CompletedStatusId = 4;
+    private Staff? selectedStaff;
+
+    bool SavingData = false;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            LoggedInUserId = user.Identity.Name;
+        }
+        Schedule.CreatedById = LoggedInUserId;
+
+        Schedule.StartDate = DateTime.Now;
+        Schedule.EndDate = DateTime.Now;
+        CreatedDate = DateTime.Now.Date;
+
+
+        DisplayRange = $"{startedActDate.ToString("MMM.dd.yyyy")} - {endActDate.ToString("MMM.dd.yyyy")}";
+
+
+        var startOfMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1); 
+        var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1); 
+
+
+        StaffTech = DB.Staffs.ToDictionary(x => x.Id, x => x.Name);
+        CustomersList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        Titles = DB.StaffTitles.ToDictionary(x => x.Id, x => x.Name);
+        SiteList = DB.Sites.ToDictionary(x => x.Id, x => x.Name);
+        StatusList = DB.SurveyStatuses.ToDictionary(x => x.Id, x => x.Name);
+        staffs = DB.Staffs.Include(x => x.UserStatus).Include(x => x.TechnicianTitle).Where(x => x.IsActive).ToList();
+
+        InquiryList = DB.Customers.Include(x => x.CustomerType).Where(x =>  x.RecordedDate >= startOfMonth && x.RecordedDate <= endOfMonth)
+        .OrderByDescending(x => x.RecordedDate)
+        .ToList();
+
+        Inquirycounter = InquiryList.Count;
+
+        if (Schedule.SurveyStatusId == 0)
+        {
+            Schedule.SurveyStatusId = 6;
+        }
+
+        isOffcanvasOpen = true;
+
+
+
+    }
+
+    private async Task OnAssignTech()
+    {
+        if (Schedule.TeamLeaderId > 0)
+        {
+            var selectedStaff = staffs.FirstOrDefault(s => s.Id == Schedule.TeamLeaderId);
+            if (selectedStaff != null && _connection != null)
+            {
+                // Save the schedule first
+                await DB.SaveChangesAsync();
+
+                // Send notification
+                await _connection.SendAsync("SendNotification",
+                    selectedStaff.Id.ToString(),
+                    $"You have been assigned a new activity: {Schedule.Customer?.Name}");
+
+                // Optionally show confirmation
+                await _Js.InvokeVoidAsync("alert", "Notification sent to technician");
+            }
+        }
+    }
+    private async Task SendAssignmentNotification(Staff staff)
+    {
+        try
+        {
+            var message = new
+            {
+                to = staff.Phone, 
+                notification = new
+                {
+                    title = "New Assignment",
+                    body = $"You have been assigned  for a new activity,please check your dashbaord for details."
+                },
+                data = new
+                {
+                    assignmentId = Schedule.Id.ToString(),
+                    type = "activity_assignment"
+                }
+            };
+
+            var result = await _serrvice.SendNotification(message);
+
+            // i.e for succes message
+            Console.WriteLine($"the recipient is  {staff.Name}: {result}");
+        }
+        catch (Exception ex)
+        {
+            // message errors
+            Console.WriteLine($"changamoto yoyote in : {ex.Message}");
+        }
+    }
+
+    private async Task AddSchedule()
+    {
+        try
+        {
+            SavingData = true;
+            await Task.Delay(1); // Small delay for UI responsiveness
+
+            // Set initial status and save the schedule
+            Schedule.SurveyStatusId = 6;
+            DB.Schedules.Add(Schedule);
+            await DB.SaveChangesAsync();
+
+            // Send notification if a technician is assigned
+            if (Schedule.TeamLeaderId > 0)
+            {
+                var assignedTechnician = await DB.Staffs
+                    .FirstOrDefaultAsync(s => s.Id == Schedule.TeamLeaderId);
+
+                if (assignedTechnician != null && _connection != null)
+                {
+                    try
+                    {
+                        await _connection.SendAsync("SendNotification",
+                            assignedTechnician.Id.ToString(),
+                            $"New activity assigned: {Schedule.Customer?.Name ?? "Untitled Activity"}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Notification failed: {ex.Message}");
+                        // Consider adding user feedback here if needed
+                    }
+                }
+            }
+
+            StateHasChanged();
+            SavingData = false;
+
+            // Optional: Show success message before closing
+            await _Js.InvokeVoidAsync("alert", "Activity created successfully!");
+            ClosePage();
+        }
+        catch (Exception ex)
+        {
+            SavingData = false;
+            Console.WriteLine($"****** ?> Data saving issue {ex.Message}");
+            await _Js.InvokeVoidAsync("alert", $"Error saving activity: {ex.Message}");
+        }
+    }
+    
+
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+
+    }
+}

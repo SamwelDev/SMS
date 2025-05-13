@@ -1,0 +1,497 @@
+﻿@page "/techns"
+@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Shared.ViewModels
+@using System.Security.Claims
+@using Microsoft.AspNetCore.SignalR.Client
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject ApplicationDbContext DB
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Dashboard</PageTitle>
+
+
+<PageHeader Title="My Activities" Description="Manage your assigned work activities" />
+
+<NotificationLoader @ref="notificationComponent" OnViewAssignments="ToggleActivityList" />
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+
+        @if (NotificationCounter > 0)
+        {
+            <div class="new-activities-alert" @onclick="ToggleActivityList">
+                <div class="alert-content">
+                    <i class="bi-bell-fill"></i>
+                    <span>You have @NotificationCounter new @(NotificationCounter == 1 ? "activity" : "activities")</span>
+                    <div class="badge-pill">@NotificationCounter</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="dashboard-content">
+        @if (IsNotificationViewed && AssignedActvity?.Any() == true)
+        {
+            <div class="activity-section">
+                <h3 class="section-title">
+                    <i class="bi-list-check"></i> New Assignments
+                    <span class="badge bg-primary">New</span>
+                </h3>
+
+                <div class="activity-cards">
+                    @foreach (var schedule in AssignedActvity)
+                    {
+                        <div class="activity-card">
+                            <div class="card-header" @onclick="() => MarkActivityAsViewed(schedule)">
+                                <h4>@schedule.Customer?.Name</h4>
+                                <span class="status-badge pending">Pending</span>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="activity-meta">
+                                    <div>
+                                        <i class="bi-calendar"></i>
+                                        <span>@schedule.StartDate.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                    <div>
+                                        <i class="bi-clock"></i>
+                                        <span>@schedule.StartDate.ToString("hh:mm tt")</span>
+                                    </div>
+                                    <div>
+                                        <i class="bi-person"></i>
+                                        <span>@schedule.CreatedById</span>
+                                    </div>
+                                </div>
+
+                                <div class="activity-actions">
+                                    <button class="btn-accept" @onclick="() => AcceptActivity(schedule)">
+                                        <i class="bi-check-circle"></i> Accept
+                                    </button>
+                                    <button class="btn-complete" @onclick="() => CompleteActivity(schedule)">
+                                        <i class="bi-check-square"></i> Complete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="activity-section">
+            <h3 class="section-title">
+                <i class="bi-clock-history"></i> Activity History
+                <span class="badge bg-secondary">@ViewedActivities.Count</span>
+            </h3>
+
+            @if (ViewedActivities.Any())
+            {
+                <div class="activity-timeline">
+                    @foreach (var activity in ViewedActivities)
+                    {
+                        <div class="timeline-item @GetStatusClass(activity)">
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <h5>@activity.Customer?.Name</h5>
+                                    <span class="status-badge @GetStatusBadgeClass(activity)">
+                                        @GetStatusText(activity)
+                                    </span>
+                                </div>
+                                <div class="timeline-body">
+                                    <div class="timeline-meta">
+                                        <span><i class="bi-calendar"></i> @activity.StartDate.ToString("MMM dd, yyyy")</span>
+                                        <span><i class="bi-person"></i> @activity.CreatedById</span>
+                                        @if (activity.EndDate < DateTime.Now && activity.SurveyStatusId != 4)
+                                        {
+                                            <span class="text-danger"><i class="bi-exclamation-triangle"></i> Overdue</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state alert alert-danger fs-3" role="alert">
+                    <i class="bi-inbox"></i>
+                    <h3 class="alert-heading">No Data Found</h3>
+                    <p class="h4">Ooops!No actvity completed or assigned to you yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="metrics-container">
+        <div class="metrics-card">
+            <div class="metric-header">
+                <i class="bi-check-circle"></i>
+                <h3 class="fw-muted">Weekly Activity Status</h3>
+            </div>
+            <div class="metrics-grid">
+
+                <div class="chart-container">
+                    <canvas id="activityChart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="summary-card accepted">
+                        <div class="metric-value">@TAccepted</div>
+                        <div class="metric-label">Accepted</div>
+                    </div>
+                    <div class="summary-card completed">
+                        <div class="metric-value">@TCompletd</div>
+                        <div class="metric-label">Completed</div>
+                    </div>
+                    <div class="summary-card pending">
+                        <div class="metric-value">@TPending</div>
+                        <div class="metric-label">Pending</div>
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+    public Staff? CurrentUser;
+    public Schedule schedule { get; set; } = new();
+    List<Schedule>? AssignedActvity = new();
+    List<Schedule> ViewedActivities = new();
+    ApplicationUser SelectedApplicationUser { get; set; } = new();
+    private string? staffPhoneNumber;
+    private HubConnection? hubConnection;
+    private NotificationLoader? notificationComponent;
+    private string? currentUserId;
+    private bool shouldRenderNotifications = false;
+    private string? notificationMessage;
+
+
+    //chart status
+    private int TAccepted { get; set; }
+    private int TCompletd { get; set; }
+    private int TPending { get; set; }
+    private List<int> WeeklyActivityData { get; set; } = new();
+
+
+    int NotificationCounter => AssignedActvity?.Count() ?? 0;
+    bool IsNotificationViewed = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+
+            // if (user.Identity != null && user.Identity.IsAuthenticated)
+            // {
+            //     var id = user.Claims.First().Value;
+            //     CurrentUser = DB.Staffs.FirstOrDefault(x => x.Id.ToString() == id) ?? new();
+
+            //     if (CurrentUser != null)
+            //     {
+            //         Console.WriteLine($"userId: {CurrentUser.Id}");
+            //         AssignedActvity = await DB.Schedules
+            //        .Where(x => x.TeamLeaderId == CurrentUser.Id && !x.IsViewed)
+            //        .Include(x => x.Customer)
+            //        .ToListAsync();
+            //         Console.WriteLine($"total asisgend actvity is:{AssignedActvity.Count}");
+            //     }
+            //     else
+            //     {
+            //         Console.WriteLine($"xxxxxxx >900");
+            //     }
+
+            // }
+
+            if (user == null || !user.Identity.IsAuthenticated)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            currentUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"HAKUNA KILICHOPO >9 {ex.Message}");
+        }
+        schedule = await DB.Schedules.FirstOrDefaultAsync();
+
+
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(Navigation.ToAbsoluteUri("/notificationHub"))
+            .Build();
+
+        hubConnection.On<string>("ReceiveNotification", async (message) =>
+        {
+            await LoadData();
+            if (notificationComponent != null)
+            {
+                await notificationComponent.ShowNotification(message);
+            }
+            StateHasChanged();
+        });
+
+        try
+        {
+            await hubConnection.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"SignalR connection error: {ex.Message}");
+        }
+
+        // Load initial data
+
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool myRender)
+    {
+        if (myRender && shouldRenderNotifications && !string.IsNullOrEmpty(notificationMessage))
+        {
+            await JSRuntime.InvokeVoidAsync("alert", notificationMessage);
+            shouldRenderNotifications = false;
+        }
+        if (myRender)
+        {
+            await LoadActivityMetrics();
+            try
+            {
+                await InitializeChart();
+                await JSRuntime.InvokeVoidAsync("initActivityChart,");
+            }catch(Exception ex)
+            {
+                
+            }
+        }
+    }
+    private async Task LoadData()
+    {
+        try
+        {
+            // User autheniticatedb
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // user claims
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                Console.WriteLine("User ID claim not found");
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // Load current with its own data
+            CurrentUser = await DB.Staffs
+                .Include(s => s.TechnicianTitle)
+                .FirstOrDefaultAsync(s => s.Id.ToString() == userId);
+
+            if (CurrentUser == null)
+            {
+                Console.WriteLine($"User not found in database: {userId}");
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // Load activities 
+            var assignedTask = DB.Schedules
+                .Where(x => x.TeamLeaderId == CurrentUser.Id && !x.IsViewed)
+                .Include(x => x.Customer)
+                .Include(x => x.CreatedById)
+                .OrderByDescending(x => x.StartDate)
+                .ToListAsync();
+
+            var viewedTask = DB.Schedules
+                .Where(x => x.TeamLeaderId == CurrentUser.Id && x.IsViewed)
+                .Include(x => x.Customer)
+                .Include(x => x.CreatedById)
+                .OrderByDescending(x => x.StartDate)
+                .ToListAsync();
+
+            await Task.WhenAll(assignedTask, viewedTask);
+
+            AssignedActvity = await assignedTask;
+            ViewedActivities = await viewedTask;
+
+            Console.WriteLine($"Loaded {AssignedActvity.Count} new activities and {ViewedActivities.Count} viewed activities");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Error loading activities. Please refresh the page.");
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+    private async Task LoadActivityMetrics()
+    {
+        if (CurrentUser == null) return;
+
+        var today = DateTime.Today;
+        var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
+
+        // Get counts
+        TAccepted = await DB.Schedules
+            .CountAsync(a => a.TeamLeaderId == CurrentUser.Id &&
+                           a.SurveyStatusId == 3); // Accepted status only
+
+        TCompletd = await DB.Schedules
+            .CountAsync(a => a.TeamLeaderId == CurrentUser.Id &&
+                           a.SurveyStatusId == 4); // Completed status only
+
+        TPending = await DB.Schedules
+            .CountAsync(a => a.TeamLeaderId == CurrentUser.Id &&
+                           a.SurveyStatusId == 6); // Pending status only
+
+        
+        WeeklyActivityData = await DB.Schedules
+            .Where(a => a.TeamLeaderId == CurrentUser.Id &&
+                       a.StartDate >= startOfWeek)
+            .GroupBy(a => a.StartDate.DayOfWeek)
+            .OrderBy(g => g.Key)
+            .Select(g => g.Count())
+            .ToListAsync();
+
+        StateHasChanged();
+    }
+    private async Task InitializeChart()
+    {
+        await JSRuntime.InvokeVoidAsync("initActivityChart",
+            new
+            {
+                Accepted = TAccepted,
+                Completed = TCompletd,
+                Pending = TPending,
+                WeeklyData = WeeklyActivityData
+            });
+    }
+
+    private async Task MarkActivityAsViewed(Schedule activity)
+    {
+        if (AssignedActvity?.Contains(activity) == true)
+        {
+            AssignedActvity.Remove(activity);
+            ViewedActivities.Add(activity);
+
+            var activityToDB = await DB.Schedules.FirstOrDefaultAsync(x => x.Id == activity.Id);
+            if (activityToDB != null)
+            {
+                activityToDB.IsViewed = true;
+                await DB.SaveChangesAsync();
+            }
+
+            IsNotificationViewed = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleActivityList()
+    {
+        IsNotificationViewed = true;
+        StateHasChanged();
+    }
+
+    private async Task AccesptActvity()
+    {
+        if (schedule != null && schedule.SurveyStatusId == 6)
+        {
+            schedule.SurveyStatusId = 3;
+            var data = await DB.SaveChangesAsync();
+            Console.WriteLine($"xxxxxx > 3{data}");
+            await RefefreshActvityStatus();
+            StateHasChanged();
+        }
+    }
+
+    private async Task CompleteTask()
+    {
+        if (schedule != null && schedule.SurveyStatusId == 3)
+        {
+            schedule.SurveyStatusId = 4;
+            var completeAct = await DB.SaveChangesAsync();
+            Console.WriteLine($"yyyyyyyyyy > 4 {completeAct}");
+            await RefefreshActvityStatus();
+            StateHasChanged();
+        }
+    }
+    private async Task AcceptActivity(Schedule activity)
+    {
+        activity.SurveyStatusId = 3; // Accepted status
+        activity.IsViewed = true;
+        await DB.SaveChangesAsync();
+
+        // Move to viewed activities
+        AssignedActvity.Remove(activity);
+        ViewedActivities.Add(activity);
+
+        await JSRuntime.InvokeVoidAsync("showStatus", "success", "Activity accepted");
+        StateHasChanged();
+    }
+    private async Task CompleteActivity(Schedule activity)
+    {
+        activity.SurveyStatusId = 4; // Completed status
+        await DB.SaveChangesAsync();
+
+        await JSRuntime.InvokeVoidAsync("showStatus", "success", "Activity marked as complete");
+        StateHasChanged();
+    }
+    private string GetStatusClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3 => "accepted",
+            4 => "completed",
+            _ => "pending"
+        };
+    }
+    private string GetStatusBadgeClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3=> "bg-warning",
+            4 => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+    private string GetStatusText(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3=> "In Progress",
+            4 => "Completed",
+            _ => "Pending"
+        };
+    }
+    private async Task RefefreshActvityStatus()
+    {
+        if (schedule != null)
+        {
+            schedule = await DB.Schedules.FirstOrDefaultAsync(x => x.Id == schedule.Id);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection != null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}

@@ -1,0 +1,173 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext DB
+
+<div class="d-md-flex p-3 mt-2">
+    <div class="border-end col-md-6">
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Full Name</p>
+            <span class="lead">@SelectedApplicationUser.FirstName @SelectedApplicationUser.LastName</span>
+        </div>
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Username</p>
+            @if (ShowUsername)
+            {
+                <div class="d-flex justify-content-between me-2" @onmouseenter="ViewUsernameEdit" @onmouseleave="HideUsernameEdit">
+                    <span class="lead  @(ShowUsernameEdit == true ? "opacity-75" : "")">@SelectedApplicationUser.Email</span>
+                    @if (ShowUsernameEdit && SelectedApplicationUser.IsDeleted == false)
+                    {
+                        <button type="button" class="btn bg-transparent btn-sm text-dark" title="Edit" @onclick="ViewUsernameEditor"><i class="bi bi-pencil fs-6"></i></button>
+                    }
+                </div>
+            }
+            @if (ShowUsernameEditor)
+            {
+                <div class="d-flex justify-content-between me-2">
+                    <input type="text" class="form-control me-2 bg-light" @bind="SelectedApplicationUser.UserName" />
+                    <button class="btn btn-success text-success me-2" type="button" title="Save Changes" @onclick="SaveUsernameEditChanges"><i class="bi-save text-light"></i></button>
+                    <button class="btn btn-outline-danger text-danger" type="button" title="Cancel Changes" @onclick="CloseUsernameEditor"><i class="bi-x-lg"></i></button>
+                </div>
+            }
+        </div>
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Email</p>
+            @if (ShowEmail)
+            {
+                <div class="d-flex justify-content-between me-2" @onmouseenter="ViewEmailEdit" @onmouseleave="HideEmailEdit">
+                    <span class="lead  @(ShowEmailEdit == true ? "opacity-75" : "")">@SelectedApplicationUser.Email</span>
+                    @if (ShowEmailEdit && SelectedApplicationUser.IsDeleted == false)
+                    {
+                        <button type="button" class="btn bg-transparent btn-sm text-dark" title="Edit" @onclick="ViewEmailEditor"><i class="bi bi-pencil fs-6"></i></button>
+                    }
+                </div>
+            }
+            @if (ShowEmailEditor)
+            {
+                <div class="d-flex justify-content-between me-2">
+                    <input type="email" class="form-control me-2 bg-light" @bind="NewEmail" />
+                    <button class="btn btn-success text-success me-2" type="button" title="Save Changes" @onclick="SaveEmailEditChanges"><i class="bi-save text-light"></i></button>
+                    <button class="btn btn-outline-danger text-danger" type="button" title="Cancel Changes" @onclick="CloseEmailEditor"><i class="bi-x-lg"></i></button>
+                </div>
+            }
+
+        </div>
+
+    </div>
+    <div class="ms-3 col-md-6">
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Phone Number</p>
+            <span class="lead">@SelectedApplicationUser.PhoneNumber</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public ApplicationUser SelectedApplicationUser { get; set; } = new();
+    [Parameter] public UserStatus UserStatus { get; set; } = new();
+    List<ApplicationAction> ApplicationActionList = new();
+    List<RolePermission> RolePermissionList = new();
+    List<IdentityRole>? ApplicationRoles { get; set; }
+
+    bool ShowUsernameEdit = false;
+    bool ShowEmailEdit = false;
+
+    bool ShowUsername = true;
+    bool ShowEmail = true;
+
+    string NewEmail = string.Empty;
+    string ResultMessage = string.Empty;
+    string ResultBackground = string.Empty;
+
+    bool ShowResultMessage = false;
+    bool SavingData = false;
+
+    bool ShowUsernameEditor = false;
+    bool ShowEmailEditor = false;
+
+    private void ViewUsernameEditor()
+    {
+        ShowUsername = false;
+        ShowUsernameEditor = true;
+        CloseEmailEditor();
+    }
+
+    private void CloseUsernameEditor()
+    {
+        ShowUsernameEditor = false;
+        ShowUsername = true;
+
+    }
+
+    private void ViewEmailEditor()
+    {
+        ShowEmailEditor = true;
+        ShowEmail = false;
+        CloseUsernameEditor();
+    }
+
+    private void CloseEmailEditor()
+    {
+        ShowEmailEditor = false;
+        ShowEmail = true;
+    }
+
+    private async Task SaveEmailEditChanges()
+    {
+        SavingData = true;
+        if (string.IsNullOrEmpty(NewEmail))
+        {
+            ResultMessage = "Email cannot be null. Please type a new email that is different from the one used by this user.";
+            ResultBackground = "danger";
+        }
+        else if (NewEmail == SelectedApplicationUser.Email)
+        {
+            ResultMessage = "Email is not changed. Please type a new email that is different from the one used by this user.";
+            ResultBackground = "danger";
+        }
+        else
+        {
+            SelectedApplicationUser.Email = NewEmail;
+            DB.Entry(SelectedApplicationUser).State = EntityState.Modified;
+            await DB.SaveChangesAsync();
+            ResultMessage = "Email has been updated successfully.";
+            ResultBackground = "success";
+
+            SelectedApplicationUser.Email = NewEmail;
+            await Task.Delay(1);
+            ShowEmailEditor = false;
+        }
+
+        SavingData = false;
+        ShowResultMessage = true;
+        CloseUsernameEditor();
+    }
+
+    private void SaveUsernameEditChanges()
+    {
+
+    }
+
+    // Hide / unhide email edits and edit icons
+
+    private void HideEmailEdit()
+    {
+        // ShowEmail = true;
+        ShowEmailEdit = false;
+    }
+
+    private void ViewEmailEdit()
+    {
+        ShowEmailEdit = true;
+        // ShowEmail = false;
+    }
+
+    private void ViewUsernameEdit()
+    {
+        ShowUsernameEdit = true;
+    }
+
+    private void HideUsernameEdit()
+    {
+        ShowUsernameEdit = false;
+    }
+}

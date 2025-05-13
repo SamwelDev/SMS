@@ -1,0 +1,301 @@
+﻿@page "/home"
+@using ComnetBillingApp.Shared.ViewModels
+@inject ApplicationDbContext DB
+@inject IJSRuntime JSRuntime
+
+@rendermode InteractiveServer
+<PageTitle>Comnet · Home</PageTitle>
+
+<div class="p-3">
+    <h2 class="text-muted">Dashboard</h2>
+
+    <div class="row row-cols-1 row-cols-xxl-3 g-2 mb-2 mt-3">
+        <div class="col">
+            <div class="card card-body  bg-opacity-25" style="height:30vh">
+                <div class="row d-flex align-items-center mt-5">
+                    <div class="col ">
+                        <i class="bi bi-person-lines-fill text-black-50 fs-1"></i>
+                        <p class="text-muted h4 text-black-50">Staff Summary</p>
+                        <h3 class="fw-bold">@TTech</h3>
+                    </div>
+                    <div class="col">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                    <td class="h5 text-muted">Assigned</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-success">@TechAssigned</span></td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="h5 text-muted">Overdue</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-danger">@TOverdue</span></td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="h5 text-muted">Not Assigned</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-secondary">@(TTech - TechAssigned)</span></td>
+                                </tr>
+
+                                <tr class="border-bottom-0">
+                                    <td class="h5 text-muted">Total Site</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-info">@TotaSite</span></td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card card-body bg-white  bg-gradient h-100">
+                <div class="row d-flex align-items-center mt-5">
+                    <div class="col mt-3">
+                        <i class="bi bi-clipboard-data text-black-50 fs-1"></i>
+                        <p class="text-muted h4 text-black-50">Activity Summary</p>
+                        <h3 class="fw-bold">@TActivity</h3>
+                    </div>
+                    <div class="col">
+                        <canvas id="ActivitySummary" style="max-height: 200px"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card card-body bg-opacity-25 pe-0 h-100">
+                <div class="row d-flex align-items-center mt-5">
+                    <div class="col ms-2">
+                        <i class="bi bi-people text-black-50 fs-1"></i>
+                        <p class="text-muted h4 text-black-50">Processed Requests</p>
+                        <h3 class="fw-bold">@Tinquiries</h3>
+                    </div>
+                    <div class="col">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                  <td class="h5 text-muted">Waiting</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-warning">@(Tinquiries - TBilledCustomers)</span></td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="h5 text-muted">Billed</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-success">@TBilledCustomers</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+    </div>
+
+    <div class="row g-2 mt-3" style="height: 25vh;">
+        <div class="col-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <p class="fs-3 fw-lighter text-muted mb-0">Top Customers</p>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover border-dark-subtle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Amount </th>
+                                <th scope="col">Ratio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (TopCustomersList != null && TopCustomersList.Count > 0)
+                            {
+                                foreach (var customer in TopCustomersList)
+                                {
+                                    <tr>
+                                        <td class="ms-5 mt-3">@customer.CustomerName</td>
+                                        <td>@customer.TotalAmountPaid</td>
+                                        <td>
+                                            <div class="progress bg-warning" role="progressbar" aria-label="Customer Payment Ratio" aria-valuemin="0" aria-valuemax="100" style="height: 5px;">
+                                                <div class="progress-bar bg-success" style="width: @customer.PaymentRatio%"></div>
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <p class="fs-3 fw-lighter text-muted mb-0">Inquiries Summary In A Year</p>
+                </div>
+                <div class="card-body pe-0">
+                    <canvas id="InquiriesSummary" style="max-height: 350px"></canvas>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
+
+
+
+
+@code {
+    List<CustomerPaymentView> TopCustomersList = new();
+    List<Site> Sites = new List<Site>();
+    Schedule Schedule { get; set; } = new();
+
+    int TBilledCustomers;
+    int Tinquiries;
+    int TTech;
+    int TTechIncomplete;
+    int TechAssigned;
+    int TActivityScheduled;
+    int TotaSite;
+    int TActivity;
+    int TActivityCompleted;
+    int TPendingSite;
+    int TOverdue;
+
+    public System.Timers.Timer? Counter_;
+
+    public List<int> customersPerMonth;
+
+    protected override async Task OnInitializedAsync()
+    {
+        
+        Counter_ = new System.Timers.Timer(518400); //6days max for assigned actvity
+        Counter_.Elapsed += async (sender, e) => await UpdateActivity();
+        Counter_.Start();
+        //await UpdateActivity();
+        await base.OnInitializedAsync();
+
+        
+
+        TBilledCustomers = DB.Bills.Where(x => x.IsPaid == true).Count();
+        Tinquiries = DB.Customers.Count();
+        TTech = DB.Staffs.Count();
+
+        Sites = DB.Sites.ToList();
+        var siteData = Sites.Select(site => new
+        {
+            Latitude = site.Latitude,
+            Longitude = site.Longitude,
+            PlotNumber = site.PlotNumber
+        }).ToList();
+
+        TechAssigned = DB.Schedules.Where(x => x.TeamLeaderId != null).Count();
+        TTechIncomplete = DB.Staffs.Where(x => x.TechnicianStatusId == 3).GroupBy(x => x.Id).Count();
+
+        TActivity = DB.Schedules.Count();
+        TotaSite = DB.Sites.Count();
+        TPendingSite = DB.Schedules.Where(x => x.SurveyStatusId == 3).ToList().Count();
+        //TActivityCompleted = DB.Schedules.Where(x => x.SurveyStatusId == 4).ToList().Count();
+
+        var totalAmountBilled = DB.Bills.Sum(x => x.AmountDue);
+        TopCustomersList = DB.Bills.Where(x => x.IsPaid).Include(x => x.Customer).GroupBy(x => x.CustomerId)
+          .Select(x => new CustomerPaymentView          {
+              CustomerId = x.Key,
+                  CustomerName = x.FirstOrDefault().Customer.Name,
+              TotalAmountPaid = x.Sum(x => x.AmountDue),
+                  PaymentRatio = totalAmountBilled > 0 ? (x.Sum(x => x.AmountDue) / totalAmountBilled) * 100 : 0 
+              })
+          .OrderByDescending(x => x.TotalAmountPaid) 
+          .Take(10) 
+          .ToList();
+
+
+        var InquiriesData = DB.Customers
+           .GroupBy(x => x.RecordedDate.Month)
+           .Select(x => new { Month = x.Key, TotalCustomers = x.Count() })
+           .ToList();
+        customersPerMonth = await GetCustomersPerMonthAsync(DateTime.Now.Year);
+
+
+    }
+
+    private async Task UpdateActivity()
+    {
+        var overdueActvity = await DB.Schedules.Where(x => x.SurveyStatusId != 4 && DateTime.Now > x.EndDate).ToListAsync();
+
+        foreach (var data in overdueActvity)
+        {
+            //Schedule.SurveyStatusId = 8; 
+        }
+        await DB.SaveChangesAsync();
+
+        TOverdue = overdueActvity.Count();
+    }
+
+    private async Task<List<int>> GetCustomersPerMonthAsync(int year)
+    {
+        var customersPerMonth = new List<int>(new int[12]);
+
+        var customers = await DB.Customers
+            .Where(x => x.RecordedDate.Year == year)
+            .GroupBy(x => x.RecordedDate.Month)
+            .Select(x => new { Month = x.Key, Count = x.Count() })
+            .ToListAsync();
+
+        foreach (var customer in customers)
+        {
+            customersPerMonth[customer.Month - 1] = customer.Count;
+        }
+
+        return customersPerMonth;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            TActivityCompleted = DB.Schedules.Where(x => x.SurveyStatusId == 4).Count();
+            TActivityScheduled = DB.Schedules.Where(x => x.SurveyStatusId == 3).Count();
+
+            await JSRuntime.InvokeVoidAsync("ActivitySummary", TActivityScheduled, TActivityCompleted);
+            await InitializeChart();
+        }
+    }
+
+
+    private async Task InitializeChart()
+    {
+        var currentYear = DateTime.Now.Year;
+        customersPerMonth = await GetCustomersPerMonthAsync(currentYear);
+
+        var chartData = new { customersPerMonth = customersPerMonth.ToArray() };
+        await JSRuntime.InvokeVoidAsync("InquiriesSummary", chartData);
+    }
+    
+   
+    private async Task InitializeCharts()
+    {
+        var chartData = new
+        {
+            Overdue = TechAssigned + TTechIncomplete,
+            Assigned = TechAssigned,
+            Staff = await DB.Staffs.CountAsync()
+        };
+
+        await JSRuntime.InvokeVoidAsync("StaffSummary", chartData);
+    }
+
+  
+    // public void Dispose()
+    // {
+    //     Counter_?.Stop();
+    //     Counter_?.Dispose();
+    // }
+
+
+
+    
+}

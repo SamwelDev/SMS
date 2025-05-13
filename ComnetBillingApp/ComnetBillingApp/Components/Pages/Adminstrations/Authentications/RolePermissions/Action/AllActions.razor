@@ -1,0 +1,175 @@
+﻿@using ComnetBillingApp.Shared.Models
+@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext AppDbContext
+
+<div class="row w-100">
+    @{
+        int a_cols = 3;
+        int a_remainder = 0;
+        int a_col1 = 0, a_col2 = 0, a_col3 = 0;
+        if (ApplicationActionAddList.Count <= 3)
+        {
+            a_cols = 1;
+            a_col1 = ApplicationActionAddList.Count;
+        }
+        else if (ApplicationActionAddList.Count <= 6)
+        {
+            a_cols = 2;
+            a_col1 = ApplicationActionAddList.Count / a_cols;
+            a_col2 = ApplicationActionAddList.Count / a_cols;
+        }
+        else
+        {
+            a_remainder = ApplicationActionAddList.Count % a_cols;
+            if (a_remainder == 1)
+            {
+                a_col1 = ApplicationActionAddList.Count / a_cols + 1;
+                a_col2 = ApplicationActionAddList.Count / a_cols;
+                a_col3 = ApplicationActionAddList.Count / a_cols;
+            }
+            else if (a_remainder == 2)
+            {
+                a_col1 = ApplicationActionAddList.Count / a_cols + 1;
+                a_col2 = ApplicationActionAddList.Count / a_cols + 1;
+                a_col3 = ApplicationActionAddList.Count / a_cols;
+            }
+            else
+            {
+                a_col1 = ApplicationActionAddList.Count / a_cols;
+                a_col2 = ApplicationActionAddList.Count / a_cols;
+                a_col3 = ApplicationActionAddList.Count / a_cols;
+            }
+        }
+    }
+    <div class="col">
+        @foreach (var item in ApplicationActionAddList.Take(a_col1).ToList())
+        {
+
+            if (ActionsApplied.Contains(item.Name))
+            {
+                <p>
+                    <div class="form-check form-switch  mx-1 my-1">
+                        <input checked class="form-check-input  mt-1" type="checkbox" role="switch" id="@item.Id" @onclick="(() => AddSelectedActions(item))">
+                        <label class="form-check-label" id="@item.Id"><span class="badge text-bg-light rounded-5 border p-1">@item.Name</span></label>
+                    </div>
+                </p>
+            }
+            else
+            {
+                <p>
+                    <div class="form-check form-switch  mx-1 my-1">
+                        <input @bind-value="SelectedAction.Id" class="form-check-input  mt-1" type="checkbox" role="switch" id="@item.Id" @onclick="(() => AddSelectedActions(item))">
+                        <label class="form-check-label" id="@item.Id"><span class="badge text-bg-light rounded-5 border p-1">@item.Name</span></label>
+                    </div>
+                </p>
+            }
+
+        }
+    </div>
+    @if (a_col2 > 0)
+    {
+        <div class="col">
+            @foreach (var item in ApplicationActionAddList.Skip(a_col1).Take(a_col2).ToList())
+            {
+                if (ActionsApplied.Contains(item.Name))
+                {
+                    <p>
+                        <div class="form-check form-switch  mx-1 my-1">
+                            <input checked class="form-check-input  mt-1" type="checkbox" role="switch" id="@item.Id" @onclick="(() => AddSelectedActions(item))">
+                            <label class="form-check-label" id="@item.Id"><span class="badge text-bg-light rounded-5 border p-1">@item.Name</span></label>
+                        </div>
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        <div class="form-check form-switch  mx-1 my-1">
+                            <input @bind-value="SelectedAction.Id" class="form-check-input  mt-1" type="checkbox" role="switch" id="@item.Id" @onclick="(() => AddSelectedActions(item))">
+                            <label class="form-check-label" id="@item.Id"><span class="badge text-bg-light rounded-5 border p-1">@item.Name</span></label>
+                        </div>
+                    </p>
+                }
+            }
+        </div>
+    }
+    @if (a_col3 > 0)
+    {
+        <div class="col">
+            @foreach (var item in ApplicationActionAddList.Skip(a_col1 + a_col2).Take(a_col3).ToList())
+            {
+                if (ActionsApplied.Contains(item.Name))
+                {
+                    <p>
+                        <div class="form-check form-switch  mx-1 my-1">
+                            <input checked class="form-check-input  mt-1" type="checkbox" role="switch" id="@item.Id" @onclick="(() => AddSelectedActions(item))">
+                            <label class="form-check-label" id="@item.Id"><span class="badge text-bg-light rounded-5 border p-1">@item.Name</span></label>
+                        </div>
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        <div class="form-check form-switch  mx-1 my-1">
+                            <input @bind-value="SelectedAction.Id" class="form-check-input  mt-1" type="checkbox" role="switch" id="@item.Id" @onclick="(() => AddSelectedActions(item))">
+                            <label class="form-check-label" id="@item.Id"><span class="badge text-bg-light rounded-5 border p-1">@item.Name</span></label>
+                        </div>
+                    </p>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    List<ApplicationAction> ApplicationActionAddList = new();
+    [Parameter] public IdentityRole SelectedRole { get; set; } = new();
+    List<RolePermission> RolePermissionList = new();
+
+    ApplicationAction SelectedAction { get; set; } = new();
+
+    [Parameter] public List<int> SelectedFromViewActions { get; set; } = new();
+    List<string> ActionsApplied = new();
+
+    bool IsChacked = false;
+    int ActionId;
+
+    protected override void OnInitialized()
+    {
+        IsChacked = true;
+        ApplicationActionAddList = AppDbContext.ApplicationActions.Where(x => x.Name.StartsWith("Can view")).ToList();
+        RolePermissionList = AppDbContext.RolePermissions.Include(x => x.ApplicationAction).Include(x => x.ApplicationRole).ToList();
+
+        foreach (var action in RolePermissionList.Where(x => x.ApplicationRoleId == SelectedRole.Id))
+        {
+            ActionsApplied.Add(action?.ApplicationAction?.Name);
+        }
+    }
+
+    private void AddSelectedActions(ApplicationAction selectedAction)
+    {
+        ActionId = selectedAction.Id;
+
+        if (IsChacked)
+        {
+            var ActionSelected = selectedAction.Id;
+
+            if (SelectedFromViewActions.Contains(ActionSelected))
+            {
+                SelectedFromViewActions.Remove(ActionSelected);
+            }
+            else
+            {
+                SelectedFromViewActions.Add(ActionSelected);
+            }
+
+        }
+        Console.WriteLine($">>>>>>>>>>>>>>>>>>>>>>>>> {SelectedFromViewActions.Count}");
+        foreach (var action in SelectedFromViewActions)
+        {
+
+            Console.WriteLine(action);
+        }
+
+    }
+
+}

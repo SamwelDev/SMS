@@ -1,0 +1,77 @@
+﻿Customer-Nav(Desk) *triage*
+-------------------
+(1)Home
+(2)Specifically Inquiries
+
+
+Technician-Nav(site) *asigned2Task*
+-------------------
+(1)Home(view Assigned Actvivity)
+(2)specifically Sites
+
+
+
+Manager-Nav/Account/Chief Engineer(office) *analysis/verifying* 
+-----------------
+(1)Dashboard(Total inquiries and Total Billed,Total technician and Total Assigned Staff,Total Sites and Total Activity and Total Surveyed(complete))
+(2)Shared pages
+(3)Report(Total Surveyed Inquiries and )
+l
+CHARTS/GGRAPHS for Management:
+(i) Total inquiries firtered by Recordeddate(graph bar) based on period 
+(ii)Total Activity,Completed Activity and Scheduled Activity
+(iii)Total Technician,Total AssignedTech and Total OverdueTech
+(iv) (total inquiries and billed Customers)
+(V)leading technician(Top) in survey
+(vi)Total sites (Total SurveyedSite/completed and PendingSite i.e for unseen circumstances like rainfall,floods)
+(vii)leading Customers with their Bills (Customer name and Amount Due)
+
+
+Admin-Nav(Generic)
+------------------
+(1)Dashboard i.e Recent System logs,Total System Users ,Total System administrators,Tolal Billed Customers and Total Inquiries.
+
+(2)Shared pages 
+|=>Technician Page
+|=>Inquiries Page
+|=>Technician Page
+|=>Billing Overview page(Inquiries only appeared surveyed(completed) only)
+
+(3)Administration(Admin)
+=>Authentication i.e Application Users,Application Roles and Role Permission(for user to be registered,roles,actions and permission)
+##now creating AppUser and adding of new roles in the Application.
+=>Configuration<Zones management(Add or Edit) 
+
+!!!coordinates does not saved in the column(site create page)
+  icon: 'https://www.bing.com/images/search?q=red+pushpin+icon&FORM=HDRSC2'
+
+CUSTOMER FLOW (App)
+||Customer registered as inquiry by customer care(desk) => Activity initiated for survey(ChiefEng) => SurveyIsDoneBytechnicians(sites ) => then to billed(connection charges) for service (PhysicalInstallation for internet service) 
+||User can be registered and given a role in the system(Admin Now).
+||background service date ,athenticated user Identtity logged user(UserState),
+||main parts done whole operation(survey) and adminstration(user registered and given roles)
+|| status of activity changed by technician by default "pending"(if accepted "In progress" and if Complete "completedd")
+
+
+Minor sections:background(done)
+-----------------------
+|=> Authenticated logged_user(Approval).
+|=> Only completed surveyed list of inquiries(Bill overview) & reference number.
+| => Activity status once accept/complete an activity to change the state to update automatically.
+|=> In Activity customers selected based on current month if not, it will  danger message.
+
+{piece of cake i.e Assigned as the user of the application (model class property vs Application user data but 
+Enddate >CurrentDate - overdue & Enddate<currentdate - normal status(Timer periodicallyToUpdate)
+Staff Requires : FirstName and Last Name
+role Technician/Engineer i.e default will be Technician
+}
+Report:
+  Filter by :All Customers
+            :Billed Customers
+
+S/N,Date Billed,Name,Amount,City
+
+
+--------xxx-------xxx--------
+
+

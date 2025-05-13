@@ -1,0 +1,231 @@
+﻿@implements IDisposable
+
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IConfiguration AppConfig
+
+
+
+<div class="d-none d-xl-flex flex-column flex-shrink-0 py-3 vh-100 border-end bg-white" style="width: 240px !important;">
+    <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none w-100 text-center">
+@*         <span class="fs-4 ps-3 text-dark">CSS</span>
+ *@        <img class="mx-auto" src="/assets/comnet-logo.png" height="70" />
+    </a>
+     <hr class="mb-2"/>
+    <nav class="btn-toggle-nav list-unstyled fw-normal pb-1 small nav flex-column mb-auto mt-3 text-center justify-content-center">
+        
+
+        @if(CurrentUser.AccessLevelId == 1)
+        {
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" href="dashboard" Match="NavLinkMatch.All">
+                    <span class="bi-grid fs-4 me-2" aria-hidden="true"></span>Dashboard
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" href="staff">
+                    <span class="bi-person-lines-fill fs-4 me-2" aria-hidden="true"></span> Technicians
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="customers">
+                    <span class="bi-people fs-4 me-2" aria-hidden="true"></span> Inquiries
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeClass="active" href="bill">
+                    <span class="bi-receipt fs-4 me-2" aria-hidden="true"></span> Create Bill
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeClass="active" href="billed">
+                    <span class="bi-cart fs-4 me-2" aria-hidden="true"></span>Bills List
+                </NavLink>
+            </div>
+
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted text-dark custom-rounded-hover mYtr " activeclass="active" href="administration">
+                    <span class="bi-person-fill-gear fs-4 me-2" aria-hidden="true"></span> Administration
+                </NavLink>
+            </div>
+
+        }
+         else if(CurrentUser.AccessLevelId == 3)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="inquiry" Match="NavLinkMatch.All">
+                    <span class="bi-house fs-4 me-2" aria-hidden="true"></span>Home
+                </NavLink>
+            </div>
+            
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 text-dark custom-rounded-hover mYtr" activeclass="active" href="customers">
+                    <span class="bi-people fs-4 me-2" aria-hidden="true"></span> Inquiries
+                </NavLink>
+            </div>
+        } 
+        else if(CurrentUser.AccessLevelId == 2)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr" href="home" activeclass="active" Match="NavLinkMatch.All">
+                    <span class="bi-grid fs-4 me-2" aria-hidden="true"></span>Dashboard
+            </NavLink>
+        </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="staff">
+                    <span class="bi-person-lines-fill fs-4 me-2" aria-hidden="true"></span> Technicians
+                </NavLink>
+            </div>
+         
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="schedules">
+                    <span class="bi-clipboard-data fs-4 me-2" aria-hidden="true"></span> Activity
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="device" onclick="showSpinner(event)">
+                    <span class="bi-journal fs-4 me-2" aria-hidden="true"></span> Technical Info
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 rounded-bottom-4  custom-rounded-hover mYtr" activeclass="active" href="bill">
+                    <span class="bi-receipt fs-4 me-2" aria-hidden="true"></span>Create Bill
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr " activeclass="active" href="billed">
+                    <span class="bi-cart fs-4 me-2" aria-hidden="true"></span>Bills List
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 text-dark nav-link-hover mYtr" activeclass="active" href="report">
+                    <span class="bi-graph-up fs-4 me-2" aria-hidden="true"></span> Reports
+                </NavLink>
+            </div>
+        }
+
+    </nav>
+
+
+    <hr />
+    <div class="btn-group d-flex align-items-center w-100">
+        <div class="flex-grow-1 ps-3">
+            <div class="d-flex align-items-center text-muted">
+                @if (CurrentUser.Photo != null)
+                {
+                    <img src="data:image/png;base64,@Convert.ToBase64String(CurrentUser.Photo)" width="32" class="pe-none me-2 rounded-circle" role="img" />
+                }
+                else
+                {
+                    <img src="~/img/icons8-user-48.png" class="pe-none me-2 rounded-circle" width="32" role="img" />
+                }
+                <span class="text-uppercase small text-muted">@CurrentUser.FirstName @CurrentUser.LastName</span>
+            </div>
+        </div>
+        <label class="dropdown-toggle dropdown-toggle-split pe-3 clickable-text" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="visually-hidden">Menu</span>
+        </label>
+        <ul class="dropdown-menu text-small shadow rounded" style="min-width: 320px; left: -150px;">
+            <li>
+                <div class="p-3">
+                    @if (CurrentUser.Photo != null)
+                    {
+                        <img src="data:image/png;base64,@Convert.ToBase64String(CurrentUser.Photo)" width="96" class="pe-none me-2 rounded-circle" role="img" />
+                    }
+                    else
+                    {
+                        <img src="~/img/icons8-user-96.png" class="pe-none me-2 rounded-circle" width="96" role="img" />
+                    }
+                    <h4>@CurrentUser.FirstName @CurrentUser.LastName</h4>
+                </div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <a class="dropdown-item" href="#">
+                    <svg class="bi pe-none me-1" width="16" height="16" role="img" aria-label="Notifications"><use xlink:href="#bell"></use></svg>
+                    Notifications
+                </a>
+            </li>
+            <li>
+                <button type="button" class="btn dropdown-item" @onclick="ShowUserProfile">
+                    <svg class="bi pe-none me-1" width="16" height="16" role="img" aria-label="Profile"><use xlink:href="#person"></use></svg>
+                    Profile
+                </button>
+
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form method="post" action="Account/Logout">
+                    <AntiforgeryToken/>
+                    <input type="hidden" name="Returnurl" value="@currentUrl"/>
+                    <button type="submit" class="dropdown-item btn btn-link text-decoration-none">
+                        <svg class="bi pe-none me-1" width="16" height="16" role="img" aria-label="Sign out"><use xlink:href="#person-x"></use></svg>
+                        Sign out
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+
+</div>
+
+
+@code {
+    [Parameter] public ApplicationUser CurrentUser { get; set; } = new();
+    [Parameter] public EventCallback OnShowUserProfile { get; set; }
+    private string? currentUrl;
+    private bool collapseNavMenu = true;
+    private string pageName = string.Empty;
+    private bool isDropdownOpen = false;
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    string AppVersion = string.Empty;
+    bool UpdatesAvailable = false;
+
+
+
+    protected override void OnInitialized()
+    {
+        UpdatesAvailable = (AppConfig.GetSection("AppSettings").GetValue(("IsNewUpdatesAvailable"), false));
+        AppVersion = (AppConfig.GetSection("AppSettings").GetSection("AppLatestVersion").Value ?? "");
+
+
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    private void ShowUserProfile()
+    {
+        OnShowUserProfile.InvokeAsync();
+    }
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+    private void ToggleDropdown()
+    {
+        isDropdownOpen = !isDropdownOpen;
+    }
+
+    private void CloseDropdown()
+    {
+        isDropdownOpen = false;
+    }
+}
+

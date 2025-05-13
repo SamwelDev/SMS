@@ -1,0 +1,46 @@
+﻿@page "/"
+
+@inject AuthenticationStateProvider AppAuthProvider
+@inject ApplicationDbContext AppDbContext
+
+@attribute [Authorize]
+
+<PageTitle>COMNET SURVEY SYSTEM</PageTitle>
+
+@if(SelectedApplicationUser.AccessLevelId == 1)
+{
+    <ComnetBillingApp.Components.Pages.Adminstrations.Configurations.AdminIndex/>
+}else if(SelectedApplicationUser.AccessLevelId == 2)
+{
+    <OfficeDashboard />
+}else if(SelectedApplicationUser.AccessLevelId == 3)
+{
+    <ComnetBillingApp.Components.Pages.Shared.CustomerPages.Create/>
+}else if (SelectedApplicationUser.AccessLevelId == 4)
+{
+    <ComnetBillingApp.Components.Pages.Shared.TechnicianPages.TechHome/>
+}
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? stateAuthenticate { get; set; }
+
+    ApplicationUser SelectedApplicationUser { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            var user = (Task.Run(() => AppAuthProvider.GetAuthenticationStateAsync()).Result).User;
+            var id = user.Claims.First().Value;
+
+            SelectedApplicationUser = AppDbContext.ApplicationUsers.FirstOrDefault(x => x.Id == id) ?? new();
+        }
+        catch (Exception)
+
+        {
+            //throw;
+        }
+    }
+}
+
+

@@ -1,0 +1,409 @@
+﻿@using ComnetBillingApp.Services
+@using ComnetBillingApp.Services.Com
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities;
+@using System.Text;
+@using System.Text.Encodings.Web;
+
+@inject ApplicationDbContext DB
+@inject NavigationManager AppNavManager
+@inject RoleManager<IdentityRole> _roleManager
+@inject UserManager<ApplicationUser> userManager
+@inject NavigationManager AppNavManager
+@inject HelperService _appHelper
+@inject CryptoManager AppCrypto
+@inject EmailSender AppMailSender
+@inject IConfiguration AppConfig
+@inject SignInManager<ApplicationUser> SignInManager
+@inject AuthenticationStateProvider AppAuthProvider
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+@attribute [Authorize]
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.70); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(IsOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasBottom" data-bs-scroll="true" data-bs-backdrop="static" aria-labelledby="offcanvasBottomLabel" style="visibility: @(IsOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header border-bottom p-3">
+        <h3 class="offcanvas-title" id="offcanvasBottomLabel"><i class="bi-person-add me-2"></i>Add App User</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" @onclick="ClosePage"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <div class="" style="position:sticky;">
+            <ul class="nav nav-underline">
+                <li class="nav-item pe-3">
+                    <button type="button" class="nav-link1 active border-0 bg-white fw-light fs-5 py-2" aria-current="page" data-bs-toggle="tab" data-bs-target="#nav-add-new-user">
+                        New user
+                    </button>
+                </li>
+                <li class="nav-item px-3">
+                    <button type="button" class="nav-link1 border-0 bg-white fw-light fs-5 py-2  position-relative" aria-current="page" data-bs-toggle="tab" data-bs-target="#nav-add-user-customer">
+                        From Staff
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+         <div class="container mt-3">
+            <div class="tab-content shadow" id="nav-tabContent">
+                <div class="tab-pane fade show active" id="nav-add-new-user" role="tabpanel" aria-labelledby="nav-add-new-user-tab" tabindex="0">
+                    <div class="card">
+                        <div class="card-body p-5">
+                            <h5 class="mb-3"><i class="bi-shield me-2"></i>Authentication setting</h5>
+                            <div class="d-flex align-content-around border-bottom pb-5">
+                                
+                                <div class="me-3 d-flex col-4 shadow-sm">
+                                    <div class="form-floating @(selectedAccesslevel > 0 ? "flex-fill" : "col-12")">
+                                        <select class="bg-light form-select" aria-label="access level" @bind="selectedAccesslevel">
+                                            <option value="0" selected>Select user access level</option>
+                                            @foreach (var item in accessLevelsList)
+                                            {
+                                                <option value="@item.Id">@item.Name</option>
+                                            }
+                                        </select>
+                                        <label for="floatingSelect">User access level</label>
+                                    </div>
+                                </div>
+                                @if (selectedAccesslevel > 0)
+                                {
+                                    if(selectedAccesslevel == 1)
+                                    {
+                                        <div class="me-3 d-flex flex-fill">
+                                            <div class="form-floating flex-fill  shadow-sm">
+                                                <select class="bg-light form-select" aria-label="user role" @bind="selectedApplicationRole">
+                                                    <option value="0" selected>Select user application role</option>
+                                                    @if (_appHelper.GetUserRole(CurrentUser.Id) == "Administrator")
+                                                    {
+                                                        @foreach (var item in applicationRolesList!.Where(x => x.Name!.Equals("Administrator")).ToList())
+                                                        {
+                                                            <option value="@item.Name">@item.Name</option>
+                                                        }
+                                                    }
+                                                    else if (_appHelper.GetUserRole(CurrentUser.Id) == "Super Admin")
+                                                    {
+                                                        @foreach (var item in applicationRolesList!.Where(x => x.Name!.EndsWith("Super Admin") || x.Name.StartsWith("Super")).ToList())
+                                                        {
+                                                            <option value="@item.Name">@item.Name</option>
+                                                        }
+                                                    }
+                                                    
+                                                </select>
+                                                <label for="floatingSelect">User role</label>
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (selectedAccesslevel == 2)
+                                    {
+                                        <div class="me-3 d-flex flex-fill">
+                                            <div class="form-floating flex-fill shadow-sm">
+                                                <select class="bg-light form-select" aria-label="user role" @bind="selectedApplicationRole">
+                                                    <option value="0" selected>Select user application role</option>
+
+                                                    @foreach (var item in applicationRolesList!.Where(x => x.Name!.EndsWith("Financial Controller")).ToList())
+                                                    {
+                                                        <option value="@item.Name">@item.Name</option>
+                                                    }
+
+                                                    @foreach (var item in applicationRolesList!.Where(x => x.Name!.EndsWith("Chief Engineer")).ToList())
+                                                    {
+                                                        <option value="@item.Name">@item.Name</option>
+                                                    }
+
+                                                    @foreach (var item in applicationRolesList!.Where(x => x.Name!.EndsWith("Manager")).ToList())
+                                                    {
+                                                        <option value="@item.Name">@item.Name</option>
+                                                    }
+
+                                                </select>
+                                                <label for="floatingSelect">User role</label>
+                                            </div>
+                                        </div>
+                                    }
+                                    else if(selectedAccesslevel == 3)
+
+                                    {
+                                        <div class="me-3 d-flex flex-fill">
+                                            <div class="form-floating flex-fill  shadow-sm">
+                                                <select class="bg-light form-select" aria-label="user role" @bind="selectedApplicationRole">
+                                                    <option value="0" selected>Select user application role</option>
+                                                    @foreach (var item in applicationRolesList!.Where(x => x.Name!.EndsWith("Customer Care")).ToList())
+                                                    {
+                                                        <option value="@item.Name">@item.Name</option>
+                                                    }
+                                                </select>
+                                                <label for="floatingSelect">User role</label>
+                                            </div>
+                                        </div>
+
+                                    }
+                                    else if (selectedAccesslevel == 4)
+                                    {
+                                        <div class="me-3 d-flex flex-fill">
+                                            <div class="form-floating flex-fill  shadow-sm">
+                                                <select class="bg-light form-select" aria-label="user role" @bind="selectedApplicationRole">
+                                                    <option value="0" selected>Select user application role</option>
+                                                    @foreach (var item in applicationRolesList!.Where(x => x.Name!.EndsWith("Technician")).ToList())
+                                                    {
+                                                        <option value="@item.Name">@item.Name</option>
+                                                    }
+                                                </select>
+                                                <label for="floatingSelect">User role</label>
+                                            </div>
+                                        </div>
+                                    }
+
+
+                                    <div class="d-flex flex-fill shadow-sm">
+                                        <div class="form-floating flex-fill ">
+                                            <select class="bg-light form-select" aria-label="access zone">
+                                                <option value="0" selected>Select user access zone</option>
+                                                @foreach (var item in zonesList)
+                                                {
+                                                    <option value="@item.Id">@item.Name</option>
+                                                }
+                                            </select>
+                                            <label for="floatingSelect">User access zone</label>
+                                        </div>
+                                    </div>
+                                }
+                                
+                            </div>
+
+                            <div class="pt-3 pb-3">
+                                <h5 class="mb-3"><i class="bi-person me-2"></i>Personal details</h5>
+                                <div class="">
+                                    <div class="d-flex flex-fill">
+                                        <div class="form-floating mb-3 flex-fill me-3">
+                                            <input type="text" id="fname" class="form-control" placeholder="First Name" @bind="AppUserInput.FirstName">
+                                            <label for="fname">First Name</label>
+                                        </div>
+                                        <div class="form-floating mb-3 flex-fill me-3">
+                                            <input type="text" id="mname" class="form-control" placeholder="Middle Name" @bind="AppUserInput.MiddleName">
+                                            <label for="mname">Middle Name</label>
+                                        </div>
+                                        <div class="form-floating mb-3 flex-fill">
+                                            <input type="text" id="lname" class="form-control" placeholder="First Name" @bind="AppUserInput.LastName">
+                                            <label for="lname">Last Name</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex">
+                                        <div class="form-floating mb-3 flex-fill me-3">
+                                            <input type="email" id="uemail" class="form-control" placeholder="Email" @bind="AppUserInput.Email">
+                                            <label for="uemail">Email</label>
+                                        </div>
+                                        <div class="form-floating mb-3 flex-fill">
+                                            <input type="tel" id="pnumber" class="form-control" placeholder="Phone Number" @bind="AppUserInput.PhoneNumber">
+                                            <label for="pnumber">Phone number</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @if (ShowErrorMessage)
+                            {
+                                <div class="alert alert-danger mb-3" role="alert">
+                                    @ErrorMessage
+                                </div>
+                            }
+                            else if (ShowSuccessMessage)
+                            {
+                                <div class="alert alert-success mb-3" role="alert">
+                                    @SuccessMessage
+                                </div>
+                            }
+
+                            <hr />
+                            <div class="text-end text-nowrap">
+                                @if (IsInputsValid())
+                                {
+                                    if (SavingData)
+                                    {
+                                        <div class="spinner-border text-secondary align-middle" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                        <button type="button" class="btn btn-danger" disabled><i class="bi-x-lg"></i> Cancel</button>
+                                        <button type="submit" class="btn btn-primary" disabled><i class="bi-save"></i> Save User</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-danger" @onclick="CancelCreateUser"><i class="bi-x-lg"></i> Cancel</button>
+                                        <button type="submit" class="btn btn-primary" @onclick="SaveApplicationUser"><i class="bi-save"></i> Save User</button>
+                                    }
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-danger" @onclick="ClosePage"><i class="bi-x-lg"></i> Cancel</button>
+                                    <button type="submit" class="btn btn-primary" disabled><i class="bi-save"></i> Save User</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="nav-add-user-customer" role="tabpanel" aria-labelledby="nav-add-user-customer-tab" tabindex="0" style="max-height:54vh;">
+                    <AddIdentityUserStaff />
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+
+    ApplicationUser AppUserInput = new();
+    ApplicationUser applicationUser { get; set; } = new();
+    ApplicationUser CurrentUser = new();
+
+    AccessLevel SelectedAccessLevel = new();
+    private List<Zone> zonesList { get; set; } = new List<Zone>();
+    List<IdentityRole>? applicationRolesList { get; set; }
+    List<AccessLevel>? accessLevelsList { get; set; }
+
+    [Parameter] public EventCallback<ApplicationUser> OnUserSave { get; set; }
+
+    string? selectedApplicationRole;
+    int selectedAccesslevel;
+    int selectedAcessZone;
+    bool IsOffcanvasOpen = false;
+    bool SavingData = false;
+    bool ShowAlert = false;
+    bool ShowErrorMessage = false;
+    bool showThis = false;
+    string ErrorMessage = "";
+    bool ShowSuccessMessage = false;
+    string SuccessMessage = "";
+
+
+    Tuple<int, string>? SaveResult;
+
+    bool IsExistingUser = false;
+
+    protected override void OnInitialized()
+    {
+        var user = (Task.Run(() => AppAuthProvider.GetAuthenticationStateAsync()).Result).User;
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+        {
+            var id = user.Claims.First().Value;
+            CurrentUser = DB.ApplicationUsers
+            .FirstOrDefault(x => x.Id == id) ?? new();
+        }
+
+        applicationRolesList = _roleManager.Roles.ToList();
+        accessLevelsList = DB.AccessLevels.ToList();
+        zonesList = DB.Zones.ToList();
+        IsOffcanvasOpen = true;
+
+    }
+
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+
+    }
+  
+    private void CancelCreateUser()
+    {
+        OnClosePage.InvokeAsync();
+    }
+
+    private async Task SaveApplicationUser()
+    {
+        var user = CreateUser();
+        var currentUser = (await AppAuthProvider.GetAuthenticationStateAsync()).User;
+        var currentUserId = currentUser.Claims.First().Value;
+
+        try
+        {
+            SavingData = true;
+            ShowErrorMessage = false;
+            ShowSuccessMessage = false;
+
+
+            await Task.Delay(1);
+            AppUserInput.CreatedDate = DateTime.UtcNow.AddHours(3);
+            if (AppUserInput.PhoneNumber != null)
+            {
+                AppUserInput.PhoneNumberConfirmed = true;
+            }
+            AppUserInput.IsApproved = false;
+            AppUserInput.IsDeleted = false;
+            AppUserInput.IsDeleteApproved = false;
+            AppUserInput.AccessLevelId = selectedAccesslevel;
+            AppUserInput.CreatedByUserId = currentUserId;
+            AppUserInput.CreatedDate = DateTime.UtcNow.AddHours(3);
+            AppUserInput.EmailConfirmed = true;
+            AppUserInput.ZoneId = 1;
+
+            var password = "User@1234";
+
+
+            AppUserInput.UserStatusId = 1;
+            AppUserInput.UserName = AppUserInput.Email;
+
+
+            var result = await userManager.CreateAsync(AppUserInput, password);
+
+            if (result.Succeeded)
+            {
+                var userId = await userManager.GetUserIdAsync(user);
+                var role = await userManager.AddToRoleAsync(AppUserInput, selectedApplicationRole);
+                var code = await userManager.GenerateEmailConfirmationTokenAsync(AppUserInput);
+                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+                List<string> emails = new List<string>();
+                if (AppUserInput.Email != null)
+                {
+                    emails.Add(AppUserInput.Email);
+                }
+                string[] placeholders = new string[] { "[NAME]", "[PSWD]" };
+                string[] values = new string[] { AppUserInput.FullName ?? "User", password };
+
+                ShowSuccessMessage = true;
+                SuccessMessage = "User Saved Successfull";
+
+     
+                NavigationManager.NavigateTo("/administration");
+                CancelCreateUser();
+            }
+
+            ShowErrorMessage = true;
+            ErrorMessage = result.ToString();
+            return;
+
+
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            ShowErrorMessage = true;
+            //throw;
+        }
+
+    }
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+    private bool IsInputsValid()
+    {
+
+        if (string.IsNullOrEmpty(AppUserInput.FirstName)) return false;
+        if (string.IsNullOrEmpty(AppUserInput.MiddleName)) return false;
+        if (string.IsNullOrEmpty(AppUserInput.LastName)) return false;
+        if (string.IsNullOrEmpty(AppUserInput.Email)) return false;
+        if (string.IsNullOrEmpty(AppUserInput.PhoneNumber)) return false;
+        if (string.IsNullOrEmpty(selectedApplicationRole)) return false;
+        return true;
+    }
+
+}

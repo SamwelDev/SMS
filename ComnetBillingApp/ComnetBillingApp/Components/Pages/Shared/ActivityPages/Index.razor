@@ -1,0 +1,460 @@
+﻿@page "/schedules"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Activity</PageTitle>
+
+<ComnetBillingApp.Components.Layout.PageHeader Title="Activity Page" SubTitle="@SubTitle" Description="Use this page to manage actvities"/>
+<div>
+    @if (ShowLoader)
+    {
+        <ComnetBillingApp.Components.Layout.DataLoader/>
+    }
+    else
+    {
+        <div class="px-5 py-5">
+           
+            <hr />
+            <div class="row mb-3">
+                <div class="col">
+                    <div class="d-flex align-items-center">
+                        Activity per page:
+                        <select class="form-select " @bind="@pagination.ItemsPerPage" style="max-width: 200px !important">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px !important" @bind="SearchCriteria" placeholder="Search Activity" />
+                        <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end" @onclick="FilterData"><i class="bi-search"></i></button>
+                        <button type="button" class="btn btn-primary text-white rounded-5 ms-1" title="Add New Activity" style="height:40px;" @onclick="AddNewActivity">
+                            <i class="bi bi-plus text-white"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <QuickGrid Class=" table table-striped list-table table-sm border align-middle" Items="Schedules" Pagination="@pagination">
+                <TemplateColumn Context="schedule" Title="Activity Date">
+                    <div>@schedule.StartDate.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                </TemplateColumn>
+
+                <TemplateColumn Context="schedule" Title="Inquiry Name">
+                    <div>@schedule.Customer?.Name</div>
+                </TemplateColumn>
+
+                <TemplateColumn Context="schedule" Title="Deadline">
+                    <div>@schedule.EndDate.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                </TemplateColumn>
+                <TemplateColumn Context="schedule" Title="Assigned To">
+                    <div>@schedule.TeamLeader?.Name</div>
+                </TemplateColumn>
+                <TemplateColumn Context="schedule" Title="Status">
+                    @if (schedule.SurveyStatusId == 1)
+                    {
+                        <span class=" badge rounded-pills bg-warning ">Pending</span>
+                    }
+                    else if (schedule.SurveyStatusId == 2)
+                    {
+                        <span class="badge rounded-pills bg-primary">Scheduled</span>
+                    }
+                    else if (schedule.SurveyStatusId == 3)
+                    {
+                        <span class="badge rounded-pills bg-info">In Progress</span>
+                    }
+                    else if (schedule.SurveyStatusId == 4)
+                    {
+                        <span class="badge rounded-pills bg-success">Completed</span>
+                    }
+                    else if (schedule.SurveyStatusId == 5)
+                    {
+                        <span class="badge rounded-pills bg-secondary">Close</span>
+                    }
+                    else if (schedule.SurveyStatusId == 6)
+                    {
+                        <span class="badge rounded-pills bg-warning">Cancelled</span>
+                    }
+
+                </TemplateColumn>
+
+                <TemplateColumn Context="schedule">
+
+                    <button type="button" class="btn btn-secondary bg-opacity-10 btn-sm mt-1 mt-sm-0" title="View" @onclick="(() => OpenActivityProfile(schedule.Id))">
+                        <i class="bi bi-eye fs-5"></i>
+                    </button>
+
+                    <button type="button" class="btn btn-primary bg-opacity-10 btn-sm" title="Edit" @onclick="(() => ToggleOffcanvas(schedule.Id))">
+                        <i class="bi bi-pencil fs-5"></i>
+                    </button>
+
+
+                </TemplateColumn>
+            </QuickGrid>
+            <Paginator State="@pagination" />
+
+
+        </div>
+
+    }
+</div>
+
+
+ <div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasProfile" aria-labelledby="offcanvasProfileLabel"
+     style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasProfileLabel"><i class="bi bi-view-stacked me-2"></i>View Details</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+        <div class="container-fluid">
+           
+        </div>
+        <div class="row">
+            <div>
+                <div class="card shadow p-3">
+                    <div>
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-calendar fs-1"></i><br />
+                                        Activity Date<br />
+                                        <strong class="ms-1">@NewSchedule?.StartDate.ToString("F")</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-person-add fs-1"></i><br />
+                                        Inquiry Name<br />
+                                        <strong class="ms-1">@NewSchedule?.Customer!.Name</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-person-gear fs-1"></i><br />
+                                        Assigned To<br />
+                                        <strong class="ms-1">@NewSchedule?.TeamLeader!.Name</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-calendar-check fs-1"></i><br />
+                                        Activity End Date<br />
+                                        <strong class="ms-1">@NewSchedule?.EndDate.ToString("F")</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-bell fs-1"></i><br />
+                                        Activity Status<br />
+                                        @if (NewSchedule?.SurveyStatusId == 6)
+                                        {
+                                            <strong class="ms-1 badge bg-secondary">Pending</strong>
+
+                                        }
+                                        else if (NewSchedule?.SurveyStatusId == 3)
+                                        {
+                                            <strong class="ms-1 badge bg-info">In progress</strong>
+                                        }
+                                        else if (NewSchedule?.SurveyStatusId == 4)
+                                        {
+                                            <strong class="ms-1 badge bg-success">Completed</strong>
+
+                                        }
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi bi-person-badge-fill fs-1"></i><br />
+                                        CreateddBy<br />
+                                        <strong class="ms-1">@NewSchedule?.CreatedById</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-person-badge-fill fs-1"></i><br />
+                                        CheckedBy<br />
+                                        <strong class="ms-1">@NewSchedule?.CreatedById</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-person fs-1"></i><br />
+                                        Contact Person<br />
+                                        <strong class="ms-1"></strong>
+                                    </td>
+
+                                    <td class="text-center py-3">
+                                        <i class="bi-house-door fs-1"></i><br />
+                                        Address<br />
+                                        <strong class="ms-1"></strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </div>
+
+           
+        </div>
+    </div>
+</div>
+ 
+<div class="offcanvas offcanvas-bottom @(isOffcanvasEditOpen ? "show" : "")" tabindex="-1" id="offcanvasEdit" aria-labelledby="offcanvasEditLabel"
+     style="visibility: @(isOffcanvasEditOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasEditLabel"><i class="bi bi-pencil-square me-2"></i>Edit Activity</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvasEdit" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+        <div class="container">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <EditForm Method="Post" Model="NewActivity" OnValidSubmit="UpdateSchedule" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <input type="hidden" name="Schedule.Id" value="@Schedule.Id" />
+
+                        <div class="col col-md-6">
+                            <div class="form-floating mb-3">
+                                <InputSelect id="customerid" @bind-Value="NewActivity!.CustomerId" class="@($"form-select {(NewActivity.CustomerId == 0 ? "is-invalid" : "is-valid")}")">
+                                    <option value="0" selected>select</option>
+                                    @foreach (var data in InquiryList!)
+                                    {
+                                        <option value="@data.Id">@data.Name - @data.CustomerType!.Name</option>
+                                    }
+                                </InputSelect>
+                                <label for="customerid" class="form-label">Inquiry Name</label>
+                                <ValidationMessage For="() => NewActivity.CustomerId" class="text-danger" />
+                            </div>
+                        </div>
+
+
+                        <div class="col col-md-12">
+                            <div class="form-floating mb-3">
+                                <InputDate id="enddate" @bind-Value="NewActivity.EndDate" class="form-control border-secondary" />
+                                <label for="enddate" class="form-label">Deadline</label>
+                                <ValidationMessage For="() => NewActivity.EndDate" class="text-danger" />
+                            </div>
+                        </div>
+
+
+                        <div class="col col-md-12">
+                            <div class="form-floating mb-3">
+                                <InputSelect id="teamleaderid" @bind-Value="NewActivity.TeamLeaderId" class="@($"form-select {(NewActivity.TeamLeaderId == 0 ? "is-invalid" : "is-valid")}")" placeholder="Leader">
+                                    <option value="0" selected>select..</option>
+                                    @foreach (var tech in staffsT!)
+                                    {
+                                        <option value="@tech.Id">
+                                            <div class="d-flex justify-content-between">
+                                                <p> @tech.Name</p>
+                                                <p class="fw-bold">- @tech.TechnicianTitle?.Name</p>
+                                            </div>
+
+                                        </option>
+                                    }
+                                </InputSelect>
+                                <label for="teamleaderid" class="form-label">Assigned Staff</label>
+                                <ValidationMessage For="() => NewActivity.TeamLeaderId" class="text-danger" />
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi-save"></i> Save Changes</button>
+                            <button type="button" class="btn btn-danger" @onclick="CloseOffcanvasEdit"><i class="bi-x-lg"></i> Cancel</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+@if (ShowCreateActvity)
+{
+    <Create OnClosePage="CloseActivityDialogs" />
+}
+ 
+@code {
+
+    [SupplyParameterFromForm]
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    public Schedule? NewSchedule;
+    public Schedule? NewActivity = new();
+
+    string SubTitle = " - All";
+
+    IQueryable<Schedule>? Schedules;
+    Dictionary<int, string>? CustomersList;
+    Dictionary<int, string>? SiteList;
+    Dictionary<int, string>? StatusList;
+    Dictionary<int, string>? Titles;
+    Dictionary<int, string>? StaffTech;
+    Schedule Schedule { get; set; } = new();
+    List<Staff>? staffsT;
+    List<Customer>? InquiryList;
+
+    List<int> AlreadyAssignedTeamLeaders = new();
+
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    bool ShowLoader = false;
+    bool ShowCreateActvity = false;
+    bool ShowActivityProfile = false;
+    bool ShowEditActivity = false;
+    bool isOffcanvasOpen = false;
+    bool isOffcanvasEditOpen = false;
+    bool isFormValid = false;
+
+    int SelectedActivityId;
+    private const int CompletedStatusId = 4;
+
+    String? SearchCriteria;
+    Schedule? schedule;
+    Staff? staff;
+
+
+    protected override void OnInitialized()
+    {
+        Schedules = DB.Schedules;
+        StaffTech = DB.Staffs.ToDictionary(x => x.Id, x => x.Name);
+        CustomersList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        Titles = DB.StaffTitles.ToDictionary(x => x.Id, x => x.Name);
+        SiteList = DB.Sites.ToDictionary(x => x.Id, x => x.Name);
+        StatusList = DB.SurveyStatuses.ToDictionary( x => x.Id, x => x.Name);
+
+        InquiryList = DB.Customers.Include(x => x.CustomerType).ToList();
+        staffsT = DB.Staffs.Include(x => x.TechnicianTitle).Include(x => x.UserStatus).ToList();
+    }
+
+    private bool IsStaffReassignable(int staffId)
+    {
+        var staffStatus = GetStaffStatus(staffId);
+
+        return staffStatus != CompletedStatusId;
+    }
+
+    private int GetStaffStatus(int staffId)
+    {
+
+        return staffId % 2 == 0 ? CompletedStatusId : 1;
+    }
+    private void AddNewActivity()
+    {
+        ShowCreateActvity = true;
+
+    }
+    private void OpenActivityProfile(int scheduleId)
+    {
+        NewSchedule = DB.Schedules.FirstOrDefault(m => m.Id == scheduleId);
+        isOffcanvasOpen = true;
+    }
+
+    private void ToggleOffcanvas(int scheduleId)
+    {
+        NewActivity = DB.Schedules.FirstOrDefault(x => x.Id == scheduleId);
+        isOffcanvasEditOpen = !isOffcanvasEditOpen;
+    }
+    private void EditActivity(int scheduleId)
+    {
+        SelectedActivityId = scheduleId;
+        ShowEditActivity = true;
+    }
+
+    private void CloseActivityDialogs()
+    {
+        ShowCreateActvity = false;
+    }
+
+    private void AddSchedule()
+    {
+        DB.Schedules.Add(Schedule);
+        Schedule = new Schedule();
+        isFormValid = true;
+        DB.SaveChanges();
+        CloseOffcanvas();
+
+    }
+    private void AddStaff()
+    {
+        DB.Staffs.Add(staff);
+        DB.SaveChanges();
+        CloseOffcanvas();
+    }
+    private void CloseOffcanvas()
+    {
+        isOffcanvasOpen = false;
+    }
+    private void OpenOffcanvas()
+    {
+        isOffcanvasOpen = true;
+    }
+
+    private void FilterData()
+    {
+        ShowLoader = true;
+        try
+        {
+            if (SearchCriteria is not null && !string.IsNullOrEmpty(SearchCriteria))
+            {
+                string criteria = SearchCriteria.ToLower();
+                Schedules = DB.Schedules.Where(x => x.CustomerId.ToString().Contains(criteria));
+            }
+
+        }
+        catch (Exception e)
+        {
+        }
+
+
+
+    }
+
+    private async Task UpdateSchedule()
+    {
+        DB.Attach(Schedule!).State = EntityState.Modified;
+
+        try
+        {
+            await DB.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!ScheduleExists(Schedule!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+        ClosePage();
+        //NavigationManager.NavigateTo("/schedules");
+    }
+
+    private bool ScheduleExists(int id)
+    {
+        return DB.Schedules.Any(e => e.Id == id);
+    }
+
+    private void CloseOffcanvasEdit()
+    {
+        isOffcanvasEditOpen = false; 
+    }
+
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+   
+
+}

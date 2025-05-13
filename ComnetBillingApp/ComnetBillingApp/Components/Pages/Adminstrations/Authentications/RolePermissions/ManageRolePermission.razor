@@ -1,0 +1,129 @@
+﻿@using ComnetBillingApp.Components.Pages.Adminstrations.Authentications.RolePermissions.Action
+@attribute [Authorize]
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasBottom" data-bs-scroll="true" data-bs-backdrop="static" aria-labelledby="offcanvasBottomLabel" style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header border-bottom p-3">
+        <h3 class="offcanvas-title" id="offcanvasBottomLabel"><i class="bi-plus"></i> Manage Role Permissions</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" @onclick="ClosePage"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+        <div class="container">
+            <div class="card p-2 bg-light shadow">
+                <div class="card-body bg-light">
+                    <div class="form-floating">
+                        <div class="d-flex m-0 p-0">
+                            <div class="m-0 p-0" style="width: 180px;">
+                                <ul class="nav nav-pills flex-column" aria-orientation="vertical">
+                                    <div style="width: 5px"></div>
+                                <li class="nav-item">
+                                    <button class="nav-link w-100 border-end rounded-0 text-start" type="button" role="tab" aria-selected="false" style="height: 40px">
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <div></div>
+                                    <button class="nav-link w-100 border-start-0 border-top border-end border-bottom rounded-0 v-tab text-start active" data-bs-toggle="tab" data-bs-target="#addSection" type="button" role="tab" aria-selected="true">
+                                        <i class="bi-plus fs-5"></i>
+                                        <span>Add</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link w-100 border-start-0 border-top-0 border-end border-bottom rounded-0 v-tab text-start" data-bs-toggle="tab" data-bs-target="#editSection" type="button" role="tab" aria-selected="false">
+                                        <i class="bi-pencil fs-5"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link w-100 border-start-0 border-top-0 border-end border-bottom rounded-0 v-tab text-start" data-bs-toggle="tab" data-bs-target="#viewSection" type="button" role="tab" aria-selected="false">
+                                        <i class="bi-eye fs-5"></i>
+                                        <span>View</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link w-100 border-start-0 border-top-0 border-end border-bottom rounded-0 v-tab text-start" data-bs-toggle="tab" data-bs-target="#approveSection" type="button" role="tab" aria-selected="false">
+                                        <i class="bi-check2-all fs-5 align-content-start"></i>
+                                        <span>Approve</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link w-100 border-start-0 border-top-0 border-end border-bottom rounded-0 v-tab text-start" data-bs-toggle="tab" data-bs-target="#deleteSection" type="button" role="tab" aria-selected="false">
+                                        <i class="bi-trash fs-5"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link w-100 border-end rounded-0" type="button" role="tab" aria-selected="false" style="height: 40px">
+                                    </button>
+                                </li>
+                            </ul>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="tab-content p-0 py-3">
+                                <div class="tab-pane fade show active" id="addSection">
+                                    <div class="w-100 p-3">
+                                        <AllActions/>
+                                    </div>
+                                    <div class="w-100 p-3">
+                                        <CanAddAction />
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="editSection">
+                                        <div class="w-100 p-3">
+                                        <CanEditAction/>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="viewSection">
+                                        <div class="w-100 p-3">
+                                        <CanViewAction/>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="approveSection">
+                                        <div class="w-100 p-3">
+                                        <CanApproveAction />
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="deleteSection">
+                                        <div class="w-100 p-3">
+                                            <CanDeleteAction />
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-top px-3" style="height: 200px">
+                        <p class="lead">Applied Actions</p>
+                        <div class="overflow-auto" style="max-height: 150px;">
+                            <div class="d-flex flex-wrap opacity-50">
+                                <div class=" mb-2">
+                                    <span class="badge text-bg-light border p-1">Name</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    bool isOffcanvasOpen = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isOffcanvasOpen = true;
+    }
+    private void ClosePage()
+    {
+        isOffcanvasOpen = false;
+    }
+}

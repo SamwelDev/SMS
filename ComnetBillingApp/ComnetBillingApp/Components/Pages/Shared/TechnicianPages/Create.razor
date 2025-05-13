@@ -1,0 +1,148 @@
+﻿@page "/staff/create"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using Microsoft.AspNetCore.Authorization
+
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isAddOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasForm" aria-labelledby="offcanvasFormLabel" data-bs-backdrop="static" style="visibility: @(isAddOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header p-3">
+        <h5 id="offcanvasFormLabel"><i class="bi bi-plus"></i> Add Technician</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvas" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <div class="container mt-5">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <EditForm class="px-xl-5" method="post" Model="Staff" OnValidSubmit="AddStaff" FormName="create" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" />
+                        <div class="col col-md-6">
+                            <div class="form-floating mb-3">
+                                <InputSelect id="stafftitleid" @bind-Value="Staff.TechnicianTitleId" class="form-select border-secondary">
+                                    <option value="0" selected>Select...</option>
+                                    @foreach (var data in TechTitles)
+                                    {
+                                        <option value="@data.Key">@data.Value</option>
+                                    }
+                                </InputSelect>
+                                <label for="stafftitleid" class="form-label">Title:</label>
+                                <ValidationMessage For="() => Staff.TechnicianTitleId" class="text-danger" />
+                            </div>
+
+                        </div>
+
+                        <div class="col col-md-12">
+                            <div class="form-floating mb-3">
+                                <InputText id="name" @bind-Value="Staff.Name" class="@(string.IsNullOrEmpty(Staff.Name) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Name" />
+                                <label for="name" class="form-label">Name:</label>
+                                <ValidationMessage For="() => Staff.Name" class="text-danger" />
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col col-md-6">
+                                <div class="form-floating mb-3">
+                                    <InputText id="phone" @bind-Value="Staff.Phone" class="@(string.IsNullOrEmpty(Staff.Phone) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Phone Number" />
+                                    <label for="phone" class="form-label">Phone Number:</label>
+                                    <ValidationMessage For="() => Staff.Phone" class="text-danger" />
+                                </div>
+                            </div>
+
+                            <div class="col col-md-6">
+                                <div class="form-floating mb-3">
+                                    <InputText id="email" @bind-Value="Staff.Email" class="@(string.IsNullOrEmpty(Staff.Email) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Office Email" />
+                                    <label for="email" class="form-label">Email:</label>
+                                    <ValidationMessage For="() => Staff.Email" class="text-danger" />
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col col-md-12">
+                            <div class="form-floating mb-3">
+                                <InputText id="conctactperson" @bind-Value="Staff.ContactName" class="form-control border-secondary" placeholder="Contact Person" />
+                                <label for="contactperson" class="form-label">Contact Person:</label>
+                                <ValidationMessage For="() => Staff.ContactName" class="text-danger" />
+                            </div>
+                        </div>
+
+                        <div class="col col-md-12">
+                            <div class="form-floating mb-3">
+                                <InputText id="address" class="form-control border-secondary" @bind-Value="Staff.Address" placeholder="Address" />
+                                <label for="address" class="form-label">Address:</label>
+                                <ValidationMessage For="() => Staff.Address" class="text-danger" />
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi-save"></i>Save Data</button>
+                            <button type="button" class="btn btn-danger" @onclick="CloseOffcanvas"><i class="bi-x-lg"></i> Cancel</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    Dictionary<int, string>? TechStatus;
+    Dictionary<int, string>? TechTitles;
+
+    [SupplyParameterFromForm]
+    private Staff Staff { get; set; } = new();
+    bool isAddOffcanvasOpen = false;
+
+    string? LoggedInUserId;
+    bool ShowLoader = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            LoggedInUserId = user.Identity.Name;
+        }
+        Staff.RecordedById = LoggedInUserId;
+        TechStatus = DB.TechnicianStatuses.ToDictionary(x => x.Id, x => x.Name);
+        TechTitles = DB.TechnicianTitles.ToDictionary(x => x.Id, x => x.Name);
+
+        isAddOffcanvasOpen = true;
+    }
+
+    private async Task AddStaff()
+    {
+        try
+        {
+            ShowLoader = true;
+            Staff.TechnicianStatusId = 1;
+            DB.Staffs.Add(Staff);
+            await DB.SaveChangesAsync();
+            NavigationManager.NavigateTo("/staff");
+            CloseOffcanvas();
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"*********** <2 {ex.Message}");
+        }
+       
+
+    }
+
+    private void CloseOffcanvas()
+    {
+        OnClosePage.InvokeAsync();
+
+    }
+}

@@ -1,0 +1,90 @@
+﻿@page "/sites/details"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+
+<PageTitle>Details</PageTitle>
+
+
+<div class="offcanvas-body p-3">
+    <div class="container-fluid">
+        <div>
+            @if (site is null)
+            {
+                <p><em>Loading...</em></p>
+            }
+            else
+            {
+                <div class="modal fade" id="customerModal" tabindex="-1" role="dialog" aria-labelledby="customerModalLabel" aria-hidden="true" style="display: block; background-color: rgba(0,0,0,.80);">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="customerModalLabel"><i class="bi-view-stacked"></i>Customer Details</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" @onclick="ClosePage">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <dl class="row">
+                                        <dt class="col-sm-2">Plot Number</dt>
+                                        <dd class="col-sm-10">@site.PlotNumber</dd>
+                                        <dt class="col-sm-2">Street</dt>
+                                        <dd class="col-sm-10">@site.Street</dd>
+                                        <dt class="col-sm-2">Shehia</dt>
+                                        <dd class="col-sm-10">@site.Shehia</dd>
+                                        <dt class="col-sm-2">District</dt>
+                                        <dd class="col-sm-10">@site.District</dd>
+                                        <dt class="col-sm-2">Region</dt>
+                                        <dd class="col-sm-10">@site.Region</dd>
+                                        <dt class="col-sm-2">Latitude</dt>
+                                        <dd class="col-sm-10">@site.Latitude</dd>
+                                        <dt class="col-sm-2">Longitude</dt>
+                                        <dd class="col-sm-10">@site.Longitude</dd>
+                                </dl>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-danger" data-dismiss="modal" @onclick="ClosePage"><i class="bi-x-lg"></i>Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
+
+            }
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#customerModal').modal('show');
+    });
+</script>
+
+
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+    Site? site;
+
+    protected override async Task OnInitializedAsync()
+    {
+        site = await DB.Sites.FirstOrDefaultAsync(x => x.Id == Id);
+
+        if (site is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+}

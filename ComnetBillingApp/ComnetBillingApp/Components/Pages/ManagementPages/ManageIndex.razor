@@ -1,0 +1,406 @@
+﻿@page  "/report"
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+@rendermode InteractiveServer
+
+
+
+<PageTitle>Comnet · Report </PageTitle>
+
+<ComnetBillingApp.Components.Layout.PageHeader Title="Bills Reports"  Description="Use this section to generate bills and survey reports" />
+
+
+@if (ShowConfigurationSection)
+{
+    <hr />
+    <div class="card m-3 p-3" style="max-height: 230px !important">
+        <div class="p-3 border-bottom">
+            <h3 class="fw-lighter">Report Configuration Section</h3>
+
+            <div class="d-flex">
+                <div class="text-start">Billed Customers</div>
+                <div class="text-center ms-2 me-2">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" id="itemCustomerSwitcher" type="checkbox" @bind="FilterItemCustomer" />
+                    </div>
+                </div>
+                <form class="btn-check form-switch"></form>
+                <p>Inquiries</p>
+            </div>
+            @if (FilterItemCustomer)
+            {
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="form-floating">
+                            <select class="form-select border-secondary" id="reportSourceFilterMode" aria-label="Sales sourcce" @bind="ReportFilterMode">
+                                <option value="0" selected>Source</option>
+                                <option value="1">All Inquiries</option>
+                                <option value="2">All Surveyed</option>
+                            </select>
+                            <label for="floatingSelect">Source</label>
+                        </div>
+                    </div>
+                    @if (ReportFilterMode > 0)
+                    {
+                        @if (ReportFilterMode == 2)
+                        {
+                            <div class="me-3">
+                                <div class="form-floating">
+                                    <select class="form-select border-secondary" id="reportSourceFilterMode" aria-label="sourcce" >
+                                        <option value="0" selected>Select source</option>
+                                        @foreach (var customer in Customers)
+                                        {
+                                            <option value="@customer.Id">@customer.Name</option>
+                                        }
+                                    </select>
+                                    <label for="floatingSelect"> Source</label>
+                                </div>
+                            </div>
+                        }
+                        <div class="me-3">
+                            <div class="form-floating">
+                                <input type="date" class="form-control" placeholder="View from" @bind="@FromDate" max="@ToDate.ToString("yyyy-MM-dd")" />
+                                <label for="FromDate">From</label>
+                            </div>
+                        </div>
+                        <div class="me-3">
+                            <div class="form-floating">
+                                <input type="date" class="form-control" placeholder="View from" @bind="@ToDate" max="@FromDate.ToString("yyyy-MM-dd")" />
+                                <label for="ToDate">To</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            }
+            else
+            {
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="form-floating">
+                            <select class="form-select border-secondary" id="reportSourceFilterMode" aria-label="sourcce" @bind="ReportCustomerFilterMode" >
+                                <option value="0" selected>Select receiving source</option>
+                                <option value="1"> All Customers</option>
+                            </select>
+                            <label for="floatingSelect">source</label>
+                        </div>
+                    </div>
+                    @if (ReportCustomerFilterMode > 0)
+                    {
+                        <div class="me-3">
+                            <div class="form-floating">
+                                <input type="date" class="form-control border-secondary" placeholder="View from" @bind="@FromDate" max="@ToDate.ToString("yyyy-MM-dd")" />
+                                <label for="FromDate">From</label>
+                            </div>
+                        </div>
+
+                        <div class="me-3">
+                            <div class="form-floating">
+                                <input type="date" class="form-control border-secondary" placeholder="View from" @bind="@ToDate" max="@FromDate.ToString("yyyy-MM-dd")" />
+                                <label for="ToDate">To</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+      
+    </div>
+    @if (ShowAllBilledCustomers)
+    {
+        <BilledCustomerByDate StartDate="FromDate" EndDate="ToDate" CustomerId="customerId"/>
+    }
+}
+@* <div class="p-3">
+        
+    <div class="card mt-3 pb-3 ">
+        @if (isSurveyedListVisible)
+        {
+            <div class="d-flex justify-content-between">
+                <h3 class="text-muted">The list of Billed Customers</h3>
+                <div class="d-flex">
+                    @if (ShowMaximizeButton)
+                    {
+                        <button class="btn rounded-5 bg-secondary-subtle shadow-sm" @onclick="MaximizeView">
+                            <i class="bi bi-arrows-angle-expand"></i>
+                        </button>
+                    }
+                    @if (ShowMinimizeButton)
+                    {
+                        <button class="btn rounded-5 bg-secondary-subtle shadow-sm" @onclick="MinimizeView">
+                            <i class="bi bi-arrows-angle-contract"></i>
+                        </button>
+                    }
+                    <div class="ms-2">
+                        <button class="btn btn-outline-dark rounded-circle" title="Export" @onclick="ExportToPDF">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+                <div class="d-flex justify-content-between">
+                    <table class="table table-striped list-table table-sm border mt-3">
+                            <thead>
+                                <tr>
+                                    <th>S/N</th>
+                                    <th>Customer Name</th>
+                                    <th>Issued Date</th>
+                                    <th>Reference Number</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @if (CustomerList.Any())
+                                {
+                                    foreach (var (customer, index) in CustomerList.Select((value, i) => (value, i + 1)))
+                                    {
+                                        <tr>
+                                            <td>@index</td>
+                                            <td>@customer.Customer</td>
+                                            <td>@customer.DueDate.ToString("MMM.dd.yyyy")</td>
+                                            <td>@customer.ReferenceNumber</td>
+                                            <td>@customer.RecordedById</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center">No Surveyed Customers.</td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                
+                </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between mt-2">
+               
+                
+                 <div class="d-flex">
+                    @if (ShowMaximizeButton)
+                    {
+                        <button class="btn rounded-5 bg-secondary-subtle shadow-sm" @onclick="MaximizeView">
+                            <i class="bi bi-arrows-angle-expand"></i>
+                        </button>
+                    }
+                    @if (ShowMinimizeButton)
+                    {
+                        <button class="btn rounded-5 bg-secondary-subtle shadow-sm" @onclick="MinimizeView">
+                            <i class="bi bi-arrows-angle-contract"></i>
+                        </button>
+                    }
+                    <div class="ms-2">
+                        <button class="btn btn-outline-dark rounded-circle" title="Export" @onclick="ExportToPDF">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+
+                <table class="table table-striped list-table table-sm border mt-3" id="customerTable">
+                    <thead>
+                        <tr>
+                            <th>S/N</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>City</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (SurveyedList.Any())
+                        {
+                            foreach (var (customer, index) in SurveyedList.Select((value, i) => (value, i + 1)))
+                            {
+                                <tr>
+                                    <td>@index</td>
+                                    <td>@customer.Name</td>
+                                    <td>@customer.PrimaryPhone</td>
+                                    <td>@customer.PrimaryEmail</td>
+                                    <td>@customer.City</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center">No Surveyed Customers.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                
+
+            </div>
+
+        }
+    </div>
+
+
+
+    </div>
+ *@
+
+@code {
+    [Parameter] public int CustomerId { get; set; }
+    [Parameter] public string SelectedCustomerId { get; set; } = string.Empty;
+    public Customer? TotalCustomers;
+    IQueryable<Customer>? Customers;
+    List<Bill> CustomerList = new();
+    List<Customer> SurveyedList = new() ;
+    bool isLoading = false;
+    bool isSurveyed = true;
+    bool ShowConfigurationSection = false;
+    bool ShowMaximizeButton = false;
+    bool ShowMinimizeButton = false;
+    bool FilterBilledCustomer = false;
+    bool isSurveyedListVisible = false;
+    DateTime? DateFrom { get; set; }
+    DateTime? DateTo { get; set; }
+    private DateTime MinDate { get; set; } = new DateTime(2024, 1, 1);
+    private DateTime MaxDate { get; set; } = DateTime.Today;
+    private List<Customer> FilteredCustomers { get; set; } = new List<Customer>();
+
+    DateTime FromDate;
+    DateTime ToDate;
+
+    bool ShowAllBilledCustomers = false;
+    bool ShowAllCustomers = false;
+    bool ShowAllSurveyedInquiries = false;
+    bool FilterItemCustomer = false;
+    int ReportFilterMode;
+    bool ShowExportButtons = false;
+
+    int ReportCustomerFilterMode;
+
+    protected override async Task OnInitializedAsync()
+    {
+        FromDate = DateTime.UtcNow.AddHours(3).Date;
+        ToDate = DateTime.UtcNow.AddHours(3).Date;
+        isLoading = true;
+        try
+        {
+            Customers = DB.Customers;
+            //SurveyedList = await Task.Run(() => Customers.Where(x => x.SurveyStatusId == 3).ToList());
+            //CustomerList = DB.Bills.ToList();
+            // CustomerList = DB.Bills
+            //     .Where(x => x.IsPaid == true || x.IsPaid == false)
+            //     .ToList();
+
+
+
+        }
+        finally
+        {
+            isLoading = false;
+        }
+        ShowConfigurationSection = true;
+        ShowMaximizeButton = true;
+
+    }
+
+    private void ToggleCustomerList()
+    {
+        isSurveyed = !isSurveyed;
+    }
+
+    private async Task ExportToPDF()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("exportTableToPDF", "customerTable", "Surveyed_Customers.pdf");
+
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Error: {e.Message}");
+        }
+    }
+    private List<Customer> FilterSurveyedList()
+    {
+        var query = Customers.Where(x => x.SurveyStatusId == 3);
+
+        if (DateFrom.HasValue)
+        {
+            query = query.Where(x => x.RecordedDate >= DateFrom.Value);
+        }
+
+        if (DateTo.HasValue)
+        {
+            query = query.Where(x => x.RecordedDate <= DateTo.Value);
+        }
+
+        return query.ToList();
+    }
+    private void ApplyFilters()
+    {
+        FilteredCustomers = FilterSurveyedList();
+    }
+
+
+    private void OnDateFilterChanged()
+    {
+        SurveyedList = FilterSurveyedList();
+    }
+
+    private void ResetDateFilters()
+    {
+        DateFrom = null;
+        DateTo = null;
+        SurveyedList = FilterSurveyedList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("console.log", "Blazor is ready.");
+        }
+    }
+    private void MaximizeView()
+    {
+        ShowConfigurationSection = false;
+        ShowMaximizeButton = false;
+        ShowMinimizeButton = true;
+    }
+
+    private void MinimizeView()
+    {
+        ShowConfigurationSection = true;
+        ShowMaximizeButton = true;
+        ShowMinimizeButton = false;
+    }
+
+    private void GenerateReport()
+    {
+        Task.Delay(1);
+        if(ReportFilterMode == 1)
+        {
+            ShowAllCustomers = true;
+            ShowAllBilledCustomers = false;
+        }
+        else if (ReportCustomerFilterMode == 2)
+        {
+            ShowAllBilledCustomers = true;
+            ShowAllCustomers = false;
+            ShowAllSurveyedInquiries = false;
+        }else if (ReportFilterMode == 1)
+        {
+            ShowAllSurveyedInquiries = true;
+            ShowAllBilledCustomers = false;
+            ShowAllCustomers = false;
+        }
+        ShowExportButtons = true;
+    }
+}

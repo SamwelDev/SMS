@@ -1,0 +1,275 @@
+﻿@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+
+@rendermode InteractiveServer
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isOffcanvasEditOpen ? "show" : "")" tabindex="-1" id="offcanvasEdit" aria-labelledby="offcanvasEditLabel"
+     style="visibility: @(isOffcanvasEditOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasEditLabel"><i class="bi bi-pencil-square me-2"></i>Edit Detail</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-5">
+        <div class="container">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <EditForm method="post" Model="devices" OnValidSubmit="UpdateSite" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div class="p-3">
+                            <div class="col col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <InputSelect id="customerid" @bind-Value="devices.CustomerId" class="@($"form-select {(devices.CustomerId == 0 ? "is-invalid" : "is-valid")}")" placeholder="Customer Name">
+                                        <option value="0" selected>choose..</option>
+                                        @foreach (var customer in InquiryList!)
+                                        {
+                                            <option value="@customer.Id">@customer.Name - @customer.CustomerType!.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="customerid" class="form-label">Inquiry Name</label>
+                                    <ValidationMessage For="() => devices.CustomerId" class="text-danger" />
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-12">
+                                <div class="form-floating mb-3">
+                                    <InputSelect class="form-select border-secondary" @bind-Value="devices.DeviceTypeId">
+                                        <option class="0" selected>select...</option>
+                                        @foreach (var data in allDevices)
+                                        {
+                                            <option value="@data.Id">@data.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <label class="form-label">Device</label>
+                                    <ValidationMessage For="() => devices.DeviceTypeId" class="text-danger"/>
+                                </div>
+                            </div>
+                            @* <div class="col col-md-12">
+                                <div class="form-floating">
+                                    <select class="form-select @(devices.DeviceTypeId == 0 ? "is-invalid" : "is-valid")" aria-label="Driver Languages" @onchange="OnDeviceChanged">
+                                        <option value="">select...</option>
+                                        @foreach (var data in allDevices)
+                                        {
+                                            <option value="@data.Name" selected="@(selectedDevices.Contains(data.Name) ? true : false)">@data.Name</option>
+                                        }
+                                    </select>
+                                    <label for="floatingSelect">Device List</label>
+                                </div>
+                            </div>
+                            <div class="mb-2 mt-1">
+                                @foreach (var data in selectedDevices)
+                                {
+                                    <span class="badge text-black-50 text-bg-light border mx-1 my-1 p-2 rounded-5">
+                                        @data
+                                        <i class="bi bi-x-circle-fill fs-6 ms-2" role="button" @onclick="() => RemoveDevice(data)"></i>
+                                    </span>
+                                }
+                            </div>
+ *@
+                            <div class="col col-md-12 mb-3">
+                                <div class="form-floating">
+                                    <InputText id="description" @bind-Value="devices.Description" class="@(string.IsNullOrEmpty(devices.Description) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Description" />
+                                    <label for="description" class="form-label">Description</label>
+                                    <ValidationMessage For="() => devices.Description" class="text-danger" />
+
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <InputText id="ipaddress" class="form-control border-secondary" @bind-Value="devices.IpAddress" placeholder="IP Address" />
+                                        <label for="ipadress" class="form-label">IP address</label>
+                                        <ValidationMessage For="() => devices.IpAddress" class="text-danger" />
+                                    </div>
+
+                                </div>
+
+                                <div class="col col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <InputText id="macadress" class="form-control border-secondary" @bind-Value="devices.MacAddress" placeholder="Mac Address" />
+                                        <label for="macaddress" class="form-label">Mac Address</label>
+                                        <ValidationMessage For="() => devices.MacAddress" class="text-danger" />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row">
+                                <div class="col col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <InputText id="tower" @bind-Value="devices.Tower" class="form-control border-secondary" placeholder="Tower" />
+                                        <label for="tower" class="form-label">Tower</label>
+                                        <ValidationMessage For="() => devices.Tower" class="text-danger" />
+                                    </div>
+                                </div>
+
+                                <di class="co col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <InputText id="unitmodel" class="form-control border-secondary" @bind-Value="devices.UnitModel" placeholder="Unit Model" />
+                                        <label for="unitmodel" class="form-label">Unit Nodel</label>
+                                        <ValidationMessage For="() => devices.UnitModel" class="text-danger" />
+                                    </div>
+
+                                </di>
+
+                            </div>
+                            <div class="row">
+                                <div class="col col-md-8">
+                                    <div class="form-floating mb-3">
+                                        <InputTextArea id="additionalnotes" @bind-Value="devices.AdditionalNotes" class="form-control border-secondary" placeholder="Additonal Note" />
+                                        <label for="additionalnotes" class="form-label">Additional Note</label>
+                                        <ValidationMessage For="() => devices.AdditionalNotes" class="text-danger" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-floating mb-3">
+                                        <InputText @bind-Value="devices.AccessPoint" class="form-control border-secondary" placeholder="Access Point"/>
+                                        <label class="form-label">Access Point</label>
+                                        <ValidationMessage For="() => devices.AccessPoint" class="text-danger"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary"><i class="bi-save"></i> Save Changes</button>
+                                <button type="button" class="btn btn-danger" @onclick="CloseOffcanvas"><i class="bi-x-lg"></i> Cancel</button>
+                            </div>
+                        </div>
+@*                         <div class="col col-md-6">
+                            <div class="form-floating mb-3">
+                                <InputSelect id="customerid" @bind-Value="devices.CustomerId" class="@($"form-select {(devices.CustomerId == 0 ? "is-invalid" : "is-valid")}")" placeholder="Customer Name">
+                                    <option value="0" selected>select..</option>
+                                    @foreach (var data in CustomerList)
+                                    {
+                                        <option value="@data.Key">@data.Value</option>
+                                    }
+                                </InputSelect>
+                                <label for="customerid" class="form-label">Inquiry Name</label>
+                                <ValidationMessage For="() => devices.CustomerId" class="text-danger" />
+                            </div>
+                        </div>
+ *@
+                        @*
+                        <div class="col col-md-12 mb-3">
+                        <div class="form-floating">
+                        @foreach (var data in DeviceList.Take(5))
+                        {
+                        <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="device_@data.Key"
+                        value="@data.Key"
+                        @bind="device.DeviceTypeId" />
+                        <label class="form-check-label" for="device_@data.Key">
+                        @data.Value
+                        </label>
+                        </div>
+                        }
+                        <ValidationMessage For="() => devices.DeviceTypeId" class="text-danger" />
+                        </div>
+                        </div> *@
+
+
+                       
+
+                    </EditForm>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    Dictionary<int, string> CustomerList = new();
+    Dictionary<int, string> DeviceList = new();
+    [Parameter] public int Id { get; set; }
+    public Device devices { get; set; } = new();
+    public List<string> selectedDevices = new List<string>();
+    public List<DeviceType> allDevices = new();
+
+    List<DeviceType>? DevicesList;
+    List<Customer>? InquiryList;
+
+    bool isOffcanvasEditOpen = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        devices = DB.Devices.FirstOrDefault(m => m.Id == Id);
+
+        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        allDevices = DB.DeviceTypes.ToList();  
+
+        InquiryList = DB.Customers.Include(x => x.CustomerType).ToList();
+        isOffcanvasEditOpen = true;
+    }
+
+    private async Task UpdateSite()
+    {
+        DB.Attach(devices!).State = EntityState.Modified;
+        //DB.Entry(devices!).Property(x => x.DeviceTypeId).IsModified = true;
+
+        try
+        {
+            var selectedDeviceId = DB.Devices.Where(x => x.DeviceTypeId != null).ToList();
+            string deviceJson = JsonSerializer.Serialize(selectedDeviceId);
+            //device.DeviceType = deviceJson;
+            Console.WriteLine($"Device List before saving: {JsonSerializer.Serialize(devices)}");
+
+
+            await DB.SaveChangesAsync();
+
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!SiteExists(devices!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+        CloseOffcanvas();
+
+    }
+    private bool SiteExists(int id)
+    {
+        return DB.Devices.Any(e => e.Id == id);
+    }
+    private void OnDeviceChanged(ChangeEventArgs e)
+    {
+        var selectedDevice = e.Value.ToString();
+
+        if (!selectedDevices.Contains(selectedDevice))
+        {
+            selectedDevices.Add(selectedDevice);
+        }
+        else
+        {
+            selectedDevices.Remove(selectedDevice);
+        }
+    }
+
+    private void RemoveDevice(string device)
+    {
+        selectedDevices.Remove(device);
+        Console.WriteLine("Removed device is " + selectedDevices);
+        StateHasChanged();
+    }
+    private void CloseOffcanvas()
+    {
+        OnClosePage.InvokeAsync();
+
+    }
+}

@@ -1,0 +1,255 @@
+﻿@page "/staff"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+
+<PageTitle>Comnet · Staff List</PageTitle>
+<ComnetBillingApp.Components.Layout.PageHeader Title="Staff Page" SubTitle="@SubTitle" Description="Use this page to manage technicians" />
+
+<div>
+    @if (ShowLoader)
+    {
+        <ComnetBillingApp.Components.Layout.DataLoader/>
+    }
+    else
+    {
+        <div class="px-5 py-5">
+
+           
+            <hr />
+
+            <div class="">
+
+                <di class="row mb-3">
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            Technicians per page:
+                            <select class="form-select " @bind="@pagination.ItemsPerPage" style="max-width: 200px !important">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex justify-content-end align-items-center">
+                            <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px !important" @bind="SearchCriteria" placeholder="Search Technicians" />
+                            <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end" @onclick="FilterData"><i class="bi-search"></i></button>
+                            <button type="button" class="btn btn-primary text-white rounded-5 ms-1" title="Add New Technician" @onclick="OpenOffcanvas">
+                                <i class="bi bi-plus text-white"></i>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </di>
+                <QuickGrid Class="table table-striped list-table table-sm border align-middle" Items="Staffs" Pagination="@pagination">
+                    <TemplateColumn Context="staff" Title="Title">
+                        <div>@staff.TechnicianTitle?.Name</div>
+                    </TemplateColumn>
+                    <TemplateColumn Context="staff" Title="Name">
+                        @staff.Name
+                    </TemplateColumn>
+                    <TemplateColumn Context="staff" Title="Phone Number">
+                        @staff.Phone
+                    </TemplateColumn>
+                    <TemplateColumn Context="staff" Title="Email">
+                        @staff.Email
+                    </TemplateColumn>
+                    <TemplateColumn Context="staff" Title="Status">
+                        @if (staff.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </TemplateColumn>
+
+                    <TemplateColumn Context="staff" Class="text-align-right text-end">
+
+                        <button type="button" class="btn btn-secondary bg-opacity-10 btn-sm mt-1 mt-sm-0" title="View" @onclick="(() => OpenTechnicianProfile(staff.Id))">
+                            <i class="bi bi-eye fs-5"></i>
+                        </button>
+
+                        <button type="button" class="btn btn-primary bg-opacity-10 btn-sm" title="Edit" @onclick="(() => EditTechnician(staff.Id))">
+                            <i class="bi bi-pencil fs-5"></i>
+                        </button>
+
+                    </TemplateColumn>
+                </QuickGrid>
+                <Paginator State="@pagination" />
+            </div>
+
+
+        </div>
+
+    }
+</div>
+
+
+@if (ShowEditTechnician)
+{
+    <Edit OnClosePage="CloseTechDialogs" Id=@SelectedTechId />
+}
+@if (ShowTechnicianProfile)
+{
+    <Details OnClosePage="CloseTechDialogs" Id=@SelectedTechId />
+}
+
+@if (ShowCreateTechnician)
+{
+    <Create OnClosePage="CloseTechDialogs" />
+
+}
+
+@code {
+    [SupplyParameterFromForm]
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    public Staff? staff;
+    public Staff? NewStaff = new();
+
+    string SubTitle = "- All";
+    IQueryable<Staff>? Staffs;
+
+    public Schedule? TechStaff = new();
+
+    Staff Staff { get; set; } = new();
+    Staff SelectedTech = new();
+
+    Dictionary<int, string>? TechStatus;
+    Dictionary<int, string>? TechTitles;
+    bool IsStatusCompleted => Staff.TechnicianStatusId == 6;
+    bool IsTaskAssignmentDisabled => !IsStatusCompleted;
+
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    bool ShowLoader = false;
+    bool isAddOffcanvasOpen = false;
+    bool isEditOffcanvasOpen = false;
+    bool isOffcanvasVisible = false;
+    bool ShowEditTechnician = false;
+    bool ShowCreateTechnician = false;
+    bool ShowTechnicianProfile = false;
+    bool isOffcanvasEditOpen = false;
+    bool isOffcanvasOpen = false;
+    int SelectedTechId;
+
+
+    private const int CompletedStatusId = 1;
+    String? SearchCriteria;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+       
+        Staffs = DB.Staffs.OrderByDescending(x => x.Id);
+        TechStatus = DB.TechnicianStatuses.ToDictionary(x => x.Id, x => x.Name);
+        TechTitles = DB.TechnicianTitles.ToDictionary(x => x.Id, x => x.Name);
+    }
+
+    private void OpenOffcanvas()
+    {
+        ShowCreateTechnician = true;
+    }
+
+    private void CloseAddOffcanvas()
+    {
+        isAddOffcanvasOpen = false; 
+    }
+
+    
+    private void EditTechnician(int staffId)
+    {
+        SelectedTechId = staffId;
+        Console.WriteLine(staffId);
+        Console.WriteLine(SelectedTechId);
+        ShowEditTechnician = true;
+    }
+
+    private void CloseTechDialogs()
+    {
+        ShowEditTechnician = false;
+        ShowTechnicianProfile = false;
+        ShowCreateTechnician = false;
+    }
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+
+   
+    private void CloseOffcanvasEdit()
+    {
+        isOffcanvasEditOpen = false;
+    }
+
+    private void CloseEditOffcanvas()
+    {
+        isEditOffcanvasOpen = false;
+    }
+
+
+    private void OpenTechnicianProfile(int staffId)
+    {
+        SelectedTechId = staffId;
+        Console.WriteLine(staffId);
+        Console.WriteLine(SelectedTechId);
+        ShowTechnicianProfile = true;
+    }
+
+    private void CloseProfileOffcanvas()
+    {
+        isOffcanvasOpen = false;
+    }
+
+
+    private async Task FilterData()
+    {
+        ShowLoader = true;
+        await Task.Delay(1);
+        if (SearchCriteria is not null && !string.IsNullOrEmpty(SearchCriteria))
+        {
+            string criteria = SearchCriteria.ToLower();
+            Staffs = DB.Staffs.Where(x => x.Name.ToLower().Contains(criteria));
+        }
+        ShowLoader = false;
+    }
+    private async Task UpdateStaff()
+    {
+
+        DB.Attach(TechStaff!).State = EntityState.Modified;
+        try
+        {
+            await DB.SaveChangesAsync();
+            NavigationManager.NavigateTo("/staff");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!StaffExists(TechStaff!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                // throw;
+            }
+        }
+    }
+    private bool StaffExists(int id)
+    {
+        return DB.Staffs.Any(e => e.Id == id);
+    }
+    private void CloseOffcanvas()
+    {
+        isOffcanvasOpen = false;
+    }
+}
+
+
+

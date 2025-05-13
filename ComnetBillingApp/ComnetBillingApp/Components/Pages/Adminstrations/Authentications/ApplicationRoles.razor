@@ -1,0 +1,128 @@
+﻿@using ComnetBillingApp.Components.Pages.Adminstrations.Auth.AddAuth
+@using Microsoft.AspNetCore.Identity
+@inject AuthenticationStateProvider AppAuthProvider
+@inject RoleManager<IdentityRole> _roleManager
+@inject UserManager<ApplicationUser> userManager
+@inject ApplicationDbContext AppDbContext
+
+
+<div class="d-flex justify-content-between align-items-center">
+
+</div>
+<div class="table table-responsive">
+	<table class="table align-middle">
+		<thead>
+			<tr class="border-bottom">
+				<th class="fs-6 fw-bold">NAME</th>
+				<th class="text-end ps-3 fs-6 fw-bold">ACTION</th>
+			</tr>
+		</thead>
+		<tbody class="">
+			@foreach (var item in ApplicationRolesList)
+			{
+				@if (ShowIdentityRoleEditor && SelectedRole.Id == item.Id)
+				{
+					<tr class="border-top">
+						<td><input type="text" class="form-control" @bind="item.Name" /></td>
+
+						<td class="text-end text-nowrap">
+							<button class="btn btn-outline-secondary text-success" type="button" title="Save Changes" @onclick="SaveChanges"><i class="bi-save"></i></button>
+							<button class="btn btn-outline-secondary text-danger" type="button" title="Cancel Changes" @onclick="CloseEditIdentityRole"><i class="bi-x-lg"></i></button>
+						</td>
+					</tr>
+				}
+				else
+				{
+					<tr>
+						<td class="@(SelectedRole.Id == item.Id && ShowIdentityRoleEditor == true ? "bg-danger bg-opacity-25" : "")">@item?.Name?.ToUpper()</td>
+						<td class="text-end text-nowrap @(SelectedRole.Id == item.Id && ShowIdentityRoleEditor == true ? "bg-danger bg-opacity-25" : "")">
+							<button type="button" class="btn btn-primary bg-opacity-10 btn-sm text-decoration-none" title="Edit" @onclick="(() => EditIdentityRole(item))"><i class="bi-pencil"></i></button>
+						</td>
+					</tr>
+				}
+			}
+		</tbody>
+	</table>
+</div>
+
+
+
+@code {
+	ApplicationUser CurrentUser = new();
+	IdentityRole ApplicationRoleInput { get; set; } = new();
+	ApplicationUser SelectedApplicationUser = new();
+	IdentityRole SelectedRole { get; set; } = new();
+	List<IdentityRole> ApplicationRolesList = new();
+
+	bool ShowAddIdentityRole = false;
+	bool ShowIdentityRoleEditor = false;
+	bool ShowAddRole = false;
+
+	bool RevealEditor = false;
+	string PreviousValue = string.Empty;
+
+	protected override void OnInitialized()
+	{
+		ApplicationRolesList = _roleManager.Roles.ToList();
+
+	}
+
+	private void CloseDialog()
+	{
+		ShowAddIdentityRole = false;
+	}
+
+	private void OpenAddIdentityRole()
+	{
+		ShowAddIdentityRole = true;
+	}
+
+	private void EditIdentityRole(IdentityRole role)
+	{
+		SelectedRole = role;
+		ShowIdentityRoleEditor = true;
+		PreviousValue = SelectedRole.Name ?? "";
+	}
+
+	private void CloseEditIdentityRole()
+	{
+		//SelectedApplicationUserType = title;
+		ShowIdentityRoleEditor = false;
+	}
+
+	private async Task SaveChanges()
+	{
+		var currentUser = (await AppAuthProvider.GetAuthenticationStateAsync()).User;
+		var currentUserId = currentUser.Claims.First().Value;
+
+		try
+		{
+			var result = await _roleManager.UpdateAsync(SelectedRole);
+
+			ApplicationRolesList = AppDbContext.Roles.ToList();
+
+		}
+		catch (Exception)
+		{
+			//throw;
+		}
+		finally
+		{
+			AppDbContext.Logs.Add(new()
+				{
+					Description = "Application Role Changed " + "(" + " " + "From:" + " " + PreviousValue.ToUpper() + " " + "To:" + " " + SelectedRole?.Name?.ToUpper() + ")",
+					LogDate = DateTime.Now,
+					AppLogTypeId = 2,
+					UserId = currentUserId
+				});
+			await AppDbContext.SaveChangesAsync();
+		}
+		CloseEditIdentityRole();
+	}
+
+	private void OnDialogResult()
+	{
+		ShowAddIdentityRole = false;
+		ApplicationRolesList = AppDbContext.Roles.ToList();
+	}
+}

@@ -1,0 +1,132 @@
+﻿@using ComnetBillingApp.Components.Pages.Adminstrations.Auth.AddAuth
+@rendermode InteractiveServer
+
+<div class="pt-0 mt-0 my-3 mx-3 w-100">
+    <div class="d-flex justify-content-between">
+        <ul class="nav mx-1 border-0">
+                 <li class="nav-item border-0">
+                <button class="nav-link border-0 bg-white active fw-light fs-5 py-2" type="button" @onclick="ViewApplicationUsers">
+                    Application Users
+                    <div class="d-flex justify-content-center w-100">
+                        <div class="bg-primary rounded-5 mt-3 w-100 text-center @(ShowApplicationUsers == true ? "" : "d-none")" style="height: 3px;"></div>
+                    </div>
+                    </button>
+                 </li>
+                 <li class="nav-item">
+                <button class="nav-link border-0 bg-white fw-light fs-5 py-2" type="button" @onclick="ViewApplicationRoles">
+                    Application Roles
+                    <div class="d-flex justify-content-center w-100">
+                        <div class="bg-primary rounded-5 mt-3 w-100 text-center @(ShowApplicationRoles == true ? "" : "d-none")" style="height: 3px;"></div>
+                    </div>
+                    </button>
+                 </li>
+                 <li class="nav-item">
+                <button class="nav-link border-0 bg-white fw-light fs-5 py-2" type="button" @onclick="ViewRolesPermisions">
+                    Role Permissions
+                    <div class="d-flex justify-content-center w-100">
+                        <div class="bg-primary rounded-5 mt-3 w-100 text-center @(ShowRolesPermisions == true ? "" : "d-none")" style="height: 3px;"></div>
+                    </div>
+                    </button>
+                 </li>
+            </ul>
+        <div class="d-flex py-2 pe-2 align-items-center">
+            @if (ShowAddAppUserButton)
+
+            {
+                <button class="btn btn-outline-success border-0 rounded-5 pe-3" title="Add application user" style="height: 36px;" @onclick="OpenAddIdentityUser"><i class="bi-person-add me-1"></i>Add user</button>
+            }
+            else if (ShowAddAppRoleButton)
+            {
+                <button class="btn btn-outline-success border-0 rounded-5 pe-3" title="Add Application role" style="height: 36px;" @onclick="OpenAddAppRole"><i class="bi-person-exclamation me-1"></i>Add role</button>
+            }
+        </div>
+    </div>
+    
+    <div class="tab-content mx-3" id="nav-tabContent">
+        @if (ShowApplicationUsers)
+        {
+            <ApplicationUsers />
+        }
+        else if (ShowApplicationRoles)
+        {
+            <ApplicationRoles />
+        }
+         else if (ShowRolesPermisions)
+        {
+            <RolePermisions />
+        } 
+    </div>
+    
+</div>
+
+@if (ShowAddUserDialog)
+{
+    <AddIdentityUser OnClosePage=CloseAddIdentityUser />
+}
+@if (ShowAddAppRoleDialog)
+{
+    <AddAppRole OnClosePage="CloseAddAppRole"/>
+}
+
+
+@code{
+    bool ShowAddAppUserButton = true;
+    bool ShowAddAppRoleButton = false;
+    bool ShowAddUserDialog = false;
+    bool ShowAddAppRoleDialog = false;
+    bool ShowDeleteApproveToast = false;
+
+    bool ShowApplicationUsers = true;
+    bool ShowApplicationRoles = false;
+    bool ShowRolesPermisions = false;
+
+    private void ViewApplicationUsers()
+    {
+        ShowAddAppUserButton = true;
+        ShowAddAppRoleButton = false;
+
+        ShowApplicationUsers = true;
+        ShowApplicationRoles = false;
+        ShowRolesPermisions = false;
+    }
+
+    private void ViewApplicationRoles()
+    {
+        ShowAddAppUserButton = false;
+        ShowAddAppRoleButton = true;
+
+        ShowApplicationUsers = false;
+        ShowApplicationRoles = true;
+        ShowRolesPermisions = false;
+    }
+
+    private void ViewRolesPermisions()
+    {
+        ShowAddAppUserButton = false;
+        ShowAddAppRoleButton = false;
+
+        ShowApplicationUsers = false;
+        ShowApplicationRoles = false;
+        ShowRolesPermisions = true;
+    }
+
+    private void OpenAddIdentityUser()
+    {
+        ShowAddUserDialog = true;
+    }
+   
+    private void CloseAddIdentityUser()
+    {
+        ShowAddUserDialog = false;
+        ShowDeleteApproveToast = true;
+    }
+
+    private void OpenAddAppRole()
+    {
+        ShowAddAppRoleDialog = true;
+    }
+    private void CloseAddAppRole()
+    {
+        ShowAddAppRoleDialog = false;
+    }
+}

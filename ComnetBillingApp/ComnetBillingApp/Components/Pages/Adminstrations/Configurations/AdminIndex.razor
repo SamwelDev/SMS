@@ -1,0 +1,289 @@
+﻿
+@page "/dashboard"
+@using ComnetBillingApp.Components.Pages.Adminstrations.SuperAdminPages
+@using ComnetBillingApp.Services
+@using ComnetBillingApp.Shared.Models.Logs
+@using ComnetBillingApp.Shared.ViewModels
+@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext DB
+@inject UserManager<ApplicationUser> userManager;
+@inject RoleManager<IdentityRole> _roleManager
+@inject HelperService AppHelper
+@inject NavigationManager AppNavManager
+@inject IJSRuntime JSRuntime
+
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+<PageTitle>Comnet · Home</PageTitle>
+
+<div class="p-3">
+    <h3 class="fw-lighter">Dashboard</h3>
+    <div class="row row-cols-1 row-cols-xxl-3 g-2 mt-3">
+        <div class="col">
+            <div class="card card-body  bg-opacity-25  h-100">
+                <p class="card-title text-muted h3">Total Active System Users</p>
+                <div class="row">
+                    <div class="d-flex">
+                        <div class="col-8 text-center">
+                            <h1 class="text-center fw-bold mt-4">@TotalUsers</h1>
+                            <small class="text-muted m-0">USERS</small>
+                        </div>
+                        @* <div class="col-8 d-flex justify-content-center align-self-center align-content-center">
+                            <h1 class="lead fs-1 align-self-center"><i class="bi bi-people"></i></h1>
+                            <h1 class="lead fs-1 ms-3">@applicationUsers.Count()</h1>
+                            display-1
+                        </div> *@
+                        <div class="col-4">
+                            <div class="d-flex m-0 p-0 justify-content-between">
+                                <p class="m-0 p-0">&bull; Technicians</p>
+                                <p class="m-0 p-0 fw-bold">@TTechs</p>
+                            </div>
+                            <div class="d-flex m-0 p-0 justify-content-between">
+                                <p class="m-0 p-0">&bull; Administrator</p>
+                                <p class="m-0 p-0 fw-bold">@TAdmins</p>
+                            </div>
+                            <div class="d-flex m-0 p-0 justify-content-between">
+                                <p class="m-0 p-0">&bull; Manager</p>
+                                <p class="m-0 p-0 fw-bold">@TManagers</p>
+                            </div>
+                            <div class="d-flex m-0 p-0 justify-content-between">
+                                <p class="m-0 p-0">&bull; Customer Care</p>
+                                <p class="m-0 p-0 fw-bold">@TCustomerCares</p>
+                            </div>
+                            <div class="d-flex m-0 p-0 justify-content-between">
+                                <p class="m-0 p-0">&bull; Financial Controller</p>
+                                <p class="m-0 p-0 fw-bold">@TAccs</p>
+                            </div>
+                           @*  <div class="d-flex m-0 p-0 justify-content-between">
+                                <p class="m-0 p-0">&bull; Chief Engineer</p>
+                                <p class="m-0 p-0 fw-bold">@TchiefEngineer</p>
+                            </div> *@
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-body  bg-opacity-25 h-100">
+               <p class="card-title text-muted h3">System Adminstrators</p>
+                <div>
+                    <div class="table-responsive text-start m-0 p-0">
+                        <table class="table table-borderless table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="m-0 p-0 text-start">Email</th>
+                                    <th class="m-0 p-0 text-start">Role</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in systemAdministrators)
+                                {
+                                    <tr>
+                                        <td class="m-0 p-0 text-start">@item.Email</td>
+                                        <td class="m-0 p-0 text-start">@AppHelper.GetUserRole(item.Id)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (systemAdministrators.Count() > 3)
+                    {
+                        @if (ShowViewMoreButton)
+                        {
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm bg-body">View more<i class="bi bi-arrow-up-right ms-2"></i></button>
+                            </div>
+                        }
+                    }
+                </div>
+
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-body bg-opacity-25 pe-0 h-100">
+                <div class="row d-flex align-items-center mt-5">
+                    <div class="col ms-2">
+                        <i class="bi bi-people text-black-50 fs-1"></i>
+                        <p class="text-muted h4 text-black-50">Processed Requests</p>
+                        <h3 class="fw-bold">@TInquiries</h3>
+                    </div>
+                    <div class="col">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                    <td class="h5 text-muted">Waiting</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-warning">@(TInquiries - TBilledCustomers)</span></td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="h5 text-muted">Billed</td>
+                                    <td class="border-end-0 px-3"><span class="badge bg-success">@TBilledCustomers</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-2 mt-3" style="height: 25vh;">
+        <div class="col-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <p class="fs-3 fw-lighter text-muted mb-0">Top Customers</p>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover border-dark-subtle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Amount </th>
+                                <th scope="col">Ratio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (TopCustomersList != null && TopCustomersList.Count > 0)
+                            {
+                                foreach (var customer in TopCustomersList)
+                                {
+                                    <tr>
+                                        <td class="ms-5 mt-3">@customer.CustomerName</td>
+                                        <td>@customer.TotalAmountPaid</td>
+                                        <td>
+                                            <div class="progress bg-warning" role="progressbar" aria-label="Customer Payment Ratio" aria-valuemin="0" aria-valuemax="100" style="height: 5px;">
+                                                <div class="progress-bar bg-success" style="width: @customer.PaymentRatio%"></div>
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <p class="fs-3 fw-lighter text-muted mb-0">Inquiries Summary In A Year</p>
+                </div>
+                <div class="card-body pe-0">
+                    <canvas id="InquiriesSummary" style="max-height: 350px"></canvas>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+
+</div>
+@code {
+    List<ApplicationUser> ApplicationUserList = new();
+    List<CustomerPaymentView> TopCustomersList = new();
+
+    List<AppLog> ApplicationLogs = new();
+
+    List<ApplicationUser> applicationUsers = new();
+    List<ApplicationUser> systemAdministrators = new();
+    List<IdentityRole> ApplicationRolesList = new();
+    int userCounter = new();
+
+   private int TBilledCustomers;
+   private int TInquiries;
+   private int TIncomplete;
+   private int TAdmins;
+   private int TchiefEngineer;
+   private int TManagers;
+   private  int TCustomerCares;
+   private int TTechs;
+   private int TAccs;
+   private int TotalAdmin;
+    bool ShowViewMoreButton = false;
+    bool ShowUserDeleteApprovalModel = false;
+    bool ShowUserDeleteApproval = false;
+
+    public List<int> customersPerMonth;
+    private int TotalUsers = 0;
+    //private int TFinancialController = 0;
+    protected override async Task OnInitializedAsync()
+    {
+        TotalUsers = DB.ApplicationUsers.Count();
+        ApplicationUserList = DB.ApplicationUsers.Include(x => x.Zone).Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.IsDeleted == true).Where(x => x.IsDeleteApproved == false).ToList();
+        userCounter = DB.ApplicationUsers.Include(x => x.Zone).Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.IsDeleted == true).Where(x => x.IsDeleteApproved == false).Count();
+        ApplicationRolesList = _roleManager.Roles.ToList();
+        applicationUsers = DB.ApplicationUsers.ToList();
+        systemAdministrators = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 1).ToList();
+
+        TAdmins = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 1).Count();
+        TTechs = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 3).Count();
+        TManagers = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 2).Count();
+        TCustomerCares = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 4).Count();
+        TchiefEngineer = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 2).Count();
+        TAccs = DB.ApplicationUsers.Include(x => x.AccessLevel).Include(x => x.UserStatus).Where(x => x.AccessLevelId == 2).Count();
+        TBilledCustomers = DB.Bills.Where(x => x.IsPaid == true).Count();
+        TIncomplete = DB.Bills.Where(x => x.IsPaid == false).Count();
+        TInquiries = DB.Customers.Count();
+
+
+        var totalAmountBilled = DB.Bills.Sum(x => x.AmountDue);
+        TopCustomersList = DB.Bills.Where(x => x.IsPaid).Include(x => x.Customer).GroupBy(x => x.CustomerId)
+          .Select(x => new CustomerPaymentView
+              {
+                  CustomerId = x.Key,
+                  CustomerName = x.FirstOrDefault().Customer.Name,
+                  TotalAmountPaid = x.Sum(x => x.AmountDue),
+                  PaymentRatio = totalAmountBilled > 0 ? (x.Sum(x => x.AmountDue) / totalAmountBilled) * 100 : 0
+              })
+          .OrderByDescending(x => x.TotalAmountPaid)
+          .Take(10)
+          .ToList();
+        customersPerMonth = await GetCustomersPerMonthAsync(DateTime.Now.Year);
+
+
+    }
+
+    private async Task<List<int>> GetCustomersPerMonthAsync(int year)
+    {
+        var customersPerMonth = new List<int>(new int[12]);
+
+        var customers = await DB.Customers
+            .Where(x => x.RecordedDate.Year == year)
+            .GroupBy(x => x.RecordedDate.Month)
+            .Select(x => new { Month = x.Key, Count = x.Count() })
+            .ToListAsync();
+
+        foreach (var customer in customers)
+        {
+            customersPerMonth[customer.Month - 1] = customer.Count;
+        }
+
+        return customersPerMonth;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitializeChart();
+        }
+    }
+
+    private async Task InitializeChart()
+    {
+        var currentYear = DateTime.Now.Year;
+        customersPerMonth = await GetCustomersPerMonthAsync(currentYear);
+
+        var chartData = new { customersPerMonth = customersPerMonth.ToArray() };
+        await JSRuntime.InvokeVoidAsync("InquiriesSummary", chartData);
+    }
+
+
+
+
+
+}

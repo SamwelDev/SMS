@@ -1,0 +1,21 @@
+﻿<div class="d-flex justify-content-between bg-white align-items-center border px-3 py-3 mb-2 border-bottom rounded-1">
+    <div class="flex-grow-1 text-muted">
+        <div class="d-flex">
+            <p class="fs-3 fw-lighter mb-0 me-2">@Title</p>
+            <p class="fs-3 fw-lighter mb-0">@SubTitle</p>
+        </div>
+
+        <p class="lead fst-italic">@Description</p>
+    </div>
+    <div>
+        <img src="Assets/logo.jpg" height="80" class="opacity-75" />
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string SubTitle { get; set; } = string.Empty;
+    [Parameter] public string Description { get; set; } = string.Empty;
+
+}

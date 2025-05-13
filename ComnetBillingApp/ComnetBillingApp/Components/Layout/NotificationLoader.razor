@@ -1,0 +1,74 @@
+﻿@implements IAsyncDisposable
+@inject IJSRuntime JSRuntime
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    @if (showNotification)
+    {
+        <div id="notificationToast" class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-@notificationColor text-white">
+                <strong class="me-auto">New Assignment</strong>
+                <small>Just now</small>
+                <button type="button" class="btn-close btn-close-white" @onclick="DismissNotification"></button>
+            </div>
+            <div class="toast-body">
+                @notificationMessage
+                <div class="mt-2 pt-2 border-top">
+                    <button class="btn btn-primary btn-sm" @onclick="ViewAssignments">View Assignments</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnViewAssignments { get; set; }
+
+    private bool showNotification = false;
+    private string notificationMessage = string.Empty;
+    private string notificationColor = "success";
+    private Timer? autoDismissTimer;
+
+    public async Task ShowNotification(string message)
+    {
+        notificationMessage = message;
+        notificationColor = "success";
+        showNotification = true;
+
+        // Cancel previous timer if exists
+        autoDismissTimer?.Dispose();
+
+        // Set new timer to auto-dismiss after 10 seconds
+        autoDismissTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(() =>
+            {
+                showNotification = false;
+                StateHasChanged();
+            });
+        }, null, 10000, Timeout.Infinite);
+
+        StateHasChanged();
+    }
+
+    private void DismissNotification()
+    {
+        showNotification = false;
+        autoDismissTimer?.Dispose();
+        StateHasChanged();
+    }
+
+    private async Task ViewAssignments()
+    {
+        showNotification = false;
+        autoDismissTimer?.Dispose();
+        await OnViewAssignments.InvokeAsync();
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        autoDismissTimer?.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}

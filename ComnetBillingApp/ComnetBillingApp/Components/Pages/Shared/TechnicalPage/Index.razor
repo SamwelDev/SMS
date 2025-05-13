@@ -1,0 +1,347 @@
+﻿@page "/device"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using ComnetBillingApp.Shared.Models
+@using ComnetBillingApp.Data
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using Microsoft.AspNetCore.Authorization
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Technical Info </PageTitle>
+<ComnetBillingApp.Components.Layout.PageHeader Title="Technical  Page" SubTitle="@SubTtile" Description="Use this page to manage technical documentation details" />
+
+<div>
+    @if (ShowLoader)
+    {
+        <ComnetBillingApp.Components.Layout.DataLoader/>
+    }
+    else
+    {
+        <div class="px-5 py-5">
+           
+
+            <hr />
+            <div class="row mb-3">
+                <div class="col">
+                    <div class="d-flex align-items-center">
+                        Details per page:
+                        <select class="form-select " @bind="@pagination.ItemsPerPage" style="max-width: 200px !important">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px !important" @bind="SearchCriteria" placeholder="Search Details" />
+                        <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end" @onclick="FilterData"><i class="bi-search"></i></button>
+                        <button type="button" class="btn btn-primary text-white rounded-5 ms-1" title="Add New Detail" style="height:40px;" @onclick="AddNewDevice">
+                            <i class="bi bi-plus text-white"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <QuickGrid Class="table table-striped list-table table-sm border align-middle" Items="Devices" Pagination="@pagination">
+                <TemplateColumn Context="device" Title="Issued Date">
+                    <div>@device.RecordedDate.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                </TemplateColumn>
+                <TemplateColumn Context="device" Title="Inquiry Name">
+                    <div>@device.Customer?.Name</div>
+                </TemplateColumn>
+                <TemplateColumn Context="device" Title="Appliances">
+                    <div>@device.DeviceType?.Name</div>
+                </TemplateColumn>
+
+                <PropertyColumn Property="device => device.Description" Title="Description" />
+
+                <PropertyColumn Property="device => device.IpAddress" Title="IP address" />
+
+                <TemplateColumn Context="device" Class="text-align-right text-end">
+                    <button type="button" class="btn btn-secondary bg-opacity-10 btn-sm mt-1 mt-sm-0" title="View" @onclick="(() => OpenDeviceProfile(device.Id))">
+                        <i class="bi bi-eye fs-5"></i>
+                    </button>
+                    <button type="button" class="btn btn-primary bg-opacity-10 btn-sm" title="Edit" @onclick="() => OpenEditDevice(device.Id)">
+                        <i class="bi bi-pencil fs-5"></i>
+                    </button>
+
+
+                </TemplateColumn>
+            </QuickGrid>
+            <Paginator State="@pagination" />
+
+        </div>
+
+    }
+</div>
+
+
+<div class="offcanvas offcanvas-bottom @(isOffcanvasProfileOpen ? "show" : "")" tabindex="-1" id="offcanvasProfile" aria-labelledby="offcanvasProfileLabel"
+     style="visibility: @(isOffcanvasProfileOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasProfileLabel"><i class="bi-view-stacked ms-1"></i>View Details</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffcanvas" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body p-5">
+
+        <div class="">
+            <div class="col">
+                <div class="card shadow p-3">
+
+                    <div>
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr class="border-top-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-person fs-1"></i><br />
+                                        Inquiry Name<br />
+                                        <strong class="ms-1">@NewDevice?.Customer!.Name</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-tools fs-1"></i><br />
+                                        Device Selected<br />
+                                        <strong class="ms-1">@NewDevice?.DeviceType!.Name</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-plug fs-1"></i><br />
+                                        Mac address<br />
+                                        <strong class="ms-1">@NewDevice?.MacAddress</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-cloud fs-1"></i><br />
+                                        IP address<br />
+                                        <strong class="ms-1">@NewDevice?.IpAddress</strong>
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-calendar-check fs-1"></i><br />
+                                        Approved Date<br />
+                                      <strong>@NewDevice?.RecordedDate.ToString("F")</strong>
+                                    </td>
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi bi-person-badge-fill fs-1"></i><br />
+                                        ApprovedBy<br />
+                                        <strong class="ms-1">@NewDevice?.RecordedById</strong>
+                                    </td>
+                                </tr>
+                                <tr class="border-bottom-0">
+                                    <td class="border-0 text-center py-3">
+                                        <i class="bi-gear fs-1"></i><br />
+                                        Unit Model<br />
+                                       <strong class="ms-1">@NewDevice?.UnitModel</strong>
+                         
+                                    </td>
+                                    <td class="text-center py-3">
+                                        <i class="bi-wifi fs-1"></i><br />
+                                        Access Point<br />
+                                        <strong class="ms-1">@NewDevice?.AccessPoint</strong>
+                                    </td>
+
+                                    <td class="text-center py-3">
+                                        <i class="bi-server fs-1"></i><br />
+                                        Tower<br />
+                                        <strong class="ms-1">@NewDevice?.Tower</strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+
+</div>
+
+@if (ShowCreateDetail)
+{
+    <Create OnClosePage="CloseTechnicalDialog" />
+
+}
+
+@if (ShowEditDitail)
+{
+    <Edit OnClosePage="CloseTechnicalDialog" Id=@SelectedTechId />
+
+}
+
+@code{
+    IQueryable<Device>? Devices;
+
+    Dictionary<int, string> CustomerList = new();
+    Dictionary<int,string> DeviceList = new();
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    public Device? NewDevice;
+    public Device devices { get; set; } = new();
+    public List<string> selectedDevices = new List<string>();
+    public List<DeviceType> allDevices = new();
+
+    bool ShowCreateDetail = false;
+    bool ShowEditDitail = false;
+    bool ShowProfileDetail = false;
+    bool ShowLoader = false;
+    bool isOffcanvasOpen = false;
+    bool isOffcanvasProfileOpen = false;
+    bool isOffcanvasEditOpen = false;
+    bool ShowCreateDevice = false;
+    bool ShowDeviceProfile = false;
+    int SelectedTechId;
+    string? LoggedInUserId;
+
+
+    String? SearchCriteria;
+    string SubTtile = " - All";
+    public Device device { get; set; } = new();
+
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+
+    protected override async Task OnInitializedAsync()
+    {
+        device.RecordedDate = DateTime.Now;
+
+        Devices = DB.Devices;
+        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
+        //DeviceList = DB.DeviceTypes.ToDictionary(x => x.Id, x =>x.Name);
+        allDevices = DB.DeviceTypes.ToList();
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            LoggedInUserId = user.Identity.Name;
+        }
+        device.RecordedById = LoggedInUserId;
+
+    }
+    private void AddNewDevice()
+    {
+        ShowCreateDetail = true;
+
+    }
+
+    private void FilterData()
+    {
+        ShowLoader = true;
+        try
+        {
+            if (SearchCriteria is not null && !string.IsNullOrEmpty(SearchCriteria))
+            {
+                string criteria = SearchCriteria.ToLower();
+                Devices = DB.Devices.Where(x => x.CustomerId.ToString().Contains(criteria));
+            }
+
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"||||||||||||||||>3 {e.Message}");
+        }
+
+        ShowLoader = false;
+    }
+    private void AddDevice(){
+        isOffcanvasOpen = false;
+        DB.Devices.Add(device);
+        device = new Device();
+        DB.SaveChanges();
+        CloseOffcanvas();
+    }
+    private void CloseOffcanvas()
+    {
+        isOffcanvasOpen = false;
+        isOffcanvasProfileOpen = false;
+        isOffcanvasEditOpen = false;
+    }
+    private void OpenOffcanvas()
+    {
+        isOffcanvasOpen = true;
+    }
+
+    private void OpenEditDevice(int devicesId)
+    {
+        SelectedTechId = devicesId;
+        ShowEditDitail = true;
+        // devices = DB.Devices.FirstOrDefault(m => m.Id == deviceId);
+        //isOffcanvasEditOpen = true;
+    }
+
+    private void OpenDeviceProfile(int deviceId)
+    {
+        NewDevice = DB.Devices.FirstOrDefault(m => m.Id == deviceId);
+        isOffcanvasProfileOpen = true;
+    }
+    private async Task UpdateSite()
+    {
+        DB.Attach(devices!).State = EntityState.Modified;
+        //DB.Entry(devices!).Property(x => x.DeviceTypeId).IsModified = true;
+
+        try
+        {
+            var selectedDeviceId = DB.Devices.Where(x => x.DeviceTypeId != null).ToList();
+            string deviceJson = JsonSerializer.Serialize(selectedDeviceId);
+            //device.DeviceType = deviceJson;
+            Console.WriteLine($"Device List before saving: {JsonSerializer.Serialize(device)}");
+
+
+            await DB.SaveChangesAsync();
+
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!SiteExists(devices!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+    }
+    private bool SiteExists(int id)
+    {
+        return DB.Devices.Any(e => e.Id == id);
+    }
+    private void OnDeviceChanged(ChangeEventArgs e)
+    {
+        var selectedDevice = e.Value.ToString();
+
+        if (!selectedDevices.Contains(selectedDevice))
+        {
+            selectedDevices.Add(selectedDevice);
+        }
+        else
+        {
+            selectedDevices.Remove(selectedDevice);
+        }
+    }
+
+    private void RemoveDevice(string device)
+    {
+        selectedDevices.Remove(device);
+        Console.WriteLine("Removed device is " + selectedDevices);
+        StateHasChanged();
+    }
+
+    private void CloseTechnicalDialog()
+    {
+        ShowCreateDetail = false;
+        ShowEditDitail = false;
+        ShowProfileDetail = false;
+    }
+
+   
+}
+  

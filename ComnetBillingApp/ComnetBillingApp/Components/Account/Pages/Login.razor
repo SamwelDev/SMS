@@ -1,0 +1,139 @@
+﻿@page "/Account/Login"
+@using System.ComponentModel.DataAnnotations
+@using ComnetBillingApp.Components.Layout
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using ComnetBillingApp.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject DefaultUserInitializer UserInitializer
+@inject IConfiguration _Config
+
+<PageTitle>COMNET | LOGIN</PageTitle>
+
+<div class="d-flex justify-content-center align-items-center"
+style="background: url('/assets/woman-working.jpg') no-repeat center center;
+            background-size: cover;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            height: 100vh;">
+    <div class="text-center p-4 bg-white bg-opacity-75 rounded w-25">
+        <h1 class="fw-lighter mb-3 text-success">Welcome</h1>
+        <div class="mb-3">
+            <img src="/assets/comnet-logo.png" height="80" />
+        </div>
+        @if (IsLoading)
+        {
+            <LoadingComponent/>
+        }
+        else
+        {
+            <StatusMessage Message="@errorMessage" />
+            <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" role="alert" />
+                <div class="d-flex justify-content-center mx-5">
+                    <div class="w-100">
+                        <div class="form-floating mb-3 mt-4">
+                            <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                            <label for="email" class="form-label"><i class="bi bi-envelope-fill"></i> Email</label>
+                            <ValidationMessage For="() => Input.Email" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" placeholder="Password" />
+                            <label for="password" class="form-label"><i class="bi bi-lock-fill"></i> Password</label>
+                            <ValidationMessage For="() => Input.Password" class="text-danger" />
+                        </div>
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold">Login</button>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="text-center text-inverse text-opacity-50">
+                    <p class="text-center m-0 pb-1 text-muted opacity-50 ">All rights reserved</p>
+                    <p class="text-center small pb-2 text-muted  text-info-emphasis fw-bold opacity-75"> Version @AppV</p>
+                </div>
+            </EditForm>
+        }
+
+    </div>
+</div>
+
+
+@code {
+    private string? errorMessage;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+    private bool IsLoading = false;
+    private string AppV { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AppV = (_Config.GetSection("AppSettings").GetSection("AppLatestVersion").Value ?? "");
+
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            await UserInitializer.CreateDefaultUserAsync();
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    public async Task LoginUser()
+    {
+        IsLoading = true;
+        var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+        else if (result.RequiresTwoFactor)
+        {
+            RedirectManager.RedirectTo(
+                "Account/LoginWith2fa",
+                new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+        }
+        else if (result.IsLockedOut)
+        {
+            Logger.LogWarning("User account locked out.");
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: Invalid login attempt.";
+        }
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+}

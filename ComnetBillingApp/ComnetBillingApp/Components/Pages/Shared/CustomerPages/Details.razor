@@ -1,0 +1,164 @@
+﻿@page "/customers/details"
+@using Microsoft.EntityFrameworkCore
+@using ComnetBillingApp.Shared.Models
+@inject ComnetBillingApp.Data.ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+
+
+
+
+<PageTitle>Details</PageTitle>
+
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.25); position: fixed; top: 0; left: 0"></div>
+ <div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasProfile" aria-labelledby="offcanvasProfileLabel"
+     style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasProfileLabel"><i class="bi bi-view-stacked"></i>View Details</h5>
+        <button type="button" class="btn-close" @onclick="ClosePage" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body p-5">
+        <div class="container-fluid">
+                   <div class="row">
+            <div class="col col-md-4">
+                <div class="card shadow p-3">
+                    <dl class="row">
+                        <div>
+                            @if (Customer.Id <= 0)
+                            {
+                                <p><em>Loading...</em></p>
+
+                            }
+                            else
+                            {
+                                <div class="card-body">
+                                    <dl class="row d-flex justify-content-center">
+                                        <dt class="col-sm-4">Name</dt>
+                                        <dd class="col-sm-8">@Customer.Name</dd>
+                                        <dt class="col-sm-4">Contact Person</dt>
+                                        <dd class="col-sm-8">@Customer.ContactPerson</dd>
+                                        <dt class="col-sm-4">Contact Person Job Title</dt>
+                                        <dd class="col-sm-8">@Customer.ContactPersonJobTitle</dd>
+                                        <dt class="col-sm-4">Primary Email</dt>
+                                        <dd class="col-sm-8">@Customer.PrimaryEmail</dd>
+                                        <dt class="col-sm-4">Secondary Email</dt>
+                                        <dd class="col-sm-8">@Customer.SeconadaryEmail</dd>
+                                        <dt class="col-sm-4">Website</dt>
+                                        <dd class="col-sm-8">@Customer.Website</dd>
+                                        <dt class="col-sm-4">Primary Phone</dt>
+                                        <dd class="col-sm-8">@Customer.PrimaryPhone</dd>
+                                        <dt class="col-sm-4">Secondary Phone</dt>
+                                        <dd class="col-sm-8">@Customer.SecondaryPhone</dd>
+                                        <dt class="col-sm-4">Address</dt>
+                                        <dd class="col-sm-8">@Customer.Address</dd>
+                                        <dt class="col-sm-4">City</dt>
+                                        <dd class="col-sm-8">@Customer.City</dd>
+                                        <dt class="col-sm-4">Postal Code</dt>
+                                        <dd class="col-sm-8">@Customer.PostalCode</dd>
+                                        <dt class="col-sm-4">Longitude</dt>
+                                        <dd class="col-sm-8">@Customer.Longitude</dd>
+
+                                        <dt class="col-sm-4">Latitude</dt>
+                                        <dd class="col-sm-8">@Customer.Latitude</dd>
+                                    </dl>
+                                </div>
+
+                            }
+                        </div>
+
+                    </dl>
+                </div>
+
+            </div>
+
+               <div class="col col-md-8">
+                <h5 class="">Inquiry Location</h5>
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-summary" role="tabpanel" aria-labelledby="nav-summary-tab" tabindex="0">
+                            <div id="Loccustomer" style="width: 100%; height: 500px; border: 1px solid #ccc; background-color: lightgray;"></div>
+
+                    </div>
+                              
+               </div>
+
+            </div>
+
+           
+        </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+
+    [Parameter]
+    public Customer Customer { get; set; } = new();
+    bool isOffcanvasOpen = false;
+
+
+    protected override void OnInitialized()
+    {
+        if (Customer.Id <= 0)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+        isOffcanvasOpen = true;
+
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (!string.IsNullOrEmpty(Customer.City))
+            {
+                await JSRuntime.InvokeVoidAsync("getLocationSite", Customer.City);
+            }
+            else
+            {
+                Console.WriteLine("Customer or city not found.");
+            }
+        }
+    }
+
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender)
+    //     {
+    //         if (Customer.Latitude.HasValue && Customer.Longitude.HasValue)
+    //         {
+    //             if (Customer.Latitude.Value >= -90 && Customer.Latitude.Value <= 90 &&
+    //                 Customer.Longitude.Value >= -180 && Customer.Longitude.Value <= 180)
+    //             {
+    //                 Console.WriteLine($"Coordinates found: Latitude = {Customer.Latitude.Value}, Longitude = {Customer.Longitude.Value}");
+    //                 await JSRuntime.InvokeVoidAsync("getLocationMap", Customer.Latitude.Value, Customer.Longitude.Value);
+    //             }
+    //             else
+    //             {
+    //                 Console.WriteLine("Invalid coordinates: Latitude or Longitude out of range.");
+    //             }
+    //         }
+    //         else
+    //         {
+    //             Console.WriteLine("Customer coordinates not found.");
+    //         }
+    //     }
+    // }
+
+
+
+    private void ClosePage()
+    {
+        OnClosePage.InvokeAsync();
+    }
+
+    private void CloseOffcanvas()
+    {
+        isOffcanvasOpen = false;
+    }
+}

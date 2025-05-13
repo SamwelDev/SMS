@@ -1,0 +1,95 @@
+﻿@inject ComnetBillingApp.Data.ApplicationDbContext DB
+
+<div class="m-3 ">
+    <div class="d-md-flex mb-3 row">
+        <div class="col col-md-6">
+            <div class="card  bg-opacity-25 flex-fill p-3 shadow-sm">
+                <p class="lead">Total Actvity</p>
+                <div class="d-flex">
+                    <div class="col-8 d-flex justify-content-left align-self-left align-content-left">
+                        <h1 class="lead fs-1 align-self-center"><i class="bi bi-clipboard"></i></h1>
+                        <h1 class="lead fs-3 mt-2 ms-2">@TotalActivity</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col col-md-6">
+            <div class="card  bg-opacity-25 flex-fill p-3 shadow-sm">
+                <p class="lead">Date Actvivity Initiated </p>
+                <div class="d-flex">
+                    <div class="col-8  d-flex justify-content-left align-self-left align-content-left">
+                        <h1 class="lead fs-1 align-self-center"><i class="bi bi-calendar">@LastActivityDate?.ToString("dd/MM/yyyy")</i></h1>
+                        <h1 class="lead fs-3 mt-2 ms-2"></h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col col-md-6">
+        <div class="card  bg-opacity-25 flex-fill p-3 shadow-sm">
+            <p class="lead">Total Assigned Technician </p>
+            <div class="d-flex">
+                <div class="col-6  d-flex justify-content-left align-self-left align-content-left">
+                    <h1 class="lead fs-1 align-self-center"><i class="bi bi-person-lines-fill"></i></h1>
+                    <h1 class="lead fs-3 mt-2 ms-2">@TotalAssignedActivity</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+@*     <div class="col">
+        <div class="d-md-flex row">
+            <div class="col col-md-6 card  flex-fill p-3 shadow-sm" style="max-height: 25vh;">
+                <div>
+                    <p class="lead">Total Assigned Technician</p>
+                    <div class="d-flex">
+                        <div class="col-6  d-flex justify-content-left align-self-left align-content-left">
+                            <h1 class="lead fs-1 align-self-center"><i class="bi bi-person-lines-fill"></i></h1>
+                            <h1 class="lead fs-3 mt-2 ms-2">@TotalAssignedActivity</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+ *@</div>
+
+
+@code {
+    int TotalAssignedActivity = new();
+    int TotalActivity = new();
+    DateTime? LastActivityDate = null;
+    List<Schedule>? Schedules;
+    List<Staff>? Staffs;
+
+    int selectedStaffId;
+
+    [Parameter]
+    public int Id { get; set; }
+    [Parameter]
+    public Staff? SelectedStaff { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        Schedules = DB.Schedules.ToList();
+        TotalActivity = Schedules.Count();
+        TotalAssignedActivity = Schedules.Where(x => x.TeamLeaderId == selectedStaffId).Count();
+        //TotalAssignedActivity = DB.Schedules.Where(x => x.TeamLeaderId == SelectedStaff!.Id ).Select(x => x.TeamLeaderId).Count();
+
+        // if (Schedules == null)
+        // {
+        //     Schedules = new List<Schedule>();
+        // }
+
+        foreach (var LastDate in Schedules)
+        {
+            LastActivityDate = LastDate.StartDate;
+        }
+
+    }
+}

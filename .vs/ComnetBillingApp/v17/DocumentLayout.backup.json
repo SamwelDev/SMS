@@ -1,0 +1,209 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\account\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\account\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\techhome.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\techhome.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\wwwroot\\script.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\wwwroot\\script.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 643,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Login.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor*",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor*",
+              "ViewState": "AgIAACwAAAAAAAAAAAArwEQAAAAGAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-05-13T13:52:59.497Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "NavMenu.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
+              "ViewState": "AgIAAJAAAAAAAAAAAAAAAJsAAAB4AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-05-13T13:38:48.18Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "script.js",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
+              "ViewState": "AgIAAOgAAAAAAAAAAAAAAPsAAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2025-05-13T08:46:56.782Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "app.css",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
+              "ViewState": "AgIAAHIBAAAAAAAAAAAIwPEBAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-05-13T08:42:39.47Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "TechHome.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
+              "ViewState": "AgIAAB4BAAAAAAAAAAAcwC8BAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-05-12T20:59:44.823Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:11:0:{2456bd12-ecf7-4988-a4a6-67d49173f565}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:12:0:{2456bd12-ecf7-4988-a4a6-67d49173f565}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 80,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c64b9c2-e352-428e-a56d-0ace190b99a6}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{13b12e3e-c1b4-4539-9371-4fe9a0d523fc}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e78e0cf7-2e4e-48a7-bf7f-a94d9330a3be}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{349f9bf5-2e30-3986-9160-182c28a1f71a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 80,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 80,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1889435577:0:{83107a3e-496a-485e-b455-16ddb978e55e}"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 80,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{131369f2-062d-44a2-8671-91ff31efb4f4}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

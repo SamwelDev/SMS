@@ -1,0 +1,303 @@
+﻿@using ComnetBillingApp.Services
+@using Microsoft.AspNetCore.Identity
+@inject ApplicationDbContext DB
+@inject AuthenticationStateProvider AppAuthProvider
+@inject AuthenticationStateProvider AppAuthProvider
+@inject HelperService AppHelper
+@inject UserManager<ApplicationUser> AppUserManager
+@inject RoleManager<IdentityRole> AppRoleManager
+@inject AdministrationService AppAdminService
+
+
+<div class="d-flex p-3 mt-2">
+    <div class="border-end col-6">
+        <div class="mb-3">
+            <p class="m-0 fw-bold">Access Level</p>
+            <div class="d-flex justify-content-between">
+                @if (ShowAccessLevel)
+                {
+                    <p class="m-0 fs-5 @(ShowAccessLevelEdit == true ? "opacity-75" : "")">@SelectedApplicationUser.AccessLevel!.Name</p>
+                }
+                @if (ShowAccessLevelEdit)
+                {
+                    <button type="button" class="btn bg-transparent btn-sm text-dark" title="Edit Access Level" @onclick="ViewAccessLevelEditor"><i class="bi bi-pencil fs-6"></i></button>
+                }
+            </div>
+            @if (ShowAccessLevelEditor)
+            {
+                <div class="d-flex justify-content-between me-2">
+                    <select class="form-control me-2 bg-light" @bind="SelectedAccessLevel">
+                        <option value="">Select...</option>
+                        @foreach (var level in AccessLevelList)
+                        {
+                            <option value="@level.Id">@level.Name</option>
+                        }
+                    </select>
+                    <button class="btn btn-success text-success me-2" type="button" title="Save Changes" @onclick="AccessLevelEditChanges"><i class="bi-save text-light"></i></button>
+                    <button class="btn btn-outline-danger" type="button" title="Cancel Changes" @onclick="CloseAccessLevelEditor"><i class="bi-x-lg"></i></button>
+                </div>
+            }
+            
+        </div>
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Role</p>
+
+            <div class="d-flex justify-content-between">
+                @if (ShowRole)
+                {
+                    <p class="m-0 fs-5 @(ShowRoleEdit == true ? "opacity-75" : "")">@AppHelper.GetUserRole(SelectedApplicationUser.Id) </p>
+                }
+                @if (ShowRole)
+                {
+                    <button type="button" class="btn bg-transparent btn-sm text-dark" title="Edit User Role" @onclick="ViewRoleEditor"><i class="bi bi-pencil fs-6"></i></button>
+                }
+            </div>
+            @if (ShowRoleEditor)
+            {
+                <div class="d-flex justify-content-between me-2">
+                    <select class="form-control me-2 bg-light" @bind="SelectedRole">
+                        <option value="">Select...</option>
+                        @foreach (var role in ApplicationRolesList)
+                        {
+                            <option value="@role.Id">@role.Name</option>
+                        }
+                    </select>
+                    <button class="btn btn-success text-success me-2" type="button" title="Save Changes" @onclick="SaveRoleEditChanges"><i class="bi-save text-light"></i></button>
+                    <button class="btn btn-outline-danger" type="button" title="Cancel Changes" @onclick="CloseRoleEditor"><i class="bi-x-lg"></i></button>
+                </div>
+            }
+          
+        </div>
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Access Zone</p>
+            <span class="lead">@SelectedApplicationUser.Zone?.Name</span>
+        </div>
+
+    </div>
+    <div class="ms-3 col-6 justify-content-between">
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Application actions</p>
+            @if (RolePermissionList.Any())
+            {
+                @foreach (var role in RolePermissionList)
+                {
+                    <span class="badge fw-normal text-bg-light border mx-1 my-1 p-2 rounded-5 fw-semibold">@role.ApplicationAction!.Name</span>
+                }
+            }
+            else
+            {
+                <p class="p-0 m-0 opacity-5">Not assigned to any role yet</p>
+            }
+        </div>
+        <div class="mb-3">
+            <p class="m-0 p-0 fw-bold">Email Confirmation Status</p>
+            @if (SelectedApplicationUser.EmailConfirmed == true)
+            {
+                <span class="badge bg-success fs-6">Confirmed</span>
+            }
+            else
+            {
+                <span class="badge bg-warning fs-6">Not Confirmed</span>
+            }
+        </div>
+        <div class="m-3 mt-5 d-flex justify-content-end opacity-50">
+            <div>
+                <p class="m-0 p-0 fw-bold">Created by</p>
+                <p class="m-0 m-0">@SelectedApplicationUser?.CreatedByUser </p>
+                <small class="m-0 m-0">@SelectedApplicationUser?.CreatedDate </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public ApplicationUser SelectedApplicationUser { get; set; } = new();
+    [Parameter] public UserStatus UserStatus { get; set; } = new();
+    List<ApplicationAction> ApplicationActionList = new();
+    List<RolePermission> RolePermissionList = new();
+    List<IdentityRole> ApplicationRolesList { get; set; } = new();
+    List<AccessLevel> AccessLevelList = new();
+    bool ShowRoleEdit = false;
+    bool ShowRole = true;
+    bool ShowRoleEditor = false;
+    bool saveSuccess = false;
+
+
+    bool ShowAccessLevel = true;
+    bool ShowAccessLevelEditor = false;
+    bool ShowAccessLevelEdit = true;
+
+    string previousRole;
+    string selectedRole = string.Empty;
+    public string? SelectedRole { get; set; }
+    public int SelectedAccessLevel { get; set; }
+
+
+
+    protected override async void OnInitialized()
+    {
+        AccessLevelList = DB.AccessLevels.ToList();
+        selectedRole = AppHelper.GetUserRole(SelectedApplicationUser.Id);
+        if (SelectedApplicationUser.AccessLevel!.Name == "Generic")
+        {
+            ApplicationRolesList = DB.Roles.Where(x => x.Name == "Administrator" || x.Name == "Super Admin").ToList();
+        }
+        else if (SelectedApplicationUser.AccessLevel!.Name == "Office")
+        {
+            ApplicationRolesList = DB.Roles.Where(x => x.Name == "Manager" || x.Name == "Financial Controller" || x.Name == "Chief Engineer").ToList();
+        }
+        else if (SelectedApplicationUser.AccessLevel!.Name == "Desk")
+        {
+            ApplicationRolesList = DB.Roles.Where(x => x.Name == "Customer Care").ToList();
+        }
+        else if (SelectedApplicationUser.AccessLevel!.Name == "Site")
+        {
+            ApplicationRolesList = DB.Roles.Where(x => x.Name == "Technician").ToList();
+        }
+    }
+
+    public string? GetUserRole(string userId)
+    {
+        try
+        {
+            var role = DB.UserRoles!.FirstOrDefault(x => x.UserId == userId);
+            if (role == null)
+            {
+                return "string.Empty";
+            }
+            return DB.Roles.FirstOrDefault(x => x.Id == role.RoleId)?.Id;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private async Task SaveRoleEditChanges()
+    {
+        if(SelectedApplicationUser == null)
+        {
+            return;
+        }
+        try
+        {
+            var roleFromDb = await DB.UserRoles.FirstOrDefaultAsync(s => s.UserId == SelectedApplicationUser.Id);
+
+            if (roleFromDb == null)
+            {
+               
+                return;
+            }
+
+            DB.UserRoles.Remove(roleFromDb);
+            await DB.SaveChangesAsync();
+
+            var newUserRole = new IdentityUserRole<string>
+                {
+                    UserId = SelectedApplicationUser.Id,
+                    RoleId = SelectedRole!
+                };
+
+
+            DB.UserRoles.Add(newUserRole);
+            await DB.SaveChangesAsync();
+            saveSuccess = true;
+            CloseRoleEditor();
+
+
+        }
+        catch (Exception ex)
+        {
+            //Console.WriteLine($"xxxxxx > 2: {ex.Message}");
+            //throw;
+        }
+    }
+
+    private async Task AccessLevelEditChanges()
+    {
+        if (SelectedApplicationUser == null)
+        {
+            return;
+        }
+
+        try
+        {
+            var userFromDb = await DB.ApplicationUsers.FirstOrDefaultAsync(s => s.Id == SelectedApplicationUser.Id);
+
+            if (userFromDb == null)
+            {
+                return;
+            }
+
+            userFromDb.AccessLevelId = SelectedAccessLevel;
+
+            await DB.SaveChangesAsync();
+
+
+            SelectedApplicationUser.AccessLevelId = SelectedAccessLevel;
+            SelectedApplicationUser.AccessLevel!.Name = GetAccessLevelNameById(SelectedAccessLevel);
+
+            saveSuccess = true; 
+            CloseAccessLevelEditor();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"yyyyyyy > 2: {ex.Message}");
+            saveSuccess = false; 
+        }
+    }
+
+    private void OnRoleChanged(ChangeEventArgs args)
+    {
+        if (args.Value != null)
+        {
+            selectedRole = args.Value.ToString() ?? "";
+        }
+        else
+        {
+            selectedRole = AppHelper.GetUserRole(SelectedApplicationUser.Id);
+        }
+    }
+
+    private void ViewRoleEditor()
+    {
+        ShowRoleEditor = true;
+        ShowRole = false;
+    }
+
+    private void CloseRoleEditor()
+    {
+        ShowRoleEditor = false;
+        ShowRole = true;
+    }
+
+
+    private void ViewRoleEdit()
+    {
+        ShowRoleEdit = true;
+    }
+
+    private void HideRoleEdit()
+    {
+        ShowRoleEdit = false;
+    }
+    private void ViewAccessLevelEditor()
+    {
+        ShowAccessLevel = false;
+        ShowAccessLevelEditor = true;
+        ShowAccessLevelEdit = false;
+    }
+
+    private void CloseAccessLevelEditor()
+    {
+        ShowAccessLevelEditor = false;
+        ShowAccessLevel = true;
+        ShowAccessLevelEdit = true;
+    }
+    private string GetAccessLevelNameById(int? accessLevelId)
+    {
+        var accessLevel = DB.ApplicationUsers.FirstOrDefault(a => a.AccessLevelId == accessLevelId);
+        return accessLevel?.AccessLevel!.Name ?? "Unknown Access Level";
+    }
+}
