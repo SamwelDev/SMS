@@ -10,6 +10,19 @@ wwwroot\Assets\office.png
 wwwroot\Assets\office2.png
 wwwroot\Assets\OfficeCare.jpg
 wwwroot\Assets\person.png
+wwwroot\Assets\screenshots\_customer.png
+wwwroot\Assets\screenshots\_support.png
+wwwroot\Assets\screenshots\Customers.png
+wwwroot\Assets\screenshots\Dashboard.png
+wwwroot\Assets\screenshots\Dashboard2.png
+wwwroot\Assets\screenshots\Fieldsurvey.png
+wwwroot\Assets\screenshots\Fieldsurvey2.png
+wwwroot\Assets\screenshots\login.png
+wwwroot\Assets\screenshots\Screenshot 2025-06-06 114707.png
+wwwroot\Assets\screenshots\sitelist.png
+wwwroot\Assets\screenshots\summary.png
+wwwroot\Assets\screenshots\techs_.png
+wwwroot\Assets\screenshots\track_.png
 wwwroot\Assets\staff.png
 wwwroot\Assets\technical-surevy.png
 wwwroot\Assets\techsurv.jpg
@@ -2373,6 +2386,7 @@ wwwroot\Lib\jquery\jquery.min.map
 wwwroot\Lib\jquery\jquery.slim.js
 wwwroot\Lib\jquery\jquery.slim.min.js
 wwwroot\Lib\jquery\jquery.slim.min.map
+wwwroot\Lib\js\PdfInterlop.js
 wwwroot\Lib\js\Site.js
 wwwroot\Lib\jspdf\jspdf.es.js
 wwwroot\Lib\jspdf\jspdf.es.js.map

@@ -490,6 +490,136 @@ function updateMapWithZoneSite(zoneSite) {
         .catch(err => console.error(err));
 }
 
+let regionMap = null;
+let isMapReady = false;
+
+window.initBingMaps = function () {
+    isMapReady = true;
+    //console.log("Bing Maps API fully loaded");
+};
+
+window.loadRegionMap = function (regions) {
+    if (!document.getElementById('_RegionMap')) {
+        setTimeout(() => window.loadRegionMap(regions), 100);
+        return;
+    }
+
+   
+    if (!isMapReady || typeof Microsoft === 'undefined' || typeof Microsoft.Maps === 'undefined') {
+        console.log('Bing Maps not ready, retrying...');
+        setTimeout(() => window.loadRegionMap(regions), 100);
+        return;
+    }
+
+    if (!regionMap) {
+        try {
+            regionMap = new Microsoft.Maps.Map('#_RegionMap', {
+                credentials: 'Ai91jWSRNz5im-pmAC9VFfiJ3M60rgABhneQuAqdpKfvjnnGnXVrfrcA_xLcj8j2',
+                center: new Microsoft.Maps.Location(-6.2, 35.7),
+                mapTypeId: Microsoft.Maps.MapTypeId.grayscale,
+                zoom: 6,
+                enableClickableLogo: false,
+                showTermsLink: false
+            });
+            console.log("Map initialized successfully");
+        } catch (e) {
+            console.error("Map initialization failed:", e);
+            setTimeout(() => window.loadRegionMap(regions), 100);
+            return;
+        }
+    }
+
+    plotRegions(regions);
+};
+
+function plotRegions(regions) {
+    if (!regionMap) {
+        console.error("Map not initialized");
+        return;
+    }
+
+    regionMap.entities.clear();
+
+    const regionsWithCustomers = regions.filter(region =>
+        (region.SiteCount || region.siteCount || 0) > 0
+    );
+
+    if (regionsWithCustomers.length === 0) {
+        console.log("No regions with customers found");
+        return;
+    }
+
+    // Load search module if ikitakiwa
+    Microsoft.Maps.loadModule('Microsoft.Maps.Search', function () {
+        const searchManager = new Microsoft.Maps.Search.SearchManager(regionMap);
+        const locations = [];
+        let activeInfobox = null;
+
+        regionsWithCustomers.forEach(region => {
+            const regionName = region.Name || region.name;
+            const siteCount = region.SiteCount || region.siteCount;
+            const query = `${regionName}, Tanzania`;
+
+            const requestOptions = {
+                where: query,
+                callback: function (geocodeResult) {
+                    if (geocodeResult?.results?.length > 0) {
+                        const location = geocodeResult.results[0].location;
+                        locations.push(location);
+
+                       
+                        const pushpin = new Microsoft.Maps.Pushpin(location, {
+                            title: regionName,
+                            color: 'green',
+                            text: siteCount.toString()
+                        });
+
+                        const infobox = new Microsoft.Maps.Infobox(location, {
+                            visible: false,
+                            title: regionName,
+                            description: `
+                                <div>
+                                    <p><strong>Region:</strong> ${regionName}</p>
+                                    <p><strong>Customers:</strong> ${siteCount}</p>
+                                </div>
+                            `
+                        });
+
+                        // "handler"
+                        Microsoft.Maps.Events.addHandler(pushpin, 'click', function () {
+                            if (activeInfobox) activeInfobox.setOptions({ visible: false });
+                            infobox.setOptions({ visible: true });
+                            activeInfobox = infobox;
+                        });
+
+                        regionMap.entities.push(pushpin);
+                        regionMap.entities.push(infobox);
+
+                        // Adjust view when all locations are added
+                        if (locations.length === regionsWithCustomers.length) {
+                            const bounds = Microsoft.Maps.LocationRect.fromLocations(locations);
+                            regionMap.setView({ bounds: bounds, padding: 50 });
+                        }
+                    } else {
+                        console.warn("Geocode failed for:", query);
+                    }
+                },
+                errorCallback: function (e) {
+                    console.error("Geocode error:", query, e);
+                }
+            };
+
+            searchManager.geocode(requestOptions);
+        });
+    });
+}
+
+
+// Optional detail view handler
+function highlightMapRegion(regionName) {
+    console.log("Viewing details for", regionName);
+    // Your custom logic here
+}
 
 
 

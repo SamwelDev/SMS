@@ -3,100 +3,59 @@
   "WorkspaceRootPath": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\account\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\account\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\customerpages\\create.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\customerpages\\create.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\techhome.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\techhome.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\logindisplay.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\logindisplay.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\wwwroot\\script.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\wwwroot\\script.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
-      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\comnetbillingapp.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\comnetbillingapp.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{41FB20AE-7B48-414C-864A-565AC6D4BDA9}|ComnetBillinApp.Shared\\ComnetBillingApp.Shared.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillinapp.shared\\models\\installation\\assignmentschedule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{41FB20AE-7B48-414C-864A-565AC6D4BDA9}|ComnetBillinApp.Shared\\ComnetBillingApp.Shared.csproj|solutionrelative:comnetbillinapp.shared\\models\\installation\\assignmentschedule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\data\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\data\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\detailspages\\complaintlist.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\detailspages\\complaintlist.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\activitypages\\complaintpages\\complaintpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\activitypages\\complaintpages\\complaintpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|c:\\users\\developer\\source\\repos\\surveymanagementsystem\\comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\edit.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B63B9E6C-0167-4DC2-9E96-5C5CE15556B1}|ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj|solutionrelative:comnetbillingapp\\comnetbillingapp\\components\\pages\\shared\\technicianpages\\edit.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
     {
-      "Orientation": 1,
+      "Orientation": 0,
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedHeight": 643,
-          "SelectedChildIndex": 0,
+          "DockedWidth": 188,
+          "SelectedChildIndex": 9,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Login.razor",
-              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor",
-              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor",
-              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor",
-              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Account\\Pages\\Login.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAcAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-13T13:52:59.497Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "NavMenu.razor",
-              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
-              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
-              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
-              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Layout\\NavMenu.razor",
-              "ViewState": "AgIAAJAAAAAAAAAAAAAAAJsAAAB4AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-13T13:38:48.18Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "script.js",
-              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
-              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
-              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
-              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\script.js",
-              "ViewState": "AgIAAOgAAAAAAAAAAAAAAPsAAAA2AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2025-05-13T08:46:56.782Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "app.css",
-              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
-              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
-              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
-              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\wwwroot\\app.css",
-              "ViewState": "AgIAAHIBAAAAAAAAAAAIwPEBAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2025-05-13T08:42:39.47Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "TechHome.razor",
-              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
-              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
-              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
-              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\TechHome.razor",
-              "ViewState": "AgIAAB4BAAAAAAAAAAAcwC8BAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-12T20:59:44.823Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:11:0:{2456bd12-ecf7-4988-a4a6-67d49173f565}"
@@ -115,10 +74,6 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
-            },
-            {
-              "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
@@ -131,17 +86,140 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Create.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\CustomerPages\\Create.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\CustomerPages\\Create.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\CustomerPages\\Create.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\CustomerPages\\Create.razor",
+              "ViewState": "AgIAAJMAAAAAAAAAAAAAAD8AAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-07-03T09:15:10.307Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Program.cs",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Program.cs",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Program.cs",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Program.cs",
+              "ViewState": "AgIAAFsAAAAAAAAAAAAgwG0AAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-25T08:57:13.705Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ComnetBillingApp.csproj",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\ComnetBillingApp.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABwAAABGAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-07-02T17:39:07.547Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\appsettings.json",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\appsettings.json",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\appsettings.json",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-07-01T17:51:25.554Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "LoginDisplay.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\LoginDisplay.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\LoginDisplay.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\LoginDisplay.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\LoginDisplay.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-07-01T05:26:18.184Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ApplicationUser.cs",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationUser.cs",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationUser.cs",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationUser.cs",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationUser.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAQwCQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T10:37:25.369Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "ComplaintList.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\DetailsPages\\ComplaintList.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\DetailsPages\\ComplaintList.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\DetailsPages\\ComplaintList.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\DetailsPages\\ComplaintList.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-06-17T23:45:05.991Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ComplaintPage.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\ActivityPages\\ComplaintPages\\ComplaintPage.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\ActivityPages\\ComplaintPages\\ComplaintPage.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\ActivityPages\\ComplaintPages\\ComplaintPage.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\ActivityPages\\ComplaintPages\\ComplaintPage.razor",
+              "ViewState": "AgIAAC0AAAAAAAAAAIBJwPMAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-06-17T21:20:57.296Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "Edit.razor",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\Edit.razor",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\Edit.razor",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\Edit.razor",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Components\\Pages\\Shared\\TechnicianPages\\Edit.razor",
+              "ViewState": "AgIAACUAAAAAAAAAAIBpwEgAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-05-21T12:54:37.604Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ApplicationDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationDbContext.cs",
+              "RelativeDocumentMoniker": "ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationDbContext.cs",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationDbContext.cs",
+              "RelativeToolTip": "ComnetBillingApp\\ComnetBillingApp\\Data\\ApplicationDbContext.cs",
+              "ViewState": "AgIAAFUAAAAAAAAAAAAmwCsBAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-02T06:38:14.497Z"
             }
           ]
         },
         {
-          "DockedHeight": 80,
-          "SelectedChildIndex": -1,
+          "DockedWidth": 30,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -166,25 +244,38 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Assignmentschedule.cs",
+              "DocumentMoniker": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillinApp.Shared\\Models\\Installation\\Assignmentschedule.cs",
+              "RelativeDocumentMoniker": "ComnetBillinApp.Shared\\Models\\Installation\\Assignmentschedule.cs",
+              "ToolTip": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillinApp.Shared\\Models\\Installation\\Assignmentschedule.cs",
+              "RelativeToolTip": "ComnetBillinApp.Shared\\Models\\Installation\\Assignmentschedule.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-02T14:25:34.658Z",
+              "EditorCaption": ""
             }
           ]
         },
         {
-          "DockedHeight": 80,
+          "DockedWidth": 122,
           "SelectedChildIndex": -1,
           "Children": [
             {
               "$type": "Bookmark",
               "Name": "ST:128:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
             }
           ]
         },
         {
-          "DockedHeight": 80,
+          "DockedWidth": 97,
           "SelectedChildIndex": -1,
           "Children": [
             {
@@ -194,7 +285,7 @@
           ]
         },
         {
-          "DockedHeight": 80,
+          "DockedWidth": 97,
           "SelectedChildIndex": -1,
           "Children": [
             {

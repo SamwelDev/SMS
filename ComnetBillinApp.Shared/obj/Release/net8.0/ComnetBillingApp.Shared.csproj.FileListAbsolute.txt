@@ -1,0 +1,13 @@
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\bin\Release\net8.0\ComnetBillingApp.Shared.deps.json
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\bin\Release\net8.0\ComnetBillingApp.Shared.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\bin\Release\net8.0\ComnetBillingApp.Shared.pdb
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.csproj.AssemblyReference.cache
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.AssemblyInfoInputs.cache
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.AssemblyInfo.cs
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.csproj.CoreCompileInputs.cache
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.sourcelink.json
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\refint\ComnetBillingApp.Shared.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ComnetBillingApp.Shared.pdb
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Release\net8.0\ref\ComnetBillingApp.Shared.dll

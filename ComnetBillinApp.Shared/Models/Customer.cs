@@ -24,6 +24,9 @@ namespace ComnetBillingApp.Shared.Models
         public string? PostalCode { get; set; }
         public string? RecordedById { get; set; }
         public int? SurveyStatusId { get; set; }
+        public string? TicketNumber { get; set; } 
+
+        public bool HasSite { get; set; } // kama ana "Site" Zitaonyeshwa.
         public DateTime RecordedDate { get; set; }
 
         [Column(TypeName = "decimal(20,16)")]
@@ -35,5 +38,8 @@ namespace ComnetBillingApp.Shared.Models
         public CustomerType? CustomerType { get; set; }
         public SurveyStatus? SurveyStatus { get; set; }
 
+
+        //Collection
+        public List<CustomerSite>? CustomerSites { get; set; } = new List<CustomerSite>();
     }
 }

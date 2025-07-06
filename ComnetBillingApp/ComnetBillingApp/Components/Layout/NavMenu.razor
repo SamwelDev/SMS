@@ -8,8 +8,8 @@
 
 <div class="d-none d-xl-flex flex-column flex-shrink-0 py-3 vh-100 border-end bg-white" style="width: 240px !important;">
     <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none w-100 text-center">
-@*         <span class="fs-4 ps-3 text-dark">CSS</span>
- *@        <img class="mx-auto" src="/assets/comnet-logo.png" height="70" />
+  
+         <img class="mx-auto" src="/assets/comnet-logo.png" height="70" />
     </a>
      <hr class="mb-2"/>
     <nav class="btn-toggle-nav list-unstyled fw-normal pb-1 small nav flex-column mb-auto mt-3 text-center justify-content-center">
@@ -23,29 +23,29 @@
                     <span class="bi-grid fs-4 me-2" aria-hidden="true"></span>Dashboard
                 </NavLink>
             </div>
-            <div class="nav-item px-3">
+           @*  <div class="nav-item px-3">
                 <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" href="staff">
                     <span class="bi-person-lines-fill fs-4 me-2" aria-hidden="true"></span> Technicians
                 </NavLink>
-            </div>
+            </div> *@
 
             <div class="nav-item px-3">
-                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="customers">
-                    <span class="bi-people fs-4 me-2" aria-hidden="true"></span> Inquiries
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="/admin/Consultation">
+                    <span class="bi-people fs-4 me-2" aria-hidden="true"></span> Consultations
                 </NavLink>
             </div>
 
             <div class="nav-item px-3">
-                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeClass="active" href="bill">
-                    <span class="bi-receipt fs-4 me-2" aria-hidden="true"></span> Create Bill
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeClass="active" href="/admin/Invoices">
+                    <span class="bi-receipt fs-4 me-2" aria-hidden="true"></span> Invoices
                 </NavLink>
             </div>
 
-            <div class="nav-item px-3">
+          @*   <div class="nav-item px-3">
                 <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeClass="active" href="billed">
                     <span class="bi-cart fs-4 me-2" aria-hidden="true"></span>Bills List
                 </NavLink>
-            </div>
+            </div> *@
 
 
             <div class="nav-item px-3">
@@ -58,14 +58,34 @@
          else if(CurrentUser.AccessLevelId == 3)
         {
             <div class="nav-item px-3">
-                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="inquiry" Match="NavLinkMatch.All">
-                    <span class="bi-house fs-4 me-2" aria-hidden="true"></span>Home
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="customD" Match="NavLinkMatch.All">
+                    <span class="bi-grid fs-4 me-2" aria-hidden="true"></span>Dashboard
                 </NavLink>
             </div>
             
-            <div class="nav-item px-3">
+           
+             <div class="nav-item px-3">
                 <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 text-dark custom-rounded-hover mYtr" activeclass="active" href="customers">
-                    <span class="bi-people fs-4 me-2" aria-hidden="true"></span> Inquiries
+                    <span class="bi-people-fill fs-4 me-2" aria-hidden="true"></span> Consultations
+                </NavLink>
+            </div> 
+            
+             <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 text-dark custom-rounded-hover mYtr" activeclass="active" href="request">
+                    <span class="bi-tag fs-4 me-2" aria-hidden="true"></span> Inquiry Tracking
+                </NavLink>
+            </div> 
+
+       @*  <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 text-dark custom-rounded-hover mYtr" activeclass="active" href="Complain">
+        <span class="bi-tag fs-4 me-2" aria-hidden="true"></span> Inquiry Tracking
+        </NavLink>
+
+        </div> *@
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 text-dark custom-rounded-hover mYtr" activeclass="active" href="Manual">
+                    <span class="bi-file-text fs-4 me-2" aria-hidden="true"></span> User Manual
                 </NavLink>
             </div>
         } 
@@ -85,35 +105,72 @@
          
 
             <div class="nav-item px-3">
-                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="schedules">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="Analysis">
                     <span class="bi-clipboard-data fs-4 me-2" aria-hidden="true"></span> Activity
                 </NavLink>
             </div>
 
-            <div class="nav-item px-3">
-                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="device" onclick="showSpinner(event)">
-                    <span class="bi-journal fs-4 me-2" aria-hidden="true"></span> Technical Info
+           @*   <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 rounded-bottom-4 custom-rounded-hover mYtr" activeclass="active" href="Complaints">
+                    <span class="bi-journal fs-4 me-2" aria-hidden="true"></span> Complaints
                 </NavLink>
-            </div>
-
+            </div> 
+ *@
             <div class="nav-item px-3">
                 <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 rounded-bottom-4  custom-rounded-hover mYtr" activeclass="active" href="bill">
-                    <span class="bi-receipt fs-4 me-2" aria-hidden="true"></span>Create Bill
+                    <span class="bi-receipt fs-4 me-2" aria-hidden="true"></span>Invoices
                 </NavLink>
             </div>
 
-            <div class="nav-item px-3">
+           @*  <div class="nav-item px-3">
                 <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 custom-rounded-hover mYtr " activeclass="active" href="billed">
                     <span class="bi-cart fs-4 me-2" aria-hidden="true"></span>Bills List
                 </NavLink>
-            </div>
+            </div> *@
 
             <div class="nav-item px-3">
                 <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom-4 text-dark nav-link-hover mYtr" activeclass="active" href="report">
                     <span class="bi-graph-up fs-4 me-2" aria-hidden="true"></span> Reports
                 </NavLink>
             </div>
+        }else if(CurrentUser.AccessLevelId == 4){
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" href="/techns" Match="NavLinkMatch.All">
+                    <span class="bi-grid fs-4 me-2" aria-hidden="true"></span>Dashboard
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" href="/listsite">
+                    <span class="bi-pin-map fs-4 me-2" aria-hidden="true"></span> Field Survey
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="/sites/">
+                    <span class="bi-clipboard-data fs-4 me-2" aria-hidden="true"></span> Sites
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="list">
+                    <span class="bi-exclamation-circle fs-4 me-2" aria-hidden="true"></span> Complaints
+                </NavLink>
+            </div>
+
+           @* <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeClass="active" href="/list">
+                    <span class="bi-exclamation-circle fs-4 me-2" aria-hidden="true"></span> Complaints
+                </NavLink>
+            </div>  *@
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-secondary text-muted border-bottom rounded-bottom rounded-bottom-4 custom-rounded-hover text-dark mYtr" activeclass="active" href="/Custom">
+                    <span class="bi-file-text fs-4 me-2" aria-hidden="true"></span> User Manual
+                </NavLink>
+            </div>
         }
+
+        
 
     </nav>
 

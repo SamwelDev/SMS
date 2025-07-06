@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "bootstrap@5.3.3",
+      "destination": "wwwroot/Lib/bootstrap/"
+    },
+    {
+      "library": "bootstrap-icons@1.11.3",
+      "destination": "wwwroot/Lib/bootstrap-icons/"
+    },
+    {
+      "library": "jspdf-autotable@3.8.4",
+      "destination": "wwwroot/Lib/jspdf-autotable/"
+    },
+    {
+      "library": "jquery@3.7.1",
+      "destination": "wwwroot/Lib/jquery/"
+    },
+    {
+      "library": "jspdf@2.5.1",
+      "destination": "wwwroot/Lib/jspdf/"
+    },
+    {
+      "library": "html2canvas@1.4.1",
+      "destination": "wwwroot/Lib/html2canvas/"
+    },
+    {
+      "library": "Chart.js@4.4.1",
+      "destination": "wwwroot/Lib/Chart.js/"
+    }
+  ]
+}

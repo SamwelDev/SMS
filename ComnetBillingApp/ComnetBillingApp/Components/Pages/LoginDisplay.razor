@@ -1,8 +1,11 @@
 ﻿@inject NavigationManager NavigationManager
 <AuthorizeView>
 	<Authorized>
-		<a class="nav-item text-decoration-none text-light small" href="">@greeting, @CurrentUser.UserName @loggingOut</a>
-		<div class="vr mx-3"></div>
+		<a class="nav-item text-decoration-none text-light small" href="">
+			@greeting, @CurrentUser.UserName
+			@loggingOut
+		</a>
+		<div class="vr ms-3"></div>
 		<form method="post" action="Account/Logout">
 			<AntiforgeryToken />
 			<input type="hidden" name="ReturnUrl" value="@currentUrl" />

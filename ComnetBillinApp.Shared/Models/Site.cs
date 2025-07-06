@@ -26,8 +26,15 @@ namespace ComnetBillingApp.Shared.Models
 
         [Column(TypeName = "decimal(20,16)")]
         public decimal? Longitude { get; set; }
+        public int? SiteStatusId { get; set; } // i.e default it will pending kwaajiri ya "Approval"
+        public string? Surveyfindings { get; set; }
+        public bool IsFeasible { get; set; }
+        public string? ApprovedById { get; set; } //Chief engineer
+        public DateTime ApprovedDate { get; set; }
 
+        //Navigation Property
         public Customer? Customer { get; set; }
+        public SiteStatus? SiteStatus { get; set; }
 
     }
 }

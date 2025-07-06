@@ -1,0 +1,141 @@
+﻿@inject ApplicationDbContext DB
+@rendermode InteractiveServer
+
+
+<div class="py-5 px-5">
+
+    <div>
+        <h3 class="fw-lighter"><i class="bi-shield-lock"></i>Manage Staff Titles</h3>
+        <h4 class="fw-lighter fst-italic">Add or Edit Staff  in this section</h4>
+    </div>
+    <hr /> 
+
+    <div class="border-0 bg-white rounded ms-1 d-md-flex py-3 pt-3" style="max-height: 80vh !important; width: 65.5vw;">
+        <table class="table align-middle">
+            <thead>
+                @if (ShowAddTitle)
+                {
+                    <tr>
+                        <th>
+                            <input type="text" class="form-control" @bind="StaffInput.Name" placeholder="Enter new Title" />
+                        </th>
+                        <th>
+                            <button class="btn btn-success " type="button" title="Save" @onclick="AddTitle"><i class="bi-save">Save</i></button>
+                            <button class="btn btn-outline-danger text-danger" type="button" title="Cancel" @onclick="CloseDialog"><i class="bi-x-lg"></i>Cancel</button>
+                        </th>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="text-end">
+                        <th colspan="100%" class="text-end" style="padding-right: 0; text-align: right;">
+                            <button class="btn btn-primary py-1 px-2" style="float: right;">
+                                <i class="bi-plus" title="Add Zone" @onclick="OpenTitle"></i>
+                            </button>
+                        </th>
+                    </tr>
+
+                }
+                <tr class="border border-bottom">
+                    <th class="fs-6 fw-bold">Name</th>
+                    <th class="fs-6 text-end ps-3">Action</th>
+                </tr>
+            </thead>
+            <tbody class="border">
+                @foreach (var data in Titleslist)
+                {
+                    @if (SelectedTitle != null && SelectedTitle.Id == data.Id)
+                    {
+                        <tr class=" border-top">
+                            <td><input type="text" class="form-control" @bind="data.Name" /></td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-success btn-sm" title="Save" @onclick="AddNewChanges"><i class="bi-save"></i></button>
+                                <button class="btn btn-outline-secondary text-danger btn-sm" type="button" title="cancel" @onclick="CloseEditTitle"><i class="bi-x-lg"></i></button>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td class="@(SelectedTitle.Id == data.Id && ShowEditTitle == true ? "bg-danger bg-opacity-25" : "")">@data?.Name?.ToUpper()</td>
+                            <td class="text-end  text-nowrap @(SelectedTitle.Id == data.Id && ShowEditTitle == true ? "bg-danger bg-opacity-25" : "")">
+                                <button type="button" class="btn  bg-opacity-10 btn-sm text-decoration-none" title="Edit" @onclick="(() => EditSelectedZone(data))"><i class="bi-pencil"></i></button>
+                            </td>
+
+                        </tr>
+
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    List<TechnicianTitle>  Titleslist = new();
+    TechnicianTitle SelectedTitle = new();
+    TechnicianTitle StaffInput = new();
+
+    bool ShowAddTitle = false;
+    bool ShowEditTitle = false;
+    bool ShowDeleteTitle = false;
+
+    string Previous = string.Empty;
+    protected override void OnInitialized()
+    {
+        Titleslist = DB.TechnicianTitles.ToList();
+    }
+    private void CloseDialog()
+    {
+        ShowAddTitle = false;
+    }
+    private void OpenTitle()
+    {
+        ShowAddTitle = true;
+    }
+    private void EditSelectedZone(TechnicianTitle title)
+    {
+        SelectedTitle = title;
+        ShowEditTitle = true;
+        Previous = SelectedTitle.Name ?? "";
+    }
+    private void DeleteSelectedTitle(TechnicianTitle title)
+    {
+        SelectedTitle = title;
+        ShowDeleteTitle = true;
+    }
+    private void CloseEditTitle()
+    {
+        ShowEditTitle = false;
+    }
+
+    private async Task AddNewChanges()
+    {
+        try
+        {
+            DB.TechnicianTitles.Add(SelectedTitle);
+            await DB.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            //throw;
+        }
+        CloseEditTitle();
+
+
+    }
+    private void AddTitle()
+    {
+        try
+        {
+            DB.TechnicianTitles.Add(StaffInput);
+            DB.SaveChanges();
+            StateHasChanged();
+        }
+        catch (Exception)
+        {
+            //throw;
+        }
+        CloseDialog();
+    }
+}

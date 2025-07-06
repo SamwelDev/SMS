@@ -17,131 +17,138 @@
 
 <PageTitle>Comnet · Home</PageTitle>
 
-<div class="p-3">
-    <h3 class="fw-lighter">Dashboard</h3>
-    <div class="row row-cols-1 row-cols-xxl-3 g-2 mt-3">
+<div class="container-fluid p-3">
+    <h3 class="fw-light mb-4">Dashboard</h3>
+
+    <div class="row row-cols-1 row-cols-xl-3 g-3">
         <div class="col">
-            <div class="card card-body  bg-opacity-25  h-100">
-                <p class="card-title text-muted h3">Total Active System Users</p>
-                <div class="row">
-                    <div class="d-flex">
-                        <div class="col-8 text-center">
-                            <h1 class="text-center fw-bold mt-4">@TotalUsers</h1>
-                            <small class="text-muted m-0">USERS</small>
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title text-muted mb-3">Total Active System Users</h5>
+                        <span class="badge bg-primary">Live</span>
+                    </div>
+                    <div class="row align-items-center">
+                        <div class="col-md-7 d-flex flex-column align-items-center justify-content-center">
+                            <h1 class="fw-bold display-5 mb-0">@TotalUsers</h1>
+                            <span class="text-muted small">ACTIVE USERS</span>
                         </div>
-                        @* <div class="col-8 d-flex justify-content-center align-self-center align-content-center">
-                            <h1 class="lead fs-1 align-self-center"><i class="bi bi-people"></i></h1>
-                            <h1 class="lead fs-1 ms-3">@applicationUsers.Count()</h1>
-                            display-1
-                        </div> *@
-                        <div class="col-4">
-                            <div class="d-flex m-0 p-0 justify-content-between">
-                                <p class="m-0 p-0">&bull; Technicians</p>
-                                <p class="m-0 p-0 fw-bold">@TTechs</p>
-                            </div>
-                            <div class="d-flex m-0 p-0 justify-content-between">
-                                <p class="m-0 p-0">&bull; Administrator</p>
-                                <p class="m-0 p-0 fw-bold">@TAdmins</p>
-                            </div>
-                            <div class="d-flex m-0 p-0 justify-content-between">
-                                <p class="m-0 p-0">&bull; Manager</p>
-                                <p class="m-0 p-0 fw-bold">@TManagers</p>
-                            </div>
-                            <div class="d-flex m-0 p-0 justify-content-between">
-                                <p class="m-0 p-0">&bull; Customer Care</p>
-                                <p class="m-0 p-0 fw-bold">@TCustomerCares</p>
-                            </div>
-                            <div class="d-flex m-0 p-0 justify-content-between">
-                                <p class="m-0 p-0">&bull; Financial Controller</p>
-                                <p class="m-0 p-0 fw-bold">@TAccs</p>
-                            </div>
-                           @*  <div class="d-flex m-0 p-0 justify-content-between">
-                                <p class="m-0 p-0">&bull; Chief Engineer</p>
-                                <p class="m-0 p-0 fw-bold">@TchiefEngineer</p>
-                            </div> *@
+                        <div class="col-md-5 mt-2 mt-md-0">
+                            <ul class="list-unstyled mb-0 small">
+                                <li class="d-flex justify-content-between py-1">
+                                    <span><i class="bi bi-person-gear text-primary me-1"></i> Technicians</span>
+                                    <strong>@TTechs</strong>
+                                </li>
+                                <li class="d-flex justify-content-between py-1">
+                                    <span><i class="bi bi-shield-lock text-danger me-1"></i> Administrators</span>
+                                    <strong>@TAdmins</strong>
+                                </li>
+                                <li class="d-flex justify-content-between py-1">
+                                    <span><i class="bi bi-person-badge text-success me-1"></i> Managers</span>
+                                    <strong>@TManagers</strong>
+                                </li>
+                                <li class="d-flex justify-content-between py-1">
+                                    <span><i class="bi bi-headset text-info me-1"></i> Customer Care</span>
+                                    <strong>@TCustomerCares</strong>
+                                </li>
+                                <li class="d-flex justify-content-between py-1">
+                                    <span><i class="bi bi-calculator text-warning me-1"></i> Financial</span>
+                                    <strong>@TAccs</strong>
+                                </li>
+                            </ul>
                         </div>
                     </div>
-
+                </div>
+                <div class="card-footer bg-transparent border-top-0 pt-0">
+                    <small class="text-muted">Updated @DateTime.Now.ToString("hh:mm tt")</small>
                 </div>
             </div>
         </div>
         <div class="col">
-            <div class="card card-body  bg-opacity-25 h-100">
-               <p class="card-title text-muted h3">System Adminstrators</p>
-                <div>
-                    <div class="table-responsive text-start m-0 p-0">
-                        <table class="table table-borderless table-hover table-sm">
-                            <thead>
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title text-muted mb-0">System Administrators</h5>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="ToggleAdminView">
+                            <i class="bi @(ShowFullAdminList ? "bi-list-check" : "bi-list")"></i>
+                        </button>
+                    </div>
+                    <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light sticky-top">
                                 <tr>
-                                    <th class="m-0 p-0 text-start">Email</th>
-                                    <th class="m-0 p-0 text-start">Role</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var item in systemAdministrators)
+                                @foreach (var item in ShowFullAdminList ? systemAdministrators : systemAdministrators.Take(3))
                                 {
                                     <tr>
-                                        <td class="m-0 p-0 text-start">@item.Email</td>
-                                        <td class="m-0 p-0 text-start">@AppHelper.GetUserRole(item.Id)</td>
+                                        <td class="text-truncate" style="max-width: 150px;" title="@item.Email">@item.Email</td>
+                                        <td><span class="badge bg-dark">@AppHelper.GetUserRole(item.Id)</span></td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
-                    @if (systemAdministrators.Count() > 3)
-                    {
-                        @if (ShowViewMoreButton)
-                        {
-                            <div class="d-flex justify-content-end">
-                                <button class="btn btn-sm bg-body">View more<i class="bi bi-arrow-up-right ms-2"></i></button>
-                            </div>
-                        }
-                    }
                 </div>
-
             </div>
         </div>
         <div class="col">
-            <div class="card card-body bg-opacity-25 pe-0 h-100">
-                <div class="row d-flex align-items-center mt-5">
-                    <div class="col ms-2">
-                        <i class="bi bi-people text-black-50 fs-1"></i>
-                        <p class="text-muted h4 text-black-50">Processed Requests</p>
-                        <h3 class="fw-bold">@TInquiries</h3>
-                    </div>
-                    <div class="col">
-                        <table class="table table-bordered">
-                            <tbody>
-                                <tr class="border-top-0">
-                                    <td class="h5 text-muted">Waiting</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-warning">@(TInquiries - TBilledCustomers)</span></td>
-                                </tr>
-                                <tr class="border-bottom-0">
-                                    <td class="h5 text-muted">Billed</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-success">@TBilledCustomers</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-
-
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex flex-column h-100">
+                        <h5 class="card-title text-muted mb-3">Processed Requests</h5>
+                        <div class="row flex-grow-1 align-items-center">
+                            <div class="col-md-6 text-center mb-3 mb-md-0">
+                                <div class="position-relative d-inline-block">
+                                    <div class="chart-circle" style="width: 120px; height: 120px;">
+                                        <canvas id="requestsChart"></canvas>
+                                    </div>
+                                    <div class="position-absolute top-50 start-50 translate-middle">
+                                        <h4 class="fw-bold mb-0">@TInquiries</h4>
+                                        <small class="text-muted">Total</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex flex-column">
+                                    <div class="mb-2">
+                                        <span class="badge bg-success rounded-pill w-100 py-2 d-flex justify-content-between">
+                                            <span>Billed</span>
+                                            <strong>@TBilledCustomers</strong>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-warning rounded-pill w-100 py-2 d-flex justify-content-between">
+                                            <span>Pending</span>
+                                            <strong>@(TInquiries - TBilledCustomers)</strong>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="row g-2 mt-3" style="height: 25vh;">
-        <div class="col-4">
+
+
+    <div class="row g-3 mt-3">
+        <div class="col-12 col-lg-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <p class="fs-3 fw-lighter text-muted mb-0">Top Customers</p>
+                    <p class="fs-5 fw-light text-muted mb-0">Service Trend(s)</p>
                 </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover border-dark-subtle">
-                        <thead>
+                <div class="card-body p-0 overflow-auto">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="table-light">
                             <tr>
-                                <th scope="col">Name</th>
-                                <th scope="col">Amount </th>
-                                <th scope="col">Ratio</th>
+                                <th>Name</th>
+                                <th class="text-end">Service</th>
+                                <th style="width: 120px;">Ratio</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -150,41 +157,59 @@
                                 foreach (var customer in TopCustomersList)
                                 {
                                     <tr>
-                                        <td class="ms-5 mt-3">@customer.CustomerName</td>
-                                        <td>@customer.TotalAmountPaid</td>
+                                        <td class="text-truncate" style="max-width: 120px;" title="@customer.CustomerName">@customer.CustomerName</td>
+                                        <td class="text-end" title="@customer.ServiceName">@customer.ServiceName</td>
                                         <td>
-                                            <div class="progress bg-warning" role="progressbar" aria-label="Customer Payment Ratio" aria-valuemin="0" aria-valuemax="100" style="height: 5px;">
-                                                <div class="progress-bar bg-success" style="width: @customer.PaymentRatio%"></div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-success"
+                                                     style="width: @customer.PaymentRatio%"
+                                                     role="progressbar"
+                                                     aria-valuenow="@customer.PaymentRatio"
+                                                     aria-valuemin="0"
+                                                     aria-valuemax="100">
+                                                </div>
                                             </div>
+                                            <small class="text-muted">@customer.PaymentRatio%</small>
                                         </td>
-
                                     </tr>
                                 }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        <i class="bi bi-database-x fs-4 d-block mb-2"></i>
+                                        No customer data available
+                                    </td>
+                                </tr>
                             }
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
-        <div class="col-8">
+
+
+        <div class="col-12 col-lg-8">
             <div class="card h-100">
                 <div class="card-header">
-                    <p class="fs-3 fw-lighter text-muted mb-0">Inquiries Summary In A Year</p>
+                    <p class="fs-5 fw-light text-muted mb-0">Customers Summary in A Year of @DateTime.Now.Year</p>
                 </div>
-                <div class="card-body pe-0">
-                    <canvas id="InquiriesSummary" style="max-height: 350px"></canvas>
+                <div class="card-body">
+                    <canvas id="InquiriesSummary" style="max-height: 300px;"></canvas>
                 </div>
             </div>
         </div>
-
-
     </div>
 
-
+    <div class="col-md-12 d-flex ps-3 border-start flex-grow-1">
+        <LogsSession />
+    </div>
 </div>
 @code {
     List<ApplicationUser> ApplicationUserList = new();
     List<CustomerPaymentView> TopCustomersList = new();
+    private bool ShowFullAdminList = false;
 
     List<AppLog> ApplicationLogs = new();
 
@@ -209,7 +234,6 @@
 
     public List<int> customersPerMonth;
     private int TotalUsers = 0;
-    //private int TFinancialController = 0;
     protected override async Task OnInitializedAsync()
     {
         TotalUsers = DB.ApplicationUsers.Count();
@@ -232,21 +256,33 @@
 
         var totalAmountBilled = DB.Bills.Sum(x => x.AmountDue);
         TopCustomersList = DB.Bills.Where(x => x.IsPaid).Include(x => x.Customer).GroupBy(x => x.CustomerId)
-          .Select(x => new CustomerPaymentView
-              {
-                  CustomerId = x.Key,
-                  CustomerName = x.FirstOrDefault().Customer.Name,
-                  TotalAmountPaid = x.Sum(x => x.AmountDue),
-                  PaymentRatio = totalAmountBilled > 0 ? (x.Sum(x => x.AmountDue) / totalAmountBilled) * 100 : 0
-              })
-          .OrderByDescending(x => x.TotalAmountPaid)
-          .Take(10)
-          .ToList();
+               .Select(x => new CustomerPaymentView
+                   {
+                       CustomerId = x.Key,
+                       CustomerName = x.FirstOrDefault().Customer.Name,
+                       TotalAmountPaid = x.Sum(x => x.AmountDue),
+                       ServiceName = x.FirstOrDefault().Service.Name,
+                       PaymentRatio = totalAmountBilled > 0 ? (x.Sum(x => x.AmountDue) / totalAmountBilled) * 100 : 0
+                   })
+               .OrderByDescending(x => x.TotalAmountPaid)
+               .Take(10)
+               .ToList();
         customersPerMonth = await GetCustomersPerMonthAsync(DateTime.Now.Year);
 
 
     }
 
+    private void ToggleAdminView()
+    {
+        ShowFullAdminList = !ShowFullAdminList;
+    }
+
+    // Refresh logs
+    private async Task RefreshLogs()
+    {
+        // Add your refresh logic here
+        await InvokeAsync(StateHasChanged);
+    }
     private async Task<List<int>> GetCustomersPerMonthAsync(int year)
     {
         var customersPerMonth = new List<int>(new int[12]);

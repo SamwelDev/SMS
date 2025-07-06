@@ -1,0 +1,59 @@
+﻿@page "/installation/complete/{orderId:int}"
+@inject IHubContext<InstaallHub> HubContext
+@inject ApplicationDbContext DB
+@inject NavigationManager _Nav
+@inject AuthenticationStateProvider AuthProvider
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h4 class="text-muted">Complete Installation</h4>
+    </div>
+    <div class="card-body">
+        <EditForm Model="@CompletionData" OnValidSubmit="SubmitCompletion">
+            <div class="mb-3">
+                <label class="form-label">Completion Notes</label>
+                <InputTextArea @bind-Value="CompletionData.Notes" class="form-control" rows="5" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Upload Photos</label>
+                <input type="file" class="form-control" multiple />
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> Mark as Complete
+            </button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int OrderId { get; set; }
+    private CompletionModel CompletionData { get; set; } = new();
+    private string? CurrentTechnicianName { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        CurrentTechnicianName = authState.User.Identity?.Name;
+    }
+
+    private async Task SubmitCompletion()
+    {
+        // var order = await DB.Assignmentschedules.FindAsync(OrderId);
+        // if (order != null)
+        // {
+        //     order.InstallationStatusId = 3; // i.e completed
+        //     order.CompletionNote = CompletionData.Notes;
+        //     order.CompletionDate = DateTime.Now;
+        //     await DB.SaveChangesAsync();
+
+        //     await HubContext.Clients.Group("chiefengineer")
+        //         .SendAsync("InstallationCompleted", OrderId, CurrentTechnicianName);
+
+        //     _Nav.NavigateTo("/technician/assignments");
+        // }
+    }
+
+   
+}

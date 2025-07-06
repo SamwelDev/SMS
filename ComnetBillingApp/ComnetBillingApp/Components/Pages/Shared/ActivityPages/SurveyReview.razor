@@ -1,0 +1,129 @@
+﻿@page "/survey/review{siteId:int}"
+@using Microsoft.AspNetCore.SignalR.Client
+@inject ApplicationDbContext DB
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager _Nav
+@rendermode InteractiveServer
+
+
+
+
+<div class="container-fluid py-4 mt-4">
+    
+    <div class="d-flex justify-content-end mb-3">
+        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="NavigateTo" title="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div class="card shadow-sm rounded">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="text-muted mb-0">Site Preview</h3>
+                <small class="text-secondary">Site: @CurrentSite.PlotNumber</small>
+            </div>
+           
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <h5 class="text-primary mb-3">Survey Details</h5>
+                    <p><strong class="text-muted">Approver:</strong> @CurrentSite.RecordedById</p>
+                    <p><strong class="text-muted">Date:</strong> @CurrentSite.RecordedDate.ToString("f")</p>
+                    <p><strong class="text-muted">Findings:</strong></p>
+                    <div class="border p-3 rounded bg-light">@CurrentSite.Surveyfindings</div>
+
+                    <p class="mt-3">
+                        <strong class="text-muted">Status:</strong>
+                        <span class="badge
+                            @(CurrentSite.SiteStatusId == 1 ? "bg-secondary" :
+                              CurrentSite.SiteStatusId == 2 ? "bg-success" :
+                              CurrentSite.SiteStatusId == 3 ? "bg-danger" :
+                              CurrentSite.SiteStatusId == 4 ? "bg-info" : "bg-light")">
+                            @Sitestatus.FirstOrDefault(x => x.Key == CurrentSite.SiteStatusId).Value
+                            
+                        </span>
+                    </p>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <h5 class="text-primary mb-3">Approval Decision</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Decision</label>
+                        <InputSelect @bind-Value="CurrentSite.SiteStatusId" class="form-select">
+                            @foreach (var data in Sitestatus)
+                            {
+                                <option value="@data.Key">@data.Value</option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Comments</label>
+                        <InputTextArea @bind-Value="ReviewComments" class="form-control" rows="3" placeholder="Write your comments here..." />
+                    </div>
+
+                    <button @onclick="SubmitReview" class="btn-sm btn-success w-100 ">
+                        <i class="bi bi-check-circle me-1"></i> Approve
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int SiteId { get; set; }
+    Dictionary<int, string> Sitestatus { get; set; } = new();
+    private Site CurrentSite { get; set; } = new();
+    private string? ReviewComments { get; set; }
+    private SiteStatus ReviewDecision { get; set; } = new();
+    private HubConnection _hubConnection;
+    string? LoggedInUserId;
+    protected override async Task OnInitializedAsync()
+    {
+        CurrentSite = await DB.Sites.FindAsync(SiteId);
+        Sitestatus = DB.SiteStatuses.ToDictionary(x => x.Id, x => x.Name);
+
+    }
+
+    private async Task SubmitReview()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            LoggedInUserId = user.Identity.Name;
+        }
+
+        CurrentSite.RecordedById = LoggedInUserId;
+
+        CurrentSite.ApprovedDate = DateTime.Now;
+
+        await DB.SaveChangesAsync();
+
+        if (_hubConnection != null)
+        {
+            if (SiteId != null && ReviewDecision != null)
+            {
+                await _hubConnection.SendAsync("NotifySurveyReviewed", SiteId, ReviewDecision);
+            }
+            else
+            {
+                Console.WriteLine("SiteId or ReviewDecision is null.");
+            }
+        }
+
+        _Nav.NavigateTo("/Analysis");
+    }
+
+    private void NavigateTo()
+    {
+        _Nav.NavigateTo("/Analysis");
+    }
+}
+    
+
+   

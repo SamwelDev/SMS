@@ -312,6 +312,8 @@ C:\Users\Developer\source\repos\ComnetBillingApp\ComnetBillingApp\ComnetBillingA
 C:\Users\Developer\source\repos\ComnetBillingApp\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.SignalR.Common.dll
 C:\Users\Developer\source\repos\ComnetBillingApp\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.SignalR.Protocols.Json.dll
 C:\Users\Developer\source\repos\ComnetBillingApp\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.Extensions.Features.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.Client.staticwebassets.runtime.json
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.Client.staticwebassets.endpoints.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\appsettings.Development.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\appsettings.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Files\ApplicationMenus.json
@@ -327,8 +329,6 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\BlazorDebugProxy\Microsoft.NET.WebAssembly.Webcil.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\BlazorDebugProxy\Microsoft.SymbolStore.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\BlazorDebugProxy\Newtonsoft.Json.dll
-C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.Client.staticwebassets.runtime.json
-C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.Client.staticwebassets.endpoints.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.staticwebassets.runtime.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.staticwebassets.endpoints.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.exe
@@ -336,10 +336,13 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.runtimeconfig.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.pdb
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\en\ComnetBillingApp.resources.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\sw\ComnetBillingApp.resources.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Azure.Core.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Azure.Identity.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\DinkToPdf.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Humanizer.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\libwkhtmltox.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.Authorization.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.Components.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.Components.Authorization.dll
@@ -364,6 +367,7 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.SignalR.Common.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.AspNetCore.SignalR.Protocols.Json.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.Bcl.AsyncInterfaces.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.Bcl.Memory.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.Build.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.Build.Framework.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Microsoft.CodeAnalysis.AnalyzerUtilities.dll
@@ -438,6 +442,7 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\System.Reflection.MetadataLoadContext.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\System.Runtime.Caching.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\System.Security.Cryptography.ProtectedData.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\Twilio.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\af\Humanizer.resources.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ar\Humanizer.resources.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\az\Humanizer.resources.dll
@@ -599,6 +604,9 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.Shared.pdb
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\bin\Debug\net8.0\ComnetBillingApp.Client.pdb
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.csproj.AssemblyReference.cache
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.Resources.ComnetBillingApp.Pages.Documentation.en.resources
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.Resources.ComnetBillingApp.Pages.Documentation.sw.resources
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.csproj.GenerateResource.cache
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.GeneratedMSBuildEditorConfig.editorconfig
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.AssemblyInfoInputs.cache
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.AssemblyInfo.cs
@@ -606,6 +614,9 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.RazorAssemblyInfo.cache
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.RazorAssemblyInfo.cs
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.sourcelink.json
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\en\ComnetBillingApp.resources.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\sw\ComnetBillingApp.resources.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\scopedcss\Components\Layout\MainLayout.razor.rz.scp.css
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\scopedcss\Components\Layout\NavMenu.razor.rz.scp.css
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\scopedcss\bundle\ComnetBillingApp.styles.css
@@ -619,10 +630,10 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBi
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\staticwebassets\msbuild.buildMultiTargeting.ComnetBillingApp.props
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\staticwebassets\msbuild.buildTransitive.ComnetBillingApp.props
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\staticwebassets.pack.json
-C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBi.62519C8A.Up2Date
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\refint\ComnetBillingApp.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.pdb
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ComnetBillingApp.genruntimeconfig.cache
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\ref\ComnetBillingApp.dll
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillingApp\ComnetBillingApp\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

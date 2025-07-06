@@ -1,0 +1,416 @@
+﻿@page "/survey-dashboard"
+@using ComnetBillingApp.Services.Notifications
+@using ComnetBillingApp.Shared.ViewModels.SiteUpdate
+@using Microsoft.AspNetCore.SignalR.Client
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+@inject ApplicationDbContext _db
+@inject NotificationService _service
+@rendermode InteractiveServer
+
+<div class="container-fluid">
+    <div class="position-relative">
+        <div class="d-flex align-items-center position-relative" role="button" @onclick="ToggleNotifications" aria-label="Notifications">
+            <i class="bi bi-bell fs-2 text-secondary"></i>
+
+            @if (_service.UnreadCount > 0)
+            {
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger animate__animated animate__bounceIn">
+                    @_service.UnreadCount
+                    <span class="visually-hidden">You have @_service.UnreadCount unread notifications</span>
+                </span>
+            }
+        </div>
+
+        @if (showNotifications)
+        {
+            <div class="dropdown-menu dropdown-menu-end show shadow rounded-3 p-3 mt-2" style="min-width: 360px; max-height: 400px; overflow-y: auto;" aria-label="Notification list">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0 fw-semibold">Notifications</h6>
+                    <div>
+                        <button @onclick="MarkAllAsRead" class="btn btn-sm btn-outline-success me-2" title="Mark all as read" aria-label="Mark all as read">
+                            <i class="bi bi-check2-all"></i>
+                        </button>
+                        <button @onclick="ClearAll" class="btn btn-sm btn-outline-danger" title="Clear all notifications" aria-label="Clear all">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="list-group">
+                    @if (_service.Notifications.Any())
+                    {
+                        @foreach (var notification in _service.Notifications.OrderByDescending(n => n.Timestamp))
+                        {
+                            <a href="#"
+                            class="list-group-item list-group-item-action d-flex gap-3 align-items-start border-0 rounded-2 py-2 px-3 mb-1 shadow-sm @(notification.IsRead ? "bg-light text-muted" : "bg-white")"
+                            @onclick="() => MarkAsRead(notification.Id)"
+                            title="@notification.Title">
+                                <i class="@GetIcon(notification.Type) fs-5 @(notification.IsRead ? "text-secondary" : "text-primary")"></i>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">@notification.Title</div>
+                                    <div class="small">@notification.Message</div>
+                                    <div class="text-muted small">@notification.Timestamp.ToString("MMM dd, hh:mm tt")</div>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-bell-slash fs-1"></i>
+                            <p class="mb-0 mt-2">Oops!No notification available</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mb-4n mt-3">
+        <div class="col-md-3">
+            <div class="card bg-info opacity-50 text-white">
+                <div class="card-body">
+                    <h6 class="card-title">New Surveys</h6>
+                    <h2 class="card-text">@StatusCounts.New</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary opacity-50 text-white">
+                <div class="card-body">
+                    <h6 class="card-title">In Progress</h6>
+                    <h2 class="card-text">@StatusCounts.InProgress</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success opacity-50 text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Completed</h6>
+                    <h2 class="card-text">@StatusCounts.Completed</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger opacity-50 text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Overdue</h6>
+                    <h2 class="card-text">@StatusCounts.Overdue</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Site Surveys</h5>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light sticky-top" style="top: 0; z-index: 1;">
+                                <tr>
+                                    <th>Ref #</th>
+                                    <th>Customer</th>
+                                    <th></th>
+                                    <th>Assigned Staff</th>
+                                    <th>Status</th>
+                                    <th>Last Update</th>
+                                    <th>Completed At</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var survey in FilteredSurveys)
+                                {
+                                    <tr>
+                                        <td>SV-@survey.Id.ToString("D4")</td>
+                                        <td>@survey.Customer?.Name</td>
+                                        <td>
+                                            @survey.Site?.PlotNumber
+                                            <small class="text-muted d-block">@survey.Site?.District</small>
+                                        </td>
+                                        <td>@survey.TeamLeader?.Name</td>
+                                        <td>
+                                            <span class="badge @GetSurveyStatusBadge(survey.SurveyStatus!)">
+                                                @survey.SurveyStatus?.Name
+                                            </span>
+                                            @if (survey.EndDate < DateTime.Now && survey.SurveyStatus?.Name != "Completed")
+                                            {
+                                                <span class="badge bg-danger ms-1">Overdue</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @survey.StartDate.ToString("g")
+                                            <small class="text-muted d-block">
+                                                @GetTimeElapsed(survey.StartDate)
+                                            </small>
+                                        </td>
+                                        <td>
+                                            @if (survey.EndDate != null)
+                                            {
+                                                @survey.EndDate.ToString("MMM dd, yyyy")
+                                                <br />
+                                                <small class="text-muted">@GetTimeElapsed(survey.EndDate)</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @GetDuration(survey.StartDate, survey.EndDate)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted fw-bold">Last Updated: @DateTime.Now.ToString("MM dd,yyyy hh:mm tt")</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Schedule> allSurveys = new();
+    private List<Schedule> filteredSurveys = new();
+    private List<Notification> notifications = new();
+    private UpdateCount statusCounts = new();
+    private HubConnection? hubConnection;
+    private string searchText = "";
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+    private bool showNotifications = false;
+    private List<Schedule> FilteredSurveys => filteredSurveys
+        .Skip((currentPage - 1) * pageSize)
+        .Take(pageSize)
+        .ToList();
+
+    private List<Notification> Notifications => notifications
+        .OrderByDescending(n => n.Timestamp)
+        .ToList();
+
+    private UpdateCount StatusCounts => statusCounts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSurveyData();
+        _service.OnChange += StateHasChanged;
+        await InitializeSignalR();
+    }
+
+    private async Task LoadSurveyData()
+    {
+        allSurveys = await _db.Schedules
+            .Include(x => x.Customer)
+            .Include(x => x.Site)
+            .Include(x => x.TeamLeader)
+            .Include(x => x.SurveyStatus)
+            .Where(x => x.SurveyStatusId != null)
+            .OrderByDescending(x => x.StartDate)
+            .Take(15)
+            .ToListAsync();
+
+        ApplyFilters();
+        CalculateStatusCounts();
+    }
+
+    private void ApplyFilters()
+    {
+        filteredSurveys = allSurveys
+            .Where(s => string.IsNullOrEmpty(searchText) ||
+                s.Customer!.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                s.Site!.PlotNumber.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                s.Site.District.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        totalPages = (int)Math.Ceiling(filteredSurveys.Count / (double)pageSize);
+        currentPage = Math.Max(1, Math.Min(currentPage, totalPages));
+    }
+
+    private void CalculateStatusCounts()
+    {
+        statusCounts = new UpdateCount
+        {
+            New = allSurveys.Count(s => s.SurveyStatus?.Name == "New"),
+            InProgress = allSurveys.Count(s => s.SurveyStatus?.Name == "In Progress"),
+            Completed = allSurveys.Count(s => s.SurveyStatus?.Name == "Completed"),
+            Overdue = allSurveys.Count(s => 
+                s.SurveyStatus?.Name != "Completed" && 
+                s.EndDate < DateTime.Now)
+        };
+    }
+
+    private async Task InitializeSignalR()
+    {
+        hubConnection = new HubConnectionBuilder()
+           .WithUrl(NavigationManager.ToAbsoluteUri("/siteHub"))
+           .WithAutomaticReconnect()
+           .Build();
+
+        hubConnection.On<Notification>("ReceiveNotification", (notification) =>
+        {
+            _service.AddNotification(notification);
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<int>("UpdateUnreadCount", (count) =>
+        {
+            InvokeAsync(StateHasChanged);
+        });
+
+        await hubConnection.StartAsync();
+    }
+    //notification-dialog
+    private void ToggleNotifications() => showNotifications = !showNotifications;
+    private void MarkAsRead()
+    {
+        _service.MarkAsRead();
+        if (hubConnection != null)
+        {
+            hubConnection.SendAsync("MarkNotificationsAsRead");
+        }
+    }
+    private void ClearAll()
+    {
+        _service.ClearNotifications();
+        if(hubConnection != null)
+        {
+            hubConnection.SendAsync("ClearAllNotification");
+        }
+    }
+    private string GetNotificationBadge(string type)
+    {
+        return type switch
+        {
+            "Assignment" => "bg-primary",
+            "Completion" => "bg-success",
+            "Warning" => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetNotificationClass(string type)
+    {
+        return type switch
+        {
+            "Assignment" => "notification-assignment",
+            "Completion" => "notification-completion",
+            _ => ""
+        };
+    }
+    private string GetSurveyStatusBadge(SurveyStatus status)
+    {
+        return status.Name switch
+        {
+            "New" => "bg-info",
+            "Pending" => "bg-warning text-dark",
+            "In Progress" => "bg-primary",
+            "Completed" => "bg-success",
+            "Overdued" => "bg-danger",
+            "Cancelled" => "bg-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    // private string GetNotificationBadge(string type)
+    // {
+    //     return type switch
+    //     {
+    //         "Survey" => "bg-primary",
+    //         "Assignment" => "bg-info text-dark",
+    //         "Completion" => "bg-success",
+    //         "Warning" => "bg-warning text-dark",
+    //         "Error" => "bg-danger",
+    //         _ => "bg-secondary"
+    //     };
+    // }
+
+    private string GetTimeElapsed(DateTime? timestamp)
+    {
+        if (!timestamp.HasValue) return "N/A";
+
+        var elapsed = DateTime.Now - timestamp.Value;
+        if (elapsed.TotalMinutes < 60)
+            return $"{(int)elapsed.TotalMinutes}m ago";
+        if (elapsed.TotalHours < 24)
+            return $"{(int)elapsed.TotalHours}h ago";
+        return $"{(int)elapsed.TotalDays}d ago";
+    }
+    private string GetDuration(DateTime startDate, DateTime? endDate)
+    {
+        if (!endDate.HasValue) return "Ongoing";
+
+        var duration = endDate.Value - startDate;
+        if (duration.TotalDays >= 1) return $"{duration.TotalDays:0} days";
+        if (duration.TotalHours >= 1) return $"{duration.TotalHours:0} hours";
+        return $"{duration.TotalMinutes:0} mins";
+    }
+
+
+    private void RemoveNotifications()
+    {
+        _service.ClearNotifications();
+        if(hubConnection != null)
+        {
+            hubConnection.SendAsync("ClearNotification");
+        }
+       // StateHasChanged();
+    }
+   
+
+    private string GetIcon(string type) => type switch
+    {
+        "Assignment" => "bi bi-person-check",
+        "Completion" => "bi bi-check-circle",
+        "Warning" => "bi bi-exclamation-triangle",
+        _ => "bi bi-info-circle"
+    };
+    private void MarkAsRead(string notificationId)
+    {
+        _service.MarkAsRead(notificationId);
+    }
+
+    private void MarkAllAsRead()
+    {
+        _service.MarkAsRead();
+    }
+    private async Task RefreshData()
+    {
+        await LoadSurveyData();
+        notifications.Add(new Notification
+        {
+            Type = "System",
+            Title = "Data Refreshed",
+            Message = "Survey data has been refreshed",
+            Timestamp = DateTime.Now
+        });
+    }
+
+    
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        _service.OnChange -= StateHasChanged;
+        hubConnection?.DisposeAsync();
+    }
+   
+}

@@ -1,0 +1,62 @@
+﻿@page "/Analysis"
+@using ComnetBillingApp.Components.Pages.Shared.ActivityPages.ComplaintPages
+<div class="container-fluid pt-3  px-3">
+    <h3 class="fw-light mb-3">Field Operations Section</h3>
+
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a role="button" class="nav-link @(CurrentPage == "dashboard" ? "active bg-transparent" : "clickable-text")" data-bs-toggle="tab" data-bs-target="#dashboard-tab-pane" aria-disabled="@(CurrentPage == "dashboard")" @onclick="@(() => SwitchCurrentPage("dashboard"))"> <i class="bi-file-text"></i> Summary</a>
+
+        </li>
+        <li class="nav-item">
+            <a role="button" class="nav-link @(CurrentPage == "summary" ? "active bg-transparent" : "clickable-text")" data-bs-toggle="tab" data-bs-target="#summary-tab-pane" aria-disabled="@(CurrentPage == "summary")" @onclick="@(() => SwitchCurrentPage("summary"))"> <i class="bi bi-bar-chart"></i> Activity Analysis</a>
+        </li>
+        <li class="nav-item">
+            <a role="button" class="nav-link @(CurrentPage == "list" ? "active bg-transparent" : "clickable-text")" data-bs-toggle="tab" data-bs-target="#users-tab-pane" aria-disabled="@(CurrentPage == "list")" @onclick="@(() => SwitchCurrentPage("list"))"> <i class="bi bi-map"></i> Surveyed Sites</a>
+        </li>
+
+        <li class="nav-item">
+            <a role="button" class="nav-link @(CurrentPage == "list" ? "active bg-transparent" : "clickable-text")" data-bs-toggle="tab" data-bs-target="#complaint-tab-pane" aria-disabled="@(CurrentPage == "list")" @onclick="@(() => SwitchCurrentPage("list"))"> <i class="bi bi-exclamation-circle"></i> Complaints</a>
+        </li>
+
+    </ul>
+
+    <div class="tab-content border-0 mt-3" id="myTabContent">
+        <div class="tab-pane fade @(CurrentPage == "dashboard" ? "show active" : "")" id="dashboard-tab-pane" role="tabpanel" aria-labelledby="dashboard-tab" tabindex="0">
+            <SummaryDashboard/>
+        </div>
+        <div class="tab-pane fade @(CurrentPage == "summary" ? "show active" : "")" id="summary-tab-pane" role="tabpanel" aria-labelledby="summary-tab" tabindex="0">
+            <ComnetBillingApp.Components.Pages.Shared.ActivityPages.Index />
+        </div>
+        <div class="tab-pane fade @(CurrentPage == "list" ? "show active" : "")" id="users-tab-pane" role="tabpanel" aria-labelledby="users-tab" tabindex="0">
+            <SurveyList />
+
+            
+        </div>
+
+        <div class="tab-pane fade @(CurrentPage == "list" ? "show active" : "")" id="complaint-tab-pane" role="tabpanel" aria-labelledby="complaint-tab" tabindex="0">
+            <ComplaintPage />
+
+
+        </div>
+       
+    </div>
+</div>
+
+
+@code {
+    string CurrentPage = "application_user";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        CurrentPage = "dashboard";
+    }
+
+    private void SwitchCurrentPage(string target)
+    {
+        CurrentPage = target;
+        StateHasChanged();
+    }
+}

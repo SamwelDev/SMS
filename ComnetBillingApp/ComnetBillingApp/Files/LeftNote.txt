@@ -71,7 +71,2989 @@ Report:
 
 S/N,Date Billed,Name,Amount,City
 
+|| ++++++++++++++++++
+    private async Task LoginUser()
+    {
+        IsLoading = true;
+        StateHasChanged();
 
+        try
+        {
+            var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+            if (result.Succeeded)
+            {
+                Logger.LogInformation("User logged in.");
+
+                // when user login i.e itarecord
+                var user = await SignInManager.UserManager.FindByEmailAsync(Input.Email);
+                var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
+                var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+                var loginLog = new SignInLog
+                    {
+                        Username = user.UserName,
+                        UserAgent = userAgent,
+                        IpAdrress = ipAddress,
+                        LogTime = DateTime.Now
+                    };
+
+                _Db.SignInLogs.Add(loginLog);
+                await _Db.SaveChangesAsync();
+
+                // Notify all clients about the new login
+                if (_hubConnection?.State == HubConnectionState.Connected)
+                {
+                    await _hubConnection.SendAsync("NotifyLogin", user.UserName);
+                }
+
+                RedirectManager.RedirectTo(ReturnUrl);
+            }
+            else if (result.RequiresTwoFactor)
+            {
+                RedirectManager.RedirectTo(
+                    "Account/LoginWith2fa",
+                    new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+            }
+            else if (result.IsLockedOut)
+            {
+                Logger.LogWarning("User account locked out.");
+                RedirectManager.RedirectTo("Account/Lockout");
+            }
+            else
+            {
+                errorMessage = "Error: Invalid login attempt.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Login error");
+            errorMessage = "An error occurred during login. Please try again.";
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+||++++++++++++++++++++++++++++
+
+
+
+*******Region ********
+function loadMap(regions) {
+    console.log("ComNet Map loading...");
+    console.log("Regions data:", regions);
+
+    if (typeof Microsoft !== 'undefined' && Microsoft.Maps) {
+        const map = new Microsoft.Maps.Map("#regionMap", {
+            mapTypeId: Microsoft.Maps.MapTypeId.road,
+            center: new Microsoft.Maps.Location(-6.3690, 34.8888), // Center on Tanzania
+            zoom: 6
+        });
+
+        const locations = [];
+        let activeInfobox = null;
+
+        regions.forEach(region => {
+            if (!region) {
+                console.error(`Invalid coordinates for ${region.name}`);
+                return;
+            }
+
+            const location = new Microsoft.Maps.Location(region);
+            locations.push(location);
+
+            const color = getColorByPercentage(region.percentage);
+
+            const pushpin = new Microsoft.Maps.Pushpin(location, {
+                title: region.name,
+                color: color,
+                subTitle: `${region.count} sites`
+            });
+
+            const infobox = new Microsoft.Maps.Infobox(location, {
+                description: `
+                    <div class="map-infobox">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="/${region.flag}" class="rounded-circle me-2" height="24" width="24" />
+                            <h5 style="margin: 0;">${region.name}</h5>
+                        </div>
+                        <p style="margin: 0;"><strong>Sites:</strong> ${region.count}</p>
+                        <p style="margin: 0;"><strong>Coverage:</strong> ${region.percentage.toFixed(1)}%</p>
+                        <div class="progress mt-2" style="height: 5px;">
+                            <div class="progress-bar" style="width: ${region.percentage}%;"></div>
+                        </div>
+                    </div>
+                `,
+                visible: false
+            });
+
+            Microsoft.Maps.Events.addHandler(pushpin, 'click', () => {
+                if (activeInfobox) {
+                    activeInfobox.setOptions({ visible: false });
+                }
+                infobox.setOptions({ visible: true });
+                activeInfobox = infobox;
+            });
+
+            Microsoft.Maps.Events.addHandler(map, 'click', function () {
+                if (activeInfobox) {
+                    activeInfobox.setOptions({ visible: false });
+                }
+            });
+
+            map.entities.push(pushpin);
+            map.entities.push(infobox);
+        });
+
+        if (locations.length > 0) {
+            const bounds = Microsoft.Maps.LocationRect.fromLocations(locations);
+            map.setView({ bounds: bounds, padding: 100 });
+        } else {
+            console.warn("No valid locations loaded");
+        }
+    }
+    else {
+        console.error("Bing Maps API not loaded");
+    }
+}
+
+function getColorByPercentage(percentage) {
+    const pct = Number(percentage);
+    return pct > 70 ? 'rgba(0, 104, 55, 1)' :  // Dark green
+        pct > 50 ? 'rgba(49, 163, 84, 1)' : // Medium green
+            pct > 30 ? 'rgba(120, 198, 121, 1)' : // Light green
+                pct > 10 ? 'rgba(194, 230, 153, 1)' : // Pale green
+                    'rgba(255, 255, 204, 1)';  // Light yellow
+}
+********###******
+
+
+Site status
+window.renderWeeklyChart = (canvasId, pending, approved, rejected) => {
+    const ctx = document.getElementById("SitestustId").getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+                {
+                    label: 'Approved Sites',
+                    data: approved,
+                    borderColor: 'green',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4
+                },
+                {
+                    label: 'Rejected Sites',
+                    data: rejected,
+                    borderColor: 'red',
+                    borderDash: [5, 5],
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4
+                },
+                {
+                    label: 'Pending Sites',
+                    data: pending,
+                    borderColor: 'orange',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+        }
+    });
+};
+
+&&&&&&&&&&&&&&&&&&&&&&&&&
+//Loader chart for survey
+function initializeStatusChart(data) {
+    console.log("[ERROR] data loading initialized")
+    const ctx = document.getElementById('statusCharts').getContext('2d');
+    if (!ctx) {
+        console.log("HAKUNA KITUUU nad chart not found");
+        return;
+    }
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.data,
+                backgroundColor: data.colors
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+
+function initializeMonthlyChart(data) {
+    console.log("[ERROR} data loader...")
+    const ctx = document.getElementById('monthlyCharts').getContext('2d');
+    if (ctx) {
+        console.log("[ERROR] KILA KITU KIPO ...");
+        return;
+
+    }
+    console.log("successfully loading in charts..");
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Surveys',
+                data: data.data,
+                backgroundColor: 'rgba(40, 167, 69, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 --------xxx-------xxx--------
 
 
+        <main class="d-flex flex-nowrap">
+
+
+            <div class="flex-grow-1 bg-white">
+                <header>
+                    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-0 w-100 bg-dark">
+                    
+                        <a class="navbar-brand ms-3" asp-area="" asp-page="/Index"><span class="d-none d-lg-block text-uppercase">@ApplicationName </span><span class="d-block d-lg-none text-uppercase">@ShortAppName</span></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="d-flex d-block flex-row mx-md-auto mx-0 align-items-center Justify-content-between" style="padding-right: 80px">
+                            <div class="navbar-nav flex-grow-1">
+                                 <div class="vr"></div>
+                                <ul class="navbar-nav">
+                                    <li class="nav-item">
+                                        <a class="nav-link  text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("techns") ? "bg-secondary bg-opacity-25" : "")" href="/techns/" title="Home" ><i class="bi-grid fs-3 "></i><br />Dashboard</a>
+
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("sitelist") ? "bg-secondary bg-opacity-25" : "")" href="/sitelist/" title="Create site"><i class="bi-pin-map fs-3"></i><br />Field Survey</a>
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("sites") ? "bg-secondary bg-opacity-25" : "")" href="/sites/" title="Sites"><i class="bi-clipboard-data fs-3"></i><br />Site List</a>
+
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                 </ul>
+                            </div
+                        </div>
+                        <LoginDisplay CurrentUser=SelectedApplicationUser />
+
+                    </nav>
+                </header>
+
+                <main role="main" class="border-bottom" style="background-color: #f5f7fa;">
+                  @Body
+                </main>
+
+               
+            </div>
+        </main>
+
+
+        app-header sticky-top 
+
+
+        <div class="table-responsive">
+    <table class="table table-striped table-hover table-bordered align-middle">
+        <thead>
+            <tr>
+                <th>S/NO</th>
+                <th>Location</th>
+                <th>Assigned Technician</th>
+                <th>Region</th>
+                <th>Feasibility Status</th>
+                <th>Date of Survey</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var site in SitesList)
+            {
+                <tr>
+                    <td>@site.Id</td>
+                    <td>@site.PlotNumber, @site.District</td>
+                    <td>@(!string.IsNullOrEmpty(site.RecordedById) ? site.RecordedById : "N/A")</td>
+                    <td>@site.Region</td>
+                    <td>
+                        @if (site.IsFeasible == true)
+                        {
+                            <span class="badge bg-success text-white">✅ Covered Area</span>
+                        }
+                        else if (site.IsFeasible == false)
+                        {
+                            <span class="badge bg-danger text-white">❌ Not Feasible</span>
+                        }
+                    </td>
+                    <td>@(site.RecordedDate == DateTime.MinValue ? "N/A" : site.RecordedDate.ToString("f"))</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            @if (site.SiteStatusId == 1)
+                            {
+                                <button title="Inspect Survey" @onclick="() => ReviewSurvey(site.Id)"
+                                        class="btn btn-success rounded-pill">
+                                    <i class="bi-eye"></i> Inspect
+                                </button>
+                            }
+                            else if (site.SiteStatusId == 2)
+                            {
+                                <button title="Assign Installation" @onclick="() => AssignInstallation(site.Id)"
+                                        class="btn btn-primary rounded-pill">
+                                    <i class="bi-people-fill"></i> Assign Team
+                                </button>
+                            }
+                            <button title="Inspect Survey" @onclick="() => ReviewSurvey(site.Id)"
+                                   class="ms-1 btn btn-sm btn-success rounded-pill">
+                                <i class="bi-eye"></i> Inspect Survey
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+|*Technician*|
+ else if (SelectedApplicationUser.AccessLevelId == 4)
+    {
+        <main class="d-flex flex-nowrap">
+
+
+            <div class="flex-grow-1 bg-white">
+                <header>
+                    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-0 w-100 bg-dark">
+                    
+                        <a class="navbar-brand ms-3" asp-area="" asp-page="/Index"><span class="d-none d-lg-block text-uppercase">@ApplicationName </span><span class="d-block d-lg-none text-uppercase">@ShortAppName</span></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="d-flex d-block flex-row mx-md-auto mx-0 align-items-center Justify-content-between" style="padding-right: 80px">
+                            <div class="navbar-nav flex-grow-1">
+                                 <div class="vr"></div>
+                                <ul class="navbar-nav">
+                                    <li class="nav-item">
+                                        <a class="nav-link  text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("techns") ? "bg-secondary bg-opacity-25" : "")" href="/techns/" title="Home" ><i class="bi-grid fs-3 "></i><br />Dashboard</a>
+
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("listsite") ? "bg-secondary bg-opacity-25" : "")" href="/listsite/" title="Create site"><i class="bi-pin-map fs-3"></i><br />Field Survey</a>
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("sites") ? "bg-secondary bg-opacity-25" : "")" href="/sites/" title="Sites"><i class="bi-clipboard-data fs-3"></i><br />Site List</a>
+
+                                    </li>
+                                     <li><div class="vr h-100"></div></li>
+                                 </ul>
+                            </div
+                        </div>
+                        <LoginDisplay CurrentUser=SelectedApplicationUser />
+
+                    </nav>
+                </header>
+
+                <main role="main" class="border-bottom" style="background-color: #f5f7fa;">
+                  @Body
+                </main>
+
+               
+            </div>
+        </main>
+
+    }
+    @attribute [Authorize(Roles = "Technician")]
+
+
+
+    !!! Customer 
+            <main class="d-flex flex-nowrap min-vh-100">
+
+
+            <div class="flex-grow-1 d-flex flex-column ">
+                <header class="app-header sticky-top bg-white shadow-sm">
+                    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-0 w-100 bg-dark">
+                        <a class="navbar-brand ms-3" asp-area="" asp-page="/Index"><span class="d-none d-lg-block text-uppercase">@ApplicationName </span><span class="d-block d-lg-none text-uppercase">@ShortAppName</span></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="d-flex d-block flex-row mx-md-auto mx-0 align-items-center Justify-content-between" style="padding-right: 80px">
+                            <div class="navbar-nav flex-grow-1">
+                                <ul class="navbar-nav">
+                                    <li class="nav-item">
+                                        <a class="nav-link  text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("customers") ? "bg-secondary bg-opacity-25" : "")" href="/customers/" title="Customers List"><i class="bi-people fs-3"></i><br />Customers List</a>
+                                    </li>
+                                    <li><div class="vr h-100"></div></li>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-center text-decoration-none @(!string.IsNullOrEmpty(CurrentPage) && CurrentPage.Contains("customerList") ? "bg-secondary bg-opacity-25" : "")" href="/customerList/" title="Create Customer"><i class="bi-person-add fs-3"></i><br />Create Customer</a>
+                                    </li>
+                                    <li><div class="vr h-100"></div></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <LoginDisplay CurrentUser=SelectedApplicationUser  />
+                    </nav>
+                </header>
+                <main role="main" class="border-bottom p-3" style="background-color: #f5f7fa;">
+                    @Body
+                </main>
+
+            </div>
+        </main>
+
+
+        // Expose functions to Blazor
+window.initializeBingRegionMap = initializeBingRegionMap;
+window.disposeBingMap = disposeBingMap;
+window.viewRegionDetails = viewRegionDetails;
+
+
+/**/
+--- Tanzania open Data portal --
+-- GeoBoundaries ---
+--- GADM ---
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dar es Salaam",
+        "code": "DSM"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[39.2083, -6.8166], ...]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Arusha",
+        "code": "AR"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[36.6833, -3.3667], ...]]
+      }
+    }
+  ]
+}
+
+//****/
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var sites = await _DB.Sites
+                .Include(s => s.SiteStatus)
+                .Where(s => s.Region != null)
+                .ToListAsync();
+
+            Regionsites = sites;
+
+            var allRegions = sites
+                .Select(x => x.Region)
+                .Distinct()
+                .ToList();
+
+            TotalSites = sites.Count;
+
+            PendingSites = sites.Count(s => s.SiteStatus?.Name == "Pending");
+
+            FeasibleSites = sites.Count(s => s.IsFeasible);
+
+            NotFeasiblesites = sites.Count(s => !s.IsFeasible);
+
+            ActiveCustomers = await _DB.Customers.CountAsync();
+
+            CustomersWithSites = await _DB.Customers
+                .CountAsync(c => c.CustomerSites!.Any());
+
+            var now = DateTime.Now;
+            NewSitesThisMonth = sites
+                .Count(s => s.RecordedDate.Month == now.Month && s.RecordedDate.Year == now.Year);
+
+            PendingPercentage = TotalSites > 0
+                ? Math.Round((decimal)PendingSites / TotalSites * 100, 1)
+                : 0;
+
+            var lastMonth = DateTime.Now.AddMonths(-1);
+            var lastMonthFeasible = sites
+                .Count(s => s.IsFeasible &&
+                            s.RecordedDate.Month == lastMonth.Month &&
+                            s.RecordedDate.Year == lastMonth.Year);
+
+            FeasibilityRate = lastMonthFeasible > 0
+                ? Math.Round((decimal)(FeasibleSites - lastMonthFeasible) / lastMonthFeasible * 100, 1)
+                : 100;
+
+            FeasibilityTrend = FeasibilityRate >= 0 ? "up" : "down";
+            FeasibilityRate = Math.Abs(FeasibilityRate);
+
+            Recentcustomers = await _DB.Customers
+                .Include(x => x.CustomerType)
+                .Include(x => x.CustomerSites)
+                .OrderByDescending(x => x.RecordedDate)
+                .Take(10)
+                .ToListAsync();
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ERROR] data not passed: {ex.Message}");
+        }
+    }
+
+
+    || ********************||
+       private bool Mloader = false;
+    private int TotalSites = 0;
+    private int PendingSites = 0;
+    private int FeasibleSites = 0;
+    private int NotFeasiblesites = 0;
+    private int ActiveCustomers = 0;
+    private int ListSites = 0;
+    private int CustomersWithSites = 0;
+    private int NewSitesThisMonth = 0;
+    private decimal PendingPercentage = 0;
+    private string FeasibilityTrend = "up";
+    private decimal FeasibilityRate = 0;
+    private List<Site> RecentSurveys = new();
+    //charts
+    private int Pendingsite = 0;
+    private int Rejectedsites = 0;
+    private int ApprovedSites = 0;
+
+    private IJSObjectReference? module;
+    private List<int> ApprovedSitesWeekly = new();
+    private List<int> RejectedSitesWeekly = new();
+    private List<int> PendingSitesWeekly = new();
+
+    //Api
+    private List<Site> Regionsites = new();
+    private DotNetObjectReference<CustomDashboard>? objectReference;
+    private List<RegionSummary> Regions = new();
+    private const string BingMapsKey = "Ai91jWSRNz5im-pmAC9VFfiJ3M60rgABhneQuAqdpKfvjnnGnXVrfrcA_xLcj8j2";
+    //customer
+    private List<Customer> Recentcustomers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadSummaryData();
+            await LoadRecentcustomers();
+            await LoadsiteData();
+        }catch(Exception ex)
+        {
+            Console.WriteLine($"[ERROR] data not passsed,{ex.Message}");
+        }
+       
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadCharts();
+            objectReference = DotNetObjectReference.Create(this);
+            await _JS.InvokeVoidAsync(
+                "initializeBingRegionMap",
+                BingMapsKey,
+                objectReference,
+                JsonConvert.SerializeObject(Regions)
+            );
+            StateHasChanged();
+        }
+    }
+
+
+    private async Task LoadsiteData()
+    {
+        var sites = await _DB.Sites
+            .Where(s => s.Region != null)
+            .ToListAsync();
+
+        Regions = sites
+            .GroupBy(s => s.Region!)
+            .Select(g => new RegionSummary
+                {
+                    Name = g.Key,
+                    SiteCount = g.Count(),
+                    Distrcicts = g.Select(s => s.District ?? "Unknown").Distinct().ToList(),
+                    Percentage = (decimal)g.Count() / sites.Count * 100
+                })
+            .ToList();
+    }
+    private async Task HighlightRegion(string regionName)
+    {
+        await _JS.InvokeVoidAsync("highlightMapRegion", regionName);
+        Console.WriteLine("[ERROR] region has no site to display");
+    }
+    public async ValueTask DisposeAsync()
+    {
+        objectReference?.Dispose();
+        await _JS.InvokeVoidAsync("disposeBingMap");
+    }
+
+    private async Task LoadSummaryData()
+    {
+
+        Regionsites = await _DB.Sites
+            .Where(x => x.Region != null)
+            .ToListAsync();
+
+        var AllRegions = await _DB.Sites
+            .Where(x => x.Region != null)
+            .Select(x => x.Region)
+            .Distinct()
+            .ToListAsync();
+
+        TotalSites = await _DB.Sites.CountAsync();
+
+        PendingSites = await _DB.Sites
+            .CountAsync(s => s.SiteStatus!.Name == "Pending");
+
+        FeasibleSites = await _DB.Sites
+            .CountAsync(s => s.IsFeasible);
+
+        NotFeasiblesites = await _DB.Sites
+            .CountAsync(x => !x.IsFeasible);
+
+        ActiveCustomers = await _DB.Customers.CountAsync();
+
+        CustomersWithSites = await _DB.Customers
+            .CountAsync(c => c.CustomerSites!.Any());
+
+        NewSitesThisMonth = await _DB.Sites
+            .CountAsync(s => s.RecordedDate.Month == DateTime.Now.Month &&
+                             s.RecordedDate.Year == DateTime.Now.Year);
+
+        PendingPercentage = TotalSites > 0
+            ? Math.Round((decimal)PendingSites / TotalSites * 100, 1)
+            : 0;
+
+        var lastMonth = DateTime.Now.AddMonths(-1);
+        var lastMonthFeasible = await _DB.Sites
+            .CountAsync(s => s.IsFeasible &&
+                             s.RecordedDate.Month == lastMonth.Month &&
+                             s.RecordedDate.Year == lastMonth.Year);
+
+        FeasibilityRate = lastMonthFeasible > 0
+            ? Math.Round((decimal)(FeasibleSites - lastMonthFeasible) / lastMonthFeasible * 100, 1)
+            : 100;
+
+        FeasibilityTrend = FeasibilityRate >= 0 ? "up" : "down";
+        FeasibilityRate = Math.Abs(FeasibilityRate);
+    }
+
+   
+    private async Task LoadRecentcustomers()
+    {
+        Recentcustomers = await _DB.Customers.Include(x => x.CustomerType)
+                                   .Include(x => x.CustomerSites)
+                                   .OrderByDescending(x => x.RecordedDate)
+                                   .Take(10)
+                                   .ToListAsync();
+    }
+
+  
+
+    private async Task LoadCharts()
+    {
+        DateTime startDate = DateTime.Today.AddDays(-6);
+
+        var allSites = await _DB.Sites
+            .Where(s => s.RecordedDate >= startDate)
+            .ToListAsync();
+
+        var daysOfWeek = Enumerable.Range(0, 7)
+            .Select(i => DateTime.Today.AddDays(-6 + i).Date)
+            .ToList();
+
+        ApprovedSitesWeekly = daysOfWeek
+            .Select(day => allSites.Count(s => s.SiteStatusId == 2 && s.RecordedDate.Date == day))
+            .ToList();
+
+        RejectedSitesWeekly = daysOfWeek
+            .Select(day => allSites.Count(s => s.SiteStatusId == 3 && s.RecordedDate.Date == day))
+            .ToList();
+
+        PendingSitesWeekly = daysOfWeek
+            .Select(day => allSites.Count(s => s.SiteStatusId == 1 && s.RecordedDate.Date == day))
+            .ToList();
+        await _JS.InvokeVoidAsync("renderWeeklyChart", "weeklyStatusChart", PendingSitesWeekly, ApprovedSitesWeekly, RejectedSitesWeekly);
+    }
+
+ 
+}
+
+
+  private string GetStatusClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3 => "accepted",
+            4 => "completed",
+            _ => "pending"
+        };
+    }
+    private string GetStatusBadgeClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3=> "bg-warning",
+            4 => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+    private string GetStatusText(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3=> "In Progress",
+            4 => "Completed",
+            _ => "Pending"
+        };
+    }
+
+
+    ||*****Dashboard******||
+    @page "/techns"
+@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Shared.ViewModels
+@using System.Security.Claims
+@using Microsoft.AspNetCore.SignalR.Client
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject ApplicationDbContext DB
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Dashboard</PageTitle>
+
+
+<PageHeader Title="My Activities" Description="Manage your assigned work activities" />
+
+<NotificationLoader @ref="notificationComponent" OnViewAssignments="ToggleActivityList" />
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+
+        @if (NotificationCounter > 0)
+        {
+            <div class="new-activities-alert" @onclick="ToggleActivityList">
+                <div class="alert-content">
+                    <i class="bi-bell-fill"></i>
+                    <span>You have @NotificationCounter new @(NotificationCounter == 1 ? "activity" : "activities")</span>
+                    <div class="badge-pill">@NotificationCounter</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="dashboard-content">
+        @if (IsNotificationViewed && AssignedActvity?.Any() == true)
+        {
+            <div class="activity-section">
+                <h3 class="section-title">
+                    <i class="bi-list-check"></i> New Assignments
+                    <span class="badge bg-primary">New</span>
+                </h3>
+
+                <div class="activity-cards">
+                    @foreach (var schedule in AssignedActvity)
+                    {
+                        <div class="activity-card">
+                            <div class="card-header" @onclick="() => MarkActivityAsViewed(schedule)">
+                                <h4>@schedule.Customer?.Name</h4>
+                                <span class="status-badge pending">Pending</span>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="activity-meta">
+                                    <div>
+                                        <i class="bi-calendar"></i>
+                                        <span>@schedule.StartDate.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                    <div>
+                                        <i class="bi-clock"></i>
+                                        <span>@schedule.StartDate.ToString("hh:mm tt")</span>
+                                    </div>
+                                    <div>
+                                        <i class="bi-person"></i>
+                                        <span>@schedule.CreatedById</span>
+                                    </div>
+                                </div>
+
+                                <div class="activity-actions">
+                                    <button class="btn-accept" @onclick="() => AcceptActivity(schedule)">
+                                        <i class="bi-check-circle"></i> Accept
+                                    </button>
+                                    <button class="btn-complete" @onclick="() => CompleteActivity(schedule)">
+                                        <i class="bi-check-square"></i> Complete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="activity-section">
+            <h3 class="section-title">
+                <i class="bi-clock-history"></i> Activity History
+                <span class="badge bg-secondary">@ViewedActivities.Count</span>
+            </h3>
+
+            @if (ViewedActivities.Any())
+            {
+                <div class="activity-timeline">
+                    @foreach (var activity in ViewedActivities)
+                    {
+                        <div class="timeline-item @GetStatusClass(activity)">
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <h5>@activity.Customer?.Name</h5>
+                                    <span class="status-badge @GetStatusBadgeClass(activity)">
+                                        @GetStatusText(activity)
+                                    </span>
+                                </div>
+                                <div class="timeline-body">
+                                    <div class="timeline-meta">
+                                        <span><i class="bi-calendar"></i> @activity.StartDate.ToString("MMM dd, yyyy")</span>
+                                        <span><i class="bi-person"></i> @activity.CreatedById</span>
+                                        @if (activity.EndDate < DateTime.Now && activity.SurveyStatusId !=4)
+                                        {
+                                            <span class="text-danger"><i class="bi-exclamation-triangle"></i> Overdue</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state alert alert-danger fs-3" role="alert">
+                    <i class="bi-inbox"></i>
+                    <h3 class="alert-heading">No Data Found</h3>
+                    <p class="h4">Ooops!No actvity completed yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="metrics-container">
+        <div class="metrics-card">
+            <div class="metric-header">
+                <i class="bi-check-circle"></i>
+                <h3 class="fw-muted">Weekly Activity Status</h3>
+            </div>
+            <div class="metrics-grid">
+
+                <div class="chart-container">
+                    <canvas id="activityChart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="summary-card accepted">
+                        <div class="metric-value">@TAccepted</div>
+                        <div class="metric-label">Accepted</div>
+                    </div>
+                    <div class="summary-card completed">
+                        <div class="metric-value">@TCompletd</div>
+                        <div class="metric-label">Completed</div>
+                    </div>
+                    <div class="summary-card pending">
+                        <div class="metric-value">@TPending</div>
+                        <div class="metric-label">Pending</div>
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+    public Staff? CurrentUser;
+    public Schedule schedule { get; set; } = new();
+    List<Schedule>? AssignedActvity = new();
+    List<Schedule> ViewedActivities = new();
+    ApplicationUser SelectedApplicationUser { get; set; } = new();
+    private string? staffPhoneNumber;
+    private HubConnection? hubConnection;
+    private NotificationLoader? notificationComponent;
+    private string? currentUserId;
+    private bool shouldRenderNotifications = false;
+    private string? notificationMessage;
+
+
+    //chart status
+    private int TAccepted { get; set; }
+    private int TCompletd { get; set; }
+    private int TPending { get; set; }
+    private List<int> WeeklyActivityData { get; set; } = new();
+
+
+    int NotificationCounter => AssignedActvity?.Count() ?? 0;
+    bool IsNotificationViewed = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                var userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+
+                if (!string.IsNullOrEmpty(userEmail))
+                {
+                    CurrentUser = await DB.Staffs
+                        .FirstOrDefaultAsync(x => x.Email == userEmail) ?? new Staff();
+
+                    if (CurrentUser != null)
+                    {
+                        Console.WriteLine($"UserId: {CurrentUser.Id}");
+
+                        AssignedActvity = await DB.Schedules
+                            .Where(x => x.TeamLeaderId == CurrentUser.Id && !x.IsViewed)
+                            .Include(x => x.Customer)
+                            .ToListAsync();
+
+                        Console.WriteLine($"Total assigned activities: {AssignedActvity.Count}");
+                    }
+                    else
+                    {
+                        Console.WriteLine("User not found in the database.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("User email not found.");
+                }
+            }
+            else
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // Initialize SignalR connection
+            hubConnection = new HubConnectionBuilder()
+                .WithUrl(Navigation.ToAbsoluteUri("/notificationHub"))
+                .Build();
+
+            hubConnection.On<string>("ReceiveNotification", async (message) =>
+            {
+                await LoadData();
+                if (notificationComponent != null)
+                {
+                    await notificationComponent.ShowNotification(message);
+                }
+                StateHasChanged();
+            });
+
+            await hubConnection.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error occurred: {ex.Message}");
+        }
+    }
+    protected override async Task OnAfterRenderAsync(bool myRender)
+    {
+        if (myRender && shouldRenderNotifications && !string.IsNullOrEmpty(notificationMessage))
+        {
+            await JSRuntime.InvokeVoidAsync("alert", notificationMessage);
+            shouldRenderNotifications = false;
+        }
+        if (myRender)
+        {
+            await LoadActivityMetrics();
+            try
+            {
+                await InitializeChart();
+                await JSRuntime.InvokeVoidAsync("initActivityChart,");
+            }catch(Exception ex)
+            {
+                
+            }
+        }
+    }
+    private async Task LoadData()
+    {
+        try
+        {
+            // Get the current authenticated user
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // Get user email from claims
+            var userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                Console.WriteLine("User email not found in claims");
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // Load the current user using the email
+            CurrentUser = await DB.Staffs
+                .Include(s => s.TechnicianTitle)
+                .FirstOrDefaultAsync(s => s.Email == userEmail);
+
+            if (CurrentUser == null)
+            {
+                Console.WriteLine($"No user found with email: {userEmail}");
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            // Load activities assigned to the current user
+            var assignedTask = DB.Schedules
+                .Where(x => x.TeamLeaderId == CurrentUser.Id && !x.IsViewed)
+                .Include(x => x.Customer)
+                .Include(x => x.CreatedById)
+                .OrderByDescending(x => x.StartDate)
+                .ToListAsync();
+
+            var viewedTask = DB.Schedules
+                .Where(x => x.TeamLeaderId == CurrentUser.Id && x.IsViewed)
+                .Include(x => x.Customer)
+                .Include(x => x.CreatedById)
+                .OrderByDescending(x => x.StartDate)
+                .ToListAsync();
+
+            await Task.WhenAll(assignedTask, viewedTask);
+
+            AssignedActvity = await assignedTask;
+            ViewedActivities = await viewedTask;
+
+            Console.WriteLine($"Loaded {AssignedActvity.Count} new activities and {ViewedActivities.Count} viewed activities");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Error loading activities. Please refresh the page.");
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+    private async Task LoadActivityMetrics()
+    {
+        if (CurrentUser == null) return;
+
+        var today = DateTime.Today;
+        var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
+
+        TAccepted = await DB.Schedules
+            .CountAsync(a => a.TeamLeaderId == CurrentUser.Id && a.SurveyStatusId == 3); // i.e  Accepted
+
+        TCompletd = await DB.Schedules
+            .CountAsync(a => a.TeamLeaderId == CurrentUser.Id && a.SurveyStatusId == 4); // i.e  Completed
+
+        TPending = await DB.Schedules
+            .CountAsync(a => a.TeamLeaderId == CurrentUser.Id && a.SurveyStatusId == 2); // i.e  Pending
+
+        var rawData = await DB.Schedules
+            .Where(a => a.TeamLeaderId == CurrentUser.Id && a.StartDate >= startOfWeek)
+            .ToListAsync();
+
+        WeeklyActivityData = rawData
+            .GroupBy(a => a.StartDate.DayOfWeek)
+            .OrderBy(g => g.Key)
+            .Select(g => g.Count())
+            .ToList();
+
+        StateHasChanged();
+    }
+    private async Task InitializeChart()
+    {
+        await JSRuntime.InvokeVoidAsync("initActivityChart",
+            new
+            {
+                Accepted = TAccepted,
+                Completed = TCompletd,
+                Pending = TPending,
+                WeeklyData = WeeklyActivityData
+            });
+    }
+
+    private async Task MarkActivityAsViewed(Schedule activity)
+    {
+        if (AssignedActvity?.Contains(activity) == true)
+        {
+            AssignedActvity.Remove(activity);
+            ViewedActivities.Add(activity);
+
+            var activityToDB = await DB.Schedules.FirstOrDefaultAsync(x => x.Id == activity.Id);
+            if (activityToDB != null)
+            {
+                activityToDB.IsViewed = true;
+                await DB.SaveChangesAsync();
+            }
+
+            IsNotificationViewed = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleActivityList()
+    {
+        IsNotificationViewed = true;
+        StateHasChanged();
+    }
+
+    private async Task AccesptActvity()
+    {
+        if (schedule != null && schedule.SurveyStatusId == 1)
+        {
+            schedule.SurveyStatusId = 3;
+            var data = await DB.SaveChangesAsync();
+            Console.WriteLine($"xxxxxx > 3{data}");
+            await RefefreshActvityStatus();
+            StateHasChanged();
+        }
+    }
+
+    private async Task CompleteTask()
+    {
+        if (schedule != null && schedule.SurveyStatusId == 3)
+        {
+            schedule.SurveyStatusId = 4;
+            var completeAct = await DB.SaveChangesAsync();
+            Console.WriteLine($"yyyyyyyyyy > 4 {completeAct}");
+            await RefefreshActvityStatus();
+            StateHasChanged();
+        }
+    }
+    private async Task AcceptActivity(Schedule activity)
+    {
+        activity.SurveyStatusId = 3; // Accepted status
+        activity.IsViewed = true;
+        await DB.SaveChangesAsync();
+
+        // Move to viewed activities
+        AssignedActvity.Remove(activity);
+        ViewedActivities.Add(activity);
+
+        await JSRuntime.InvokeVoidAsync("showStatus", "success", "Activity accepted");
+        StateHasChanged();
+    }
+    private async Task CompleteActivity(Schedule activity)
+    {
+        activity.SurveyStatusId = 4; // Completed status
+        await DB.SaveChangesAsync();
+
+        await JSRuntime.InvokeVoidAsync("showStatus", "success", "Activity marked as complete");
+        StateHasChanged();
+    }
+    private string GetStatusClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3 => "accepted",
+            4 => "completed",
+            _ => "pending"
+        };
+    }
+    private string GetStatusBadgeClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3=> "bg-warning",
+            4 => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+    private string GetStatusText(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3=> "In Progress",
+            4 => "Completed",
+            _ => "Pending"
+        };
+    }
+    private async Task RefefreshActvityStatus()
+    {
+        if (schedule != null)
+        {
+            schedule = await DB.Schedules.FirstOrDefaultAsync(x => x.Id == schedule.Id);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection != null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}
+||**********************||
+@page "/survey-dashboard"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.SignalR.Client
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+@inject ApplicationDbContext _db
+@rendermode InteractiveServer
+
+<div class="container-fluid">
+    <!-- Real-time Notification Feed -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success opacity-50 text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5><i class="bi bi-bell-fill me-2"></i>Survey Activity Feed</h5>
+                        <button class="btn btn-sm btn-light" @onclick="ClearNotifications">
+                            <i class="bi bi-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0" style="max-height: 300px; overflow-y: auto;">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var notification in Notifications.OrderByDescending(n => n.Timestamp))
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0 me-3">
+                                        <span class="badge @GetNotificationBadge(notification.Type)">
+                                            @notification.Type
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">@notification.Title</div>
+                                        <small class="text-muted">@notification.Message</small>
+                                        <div class="text-end">
+                                            <small>@notification.Timestamp.ToString("hh:mm tt")</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Survey Status Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-light text-dark">
+                <div class="card-body">
+                    <h6 class="card-title">New Surveys</h6>
+                    <h2 class="card-text">@StatusCounts.New</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light text-dark">
+                <div class="card-body">
+                    <h6 class="card-title">In Progress</h6>
+                    <h2 class="card-text">@StatusCounts.InProgress</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light text-dark">
+                <div class="card-body">
+                    <h6 class="card-title">Completed</h6>
+                    <h2 class="card-text">@StatusCounts.Completed</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light text-dark">
+                <div class="card-body">
+                    <h6 class="card-title">Overdue</h6>
+                    <h2 class="card-text">@StatusCounts.Overdue</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Surveys Table -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5><i class="bi bi-list-check me-2"></i>Recent Site Surveys</h5>
+                      @*   <div class="input-group" style="width: 300px;">
+                            <input type="text" class="form-control" placeholder="Search..." 
+                                   @bind="searchText" @bind:event="oninput" />
+                            <button class="btn btn-outline-secondary" @onclick="RefreshData">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </div> *@
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Ref #</th>
+                                <th>Customer</th>
+                                <th>Site Location</th>
+                                <th>Assigned Staff</th>
+                                <th>Status</th>
+                                <th>Last Update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var survey in FilteredSurveys)
+                            {
+                                <tr>
+                                    <td>SV-@survey.Id.ToString("D4")</td>
+                                    <td>@survey.Customer?.Name</td>
+                                    <td>
+                                        @survey.Site?.PlotNumber
+                                        <small class="text-muted d-block">@survey.Site?.District</small>
+                                    </td>
+                                    <td>@survey.TeamLeader?.Name</td>
+                                    <td>
+                                        <span class="badge @GetSurveyStatusBadge(survey.SurveyStatus!)">
+                                            @survey.SurveyStatus?.Name
+                                        </span>
+                                        @if(survey.EndDate < DateTime.Now && survey.SurveyStatus?.Name != "Completed")
+                                        {
+                                            <span class="badge bg-danger ms-1">Overdue</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @survey.StartDate.ToString("g")
+                                        <small class="text-muted d-block">
+                                            @GetTimeElapsed(survey.StartDate)
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                                @onclick="() => ViewSurveyDetails(survey.Id)"
+                                                title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        @if (survey.SurveyStatus?.Name == "Completed")
+                                        {
+                                            <button class="btn btn-sm btn-outline-success ms-1" 
+                                                    @onclick="() => GenerateInvoice(survey.Id)"
+                                                    title="Create Invoice">
+                                                <i class="bi bi-receipt"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <Pagination CurrentPage="currentPage" 
+                               TotalPages="totalPages" 
+                               OnPageChanged="PageChanged" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Data
+    private List<Schedule> allSurveys = new();
+    private List<Schedule> filteredSurveys = new();
+    private List<Notification> notifications = new();
+    private StatusCount statusCounts = new();
+    private HubConnection? hubConnection;
+    private string searchText = "";
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+
+    // Properties
+    private List<Schedule> FilteredSurveys => filteredSurveys
+        .Skip((currentPage - 1) * pageSize)
+        .Take(pageSize)
+        .ToList();
+
+    private List<Notification> Notifications => notifications
+        .OrderByDescending(n => n.Timestamp)
+        .ToList();
+
+    private StatusCount StatusCounts => statusCounts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSurveyData();
+        await InitializeSignalR();
+    }
+
+    private async Task LoadSurveyData()
+    {
+        allSurveys = await _db.Schedules
+            .Include(s => s.Customer)
+            .Include(s => s.Site)
+            .Include(s => s.TeamLeader)
+            .Include(s => s.SurveyStatus)
+            .Where(s => s.SurveyStatusId != null)
+            .OrderByDescending(s => s.StartDate)
+            .ToListAsync();
+
+        ApplyFilters();
+        CalculateStatusCounts();
+    }
+
+    private void ApplyFilters()
+    {
+        filteredSurveys = allSurveys
+            .Where(s => string.IsNullOrEmpty(searchText) ||
+                s.Customer!.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                s.Site!.PlotNumber.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                s.Site.District.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        totalPages = (int)Math.Ceiling(filteredSurveys.Count / (double)pageSize);
+        currentPage = Math.Max(1, Math.Min(currentPage, totalPages));
+    }
+
+    private void CalculateStatusCounts()
+    {
+        statusCounts = new StatusCount
+        {
+            New = allSurveys.Count(s => s.SurveyStatus?.Name == "New"),
+            InProgress = allSurveys.Count(s => s.SurveyStatus?.Name == "In Progress"),
+            Completed = allSurveys.Count(s => s.SurveyStatus?.Name == "Completed"),
+            Overdue = allSurveys.Count(s => 
+                s.SurveyStatus?.Name != "Completed" && 
+                s.EndDate < DateTime.Now)
+        };
+    }
+
+    private async Task InitializeSignalR()
+    {
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavigationManager.ToAbsoluteUri("/siteHub"))
+            .Build();
+
+        hubConnection.On<Schedule>("SurveyUpdated", async (survey) =>
+        {
+            // Update existing or add new survey
+            var existing = allSurveys.FirstOrDefault(s => s.Id == survey.Id);
+            if (existing != null)
+            {
+                var index = allSurveys.IndexOf(existing);
+                allSurveys[index] = survey;
+            }
+            else
+            {
+                allSurveys.Insert(0, survey);
+            }
+
+            ApplyFilters();
+            CalculateStatusCounts();
+            StateHasChanged();
+        });
+
+        hubConnection.On<string, string>("SurveyNotification", (title, message) =>
+        {
+            notifications.Add(new Notification
+            {
+                Type = "Survey",
+                Title = title,
+                Message = message,
+                Timestamp = DateTime.Now
+            });
+            
+            StateHasChanged();
+            
+            // Auto-remove old notifications
+            if (notifications.Count > 50)
+            {
+                notifications.RemoveRange(0, 10);
+            }
+        });
+
+        await hubConnection.StartAsync();
+    }
+
+    private string GetSurveyStatusBadge(SurveyStatus status)
+    {
+        return status.Name switch
+        {
+            "New" => "bg-secondary",
+            "Pending" => "bg-warning text-dark",
+            "In Progress" => "bg-primary",
+            "Completed" => "bg-success",
+            "Overdued" => "bg-danger",
+            "Cancelled" => "bg-dark",
+            _ => "bg-info"
+        };
+    }
+
+    private string GetNotificationBadge(string type)
+    {
+        return type switch
+        {
+            "Survey" => "bg-primary",
+            "Assignment" => "bg-info text-dark",
+            "Completion" => "bg-success",
+            "Warning" => "bg-warning text-dark",
+            "Error" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetTimeElapsed(DateTime? timestamp)
+    {
+        if (!timestamp.HasValue) return "N/A";
+        
+        var elapsed = DateTime.Now - timestamp.Value;
+        if (elapsed.TotalMinutes < 60)
+            return $"{(int)elapsed.TotalMinutes}m ago";
+        if (elapsed.TotalHours < 24)
+            return $"{(int)elapsed.TotalHours}h ago";
+        return $"{(int)elapsed.TotalDays}d ago";
+    }
+
+    private void ViewSurveyDetails(int surveyId)
+    {
+        NavigationManager.NavigateTo($"/surveys/details/{surveyId}");
+    }
+
+    private async Task GenerateInvoice(int surveyId)
+    {
+        var result = await JSRuntime.InvokeAsync<bool>("confirm", 
+            "Generate invoice for this survey?");
+        
+        if (result)
+        {
+            NavigationManager.NavigateTo($"/invoices/create/{surveyId}");
+        }
+    }
+
+    private void ClearNotifications()
+    {
+        notifications.Clear();
+    }
+
+    private async Task RefreshData()
+    {
+        await LoadSurveyData();
+        notifications.Add(new Notification
+        {
+            Type = "System",
+            Title = "Data Refreshed",
+            Message = "Survey data has been refreshed",
+            Timestamp = DateTime.Now
+        });
+    }
+
+    private void PageChanged(int page)
+    {
+        currentPage = page;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+
+    // Helper classes
+    private class Notification
+    {
+        public string Type { get; set; } = "Info";
+        public string Title { get; set; } = "";
+        public string Message { get; set; } = "";
+        public DateTime Timestamp { get; set; } = DateTime.Now;
+    }
+
+    private class StatusCount
+    {
+        public int New { get; set; }
+        public int InProgress { get; set; }
+        public int Completed { get; set; }
+        public int Overdue { get; set; }
+    }
+}
+
+|| ************Customer sites **************||
+
+                                        <hr class="my-4" />
+                                        <h6 class="fw-bold">Additional Site Information (if any)</h6>
+
+                                        <div class="table-responsive mb-3">
+                                            <table class="table table-borderless">
+                                                <thead class="bg-light">
+                                                    <tr>
+                                                        <th>Site Name</th>
+                                                        <th>TIN</th>
+                                                        <th>Phone Number</th>
+                                                         <th>Latitude</th>
+                                                        <th>Longitude</th> 
+                                                        <th>Region</th>
+                                                        <th>Shehia/Ward</th>
+                                                        <th>District</th>
+                                                        <th>Street</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="table-light">
+                                                    @foreach (var site in Site)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <InputText @bind-Value="site.SiteName" class="form-control"
+                                                                @onchange="@(() => CheckForCompanySite(site))" />
+                                                            </td>
+                                                            <td>
+                                                                @if (site.SiteName?.ToLower() == "company")
+                                                                {
+                                                                    <InputText @bind-Value="site.TIN" class="form-control" />
+                                                                    <ValidationMessage For="@(() => site.TIN)" />
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="text-muted">—</span>
+                                                                }
+                                                            </td>
+                                                            <td><InputText @bind-Value="site.SitePhoneNumber" class="form-control" /></td>
+                                                          @*   <td><InputNumber @bind-Value="site.Latitude" class="form-control" step="0.000001" /></td>
+                                                            <td><InputNumber @bind-Value="site.Longitude" class="form-control" step="0.000001" /></td> *@
+                                                            <td><InputText @bind-Value="site.Region" class="form-control"/></td>
+                                                            <td><InputText @bind-Value="site.District" class="form-control" /></td>
+                                                            <td><InputText @bind-Value="site.shehia" class="form-control" /></td>
+                                                          
+                                                            <td>
+                                                                <div class="d-flex gap-1">
+                                                                    <button @onclick="AddSite" class="btn btn-outline-primary" type="button" title="Add more">+</button>
+                                                                    @if (site == Site.Last())
+                                                                    {
+                                                                        <button @onclick="@(() => RemoveSite(site))" class="btn btn-outline-danger" type="button" title="Cancel">×</button>
+                                                                    }
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                       
+                       
+                       </table>
+
+
+
+                       ||****************NEW TECH *********||
+                       @page "/techns"
+@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Shared.ViewModels
+@using System.Security.Claims
+@using Microsoft.AspNetCore.SignalR.Client
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject ApplicationDbContext DB
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Dashboard</PageTitle>
+<PageHeader Title="My Activities" Description="Manage your assigned work activities" />
+
+<NotificationLoader @ref="notificationComponent" OnViewAssignments="ToggleActivityList" />
+
+<div class="dashboard-container">
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-header">
+            @if (NotificationCounter > 0)
+            {
+                <div class="new-activities-alert" @onclick="ToggleActivityList">
+                    <div class="alert-content">
+                        <i class="bi-bell-fill"></i>
+                        <span>You have @NotificationCounter new @(NotificationCounter == 1 ? "activity" : "activities")</span>
+                        <div class="badge-pill">@NotificationCounter</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="dashboard-content">
+            @if (IsNotificationViewed && AssignedActivity?.Any() == true)
+            {
+                <div class="activity-section">
+                    <h3 class="section-title">
+                        <i class="bi-list-check"></i> New Assignments
+                        <span class="badge bg-primary">New</span>
+                    </h3>
+
+                    <div class="activity-cards">
+                        @foreach (var schedule in AssignedActivity)
+                        {
+                            <div class="activity-card">
+                                <div class="card-header" @onclick="() => { MarkActivityAsViewed(schedule); ToggleCardDetails(schedule.Id); }">
+                                    <h4>@schedule.Customer?.Name</h4>
+                                    <span class="status-badge pending">Pending</span>
+                                    <i class="bi-chevron-down toggle-icon @(expandedCards.Contains(schedule.Id) ? "rotated" : "")"></i>
+                                </div>
+
+                                @if (expandedCards.Contains(schedule.Id))
+                                {
+                                    <div class="card-body">
+                                        <div class="activity-meta">
+                                            <div><i class="bi-geo-alt"></i> <span>@schedule.Customer?.Address</span></div>
+                                            <div><i class="bi-calendar"></i> <span>@schedule.StartDate.ToString("MMM dd, yyyy")</span></div>
+                                            <div><i class="bi-clock"></i> <span>@schedule.StartDate.ToString("hh:mm tt") - @schedule.EndDate.ToString("hh:mm tt")</span></div>
+                                            <div><i class="bi-person"></i> <span>Assigned by: @schedule.CreatedById</span></div>
+                                            <div><i class="bi-telephone"></i> <span>@schedule.Customer?.PrimaryPhone</span></div>
+                                        </div>
+
+                             
+
+                                        <div class="activity-actions">
+                                           @if (schedule.SurveyStatusId == 2)
+                                            {
+                                                <button class="btn-accept" @onclick="() => ShowAcceptConfirmation(schedule)">
+                                                    <i class="bi-check-circle"></i> Accept
+                                                </button>
+                                            }
+                                            @if (schedule.SurveyStatusId == 3)
+                                            {
+                                                <button class="btn-complete" @onclick="() => ShowCompleteConfirmation(schedule)">
+                                                    <i class="bi-check-square"></i> Complete
+                                                </button>
+                                            }
+                                            <button class="btn btn-outline-secondary" @onclick="() => NavigateToDetails(schedule)">
+                                                <i class="bi-info-circle"></i> Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            else if (IsNotificationViewed && AssignedActivity?.Any() != true)
+            {
+                <div class="activity-section">
+                    <div class="empty-state">
+                        <i class="bi-calendar-check"></i>
+                        <h3>No New Assignments</h3>
+                        <p>You're all caught up! New activities will appear here when assigned.</p>
+                        <button class="btn btn-primary mt-3" @onclick="RefreshActivities">
+                            <i class="bi-arrow-repeat"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <div class="activity-section">
+                <h3 class="section-title">
+                    <i class="bi-clock-history"></i> Activity History
+                    <span class="badge bg-secondary">@ViewedActivities.Count</span>
+                </h3>
+
+                @if (ViewedActivities.Any())
+                {
+                    <div class="activity-timeline">
+                        @foreach (var activity in ViewedActivities)
+                        {
+                            <div class="timeline-item @GetStatusClass(activity)">
+                                <div class="timeline-point"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <h5>@activity.Customer?.Name</h5>
+                                        <span class="status-badge @GetStatusBadgeClass(activity)">@GetStatusText(activity)</span>
+                                    </div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-meta">
+                                            <span><i class="bi-geo-alt"></i> @activity.Customer?.Address</span>
+                                            <span><i class="bi-calendar"></i> @activity.StartDate.ToString("MMM dd, yyyy")</span>
+                                            <span><i class="bi-clock"></i> @activity.StartDate.ToString("hh:mm tt") - @activity.EndDate.ToString("hh:mm tt")</span>
+                                            <span><i class="bi-person"></i> @activity.CreatedById</span>
+                                            @if (activity.EndDate < DateTime.Now && activity.SurveyStatusId != 4)
+                                            {
+                                                <span class="text-danger"><i class="bi-exclamation-triangle"></i> Overdue</span>
+                                            }
+                                        </div>
+
+                                        @if (activity.SurveyStatusId == 3)
+                                        {
+                                            <button class="btn btn-success mt-2" @onclick="() => ShowCompleteConfirmation(activity)">
+                                                <i class="bi-check-square"></i> Complete
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi-inbox"></i>
+                        <h3>No Activity History</h3>
+                        <p>Your completed activities will appear here.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="metrics-container">
+            <div class="metrics-card">
+                <div class="metric-header">
+                    <i class="bi-check-circle"></i>
+                    <h3>Weekly Activity Status</h3>
+                </div>
+                <div class="metrics-grid">
+                    <div class="chart-container">
+                        <canvas id="statusChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="summary-cards">
+                        <div class="summary-card accepted">
+                            <div class="metric-value">@TAccepted</div>
+                            <div class="metric-label">Accepted</div>
+                        </div>
+                        <div class="summary-card completed">
+                            <div class="metric-value">@TCompleted</div>
+                            <div class="metric-label">Completed</div>
+                        </div>
+                        <div class="summary-card pending">
+                            <div class="metric-value">@TPending</div>
+                            <div class="metric-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Confirmation Modals -->
+    @if (showAcceptConfirmation)
+    {
+        <div class="confirmation-modal">
+            <div class="modal-content">
+                <h4>Confirm Acceptance</h4>
+                <p>Are you sure you want to accept this activity for @selectedActivity?.Customer?.Name?</p>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" @onclick="() => showAcceptConfirmation = false">Cancel</button>
+                    <button class="btn btn-primary" @onclick="() => AcceptActivity(selectedActivity)">Confirm</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (showCompleteConfirmation)
+    {
+        <div class="confirmation-modal">
+            <div class="modal-content">
+                <h4>Confirm Completion</h4>
+                <p>Are you sure you want to mark this activity as complete for @selectedActivity?.Customer?.Name?</p>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" @onclick="() => showCompleteConfirmation = false">Cancel</button>
+                    <button class="btn btn-success" @onclick="() => CompleteActivity(selectedActivity)">Confirm</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Toast Notification -->
+    @if (showToast)
+    {
+        <div class="toast-notification @toastClass">
+            <i class="@toastIcon"></i>
+            <span>@toastMessage</span>
+            <button class="btn-close" @onclick="() => showToast = false">
+                <i class="bi-x"></i>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private Staff? CurrentUser;
+    private List<Schedule> AssignedActivity = new();
+    private List<Schedule> ViewedActivities = new();
+    private HubConnection? hubConnection;
+    private NotificationLoader? notificationComponent;
+    private bool IsNotificationViewed = false;
+    private int TAccepted, TCompleted, TPending;
+    private List<int> WeeklyActivityData = new();
+    private HashSet<int> expandedCards = new();
+    private bool isLoading = true;
+    private bool showAcceptConfirmation = false;
+    private bool showCompleteConfirmation = false;
+    private Schedule? selectedActivity;
+    private bool showToast = false;
+    private string toastMessage = "";
+    private string toastClass = "";
+    private string toastIcon = "";
+
+    int NotificationCounter => AssignedActivity?.Count ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (!user.Identity?.IsAuthenticated ?? true)
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+
+            var userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+
+            CurrentUser = await DB.Staffs.FirstOrDefaultAsync(x => x.Email == userEmail);
+
+            if (CurrentUser == null)
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+
+            await LoadData();
+            await LoadActivityMetrics();
+
+            hubConnection = new HubConnectionBuilder()
+                .WithUrl(Navigation.ToAbsoluteUri("/siteHub"))
+                .WithAutomaticReconnect()
+                .Build();
+
+            hubConnection.On<string>("ReceiveNotification", async (message) =>
+            {
+                await LoadData();
+                if (notificationComponent != null)
+                {
+                    await notificationComponent.ShowNotification(message);
+                }
+                ShowToast(message, "info", "bi-bell-fill");
+                await InvokeAsync(StateHasChanged);
+            });
+
+            hubConnection.Reconnected += async (connectionId) =>
+            {
+                await LoadData();
+                await InvokeAsync(StateHasChanged);
+            };
+
+            await hubConnection.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Initialization error: {ex.Message}");
+            ShowToast("Error loading dashboard", "danger", "bi-exclamation-triangle");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("initActivityChart", new
+                {
+                    Accepted = TAccepted,
+                    Completed = TCompleted,
+                    Pending = TPending,
+                    WeeklyData = WeeklyActivityData
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Chart initialization error: {ex.Message}");
+            }
+        }
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            AssignedActivity = await DB.Schedules
+                .Where(x => x.TeamLeaderId == CurrentUser!.Id && !x.IsViewed)
+                .Include(x => x.Customer)
+                .OrderBy(x => x.StartDate)
+                .ToListAsync();
+
+            ViewedActivities = await DB.Schedules
+                .Where(x => x.TeamLeaderId == CurrentUser!.Id && x.IsViewed)
+                .Include(x => x.Customer)
+                .OrderByDescending(x => x.StartDate)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+            ShowToast("Error loading activities", "danger", "bi-exclamation-triangle");
+        }
+    }
+
+    private async Task LoadActivityMetrics()
+    {
+        try
+        {
+            if (CurrentUser == null) return;
+
+            var today = DateTime.Today;
+            var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
+
+            TAccepted = await DB.Schedules
+                .CountAsync(a => a.TeamLeaderId == CurrentUser.Id && a.SurveyStatusId == 3);
+
+            TCompleted = await DB.Schedules
+                .CountAsync(a => a.TeamLeaderId == CurrentUser.Id && a.SurveyStatusId == 4);
+
+            TPending = await DB.Schedules
+                .CountAsync(a => a.TeamLeaderId == CurrentUser.Id && a.SurveyStatusId == 2);
+
+            var rawData = await DB.Schedules
+                .Where(a => a.TeamLeaderId == CurrentUser.Id && a.StartDate >= startOfWeek)
+                .ToListAsync();
+
+            WeeklyActivityData = rawData
+                .GroupBy(a => a.StartDate.DayOfWeek)
+                .OrderBy(g => g.Key)
+                .Select(g => g.Count())
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading metrics: {ex.Message}");
+        }
+    }
+
+    private async Task RefreshActivities()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            await LoadData();
+            await LoadActivityMetrics();
+            ShowToast("Activities refreshed", "success", "bi-check-circle");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error refreshing activities: {ex.Message}");
+            ShowToast("Error refreshing activities", "danger", "bi-exclamation-triangle");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ToggleCardDetails(int activityId)
+    {
+        if (expandedCards.Contains(activityId))
+        {
+            expandedCards.Remove(activityId);
+        }
+        else
+        {
+            expandedCards.Add(activityId);
+        }
+    }
+
+    private void ToggleActivityList()
+    {
+        IsNotificationViewed = !IsNotificationViewed;
+    }
+
+    private async Task MarkActivityAsViewed(Schedule schedule)
+    {
+        try
+        {
+            schedule.IsViewed = true;
+            await DB.SaveChangesAsync();
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error marking activity as viewed: {ex.Message}");
+            ShowToast("Error updating activity", "danger", "bi-exclamation-triangle");
+        }
+    }
+
+    private void ShowAcceptConfirmation(Schedule schedule)
+    {
+        selectedActivity = schedule;
+        showAcceptConfirmation = true;
+    }
+
+    private void ShowCompleteConfirmation(Schedule schedule)
+    {
+        selectedActivity = schedule;
+        showCompleteConfirmation = true;
+    }
+
+    private async Task AcceptActivity(Schedule schedule)
+    {
+        showAcceptConfirmation = false;
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            schedule.SurveyStatusId = 3; // Accepted status
+            schedule.IsViewed = true;
+            await DB.SaveChangesAsync();
+
+            if (hubConnection != null)
+            {
+                await hubConnection.SendAsync("SurveyAccepted", schedule.Id, CurrentUser?.Id.ToString());
+            }
+
+            await LoadData();
+            await LoadActivityMetrics();
+            ShowToast("Activity accepted successfully", "success", "bi-check-circle");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error accepting activity: {ex.Message}");
+            ShowToast("Error accepting activity", "danger", "bi-exclamation-triangle");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task CompleteActivity(Schedule schedule)
+    {
+        showCompleteConfirmation = false;
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            schedule.SurveyStatusId = 4; // Completed status
+            await DB.SaveChangesAsync();
+
+            if (hubConnection != null)
+            {
+                await hubConnection.SendAsync("SurveyCompleted", schedule.Id);
+            }
+
+            await LoadData();
+            await LoadActivityMetrics();
+            ShowToast("Activity marked as complete", "success", "bi-check-circle");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error completing activity: {ex.Message}");
+            ShowToast("Error completing activity", "danger", "bi-exclamation-triangle");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void NavigateToDetails(Schedule schedule)
+    {
+        Navigation.NavigateTo($"/activity/details/{schedule.Id}");
+    }
+
+    private string GetStatusClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            2 => "pending",    // Pending
+            3 => "in-progress", // In Progress
+            4 => "completed",   // Completed
+            _ => "pending"      // Default
+        };
+    }
+
+    private string GetStatusBadgeClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            2 => "pending",    // Pending - yellow
+            3 => "in-progress", // In Progress - blue
+            4 => "completed",   // Completed - green
+            _ => "pending"      // Default
+        };
+    }
+
+    private string GetStatusText(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            2 => "Pending",
+            3 => "In Progress",
+            4 => "Completed",
+            _ => "Unknown"
+        };
+    }
+
+    private void ShowToast(string message, string type, string icon)
+    {
+        toastMessage = message;
+        toastClass = type;
+        toastIcon = icon;
+        showToast = true;
+
+        Task.Delay(5000).ContinueWith(_ =>
+        {
+            InvokeAsync(() =>
+            {
+                showToast = false;
+                StateHasChanged();
+            });
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}
+
+
+
+<--------- support ------->
+@page "/request"
+@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Shared.Models.Complaints
+@inject ApplicationDbContext _Db
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Customer Support</PageTitle>
+<PageHeader Title="Customer Support Section" Description="Use this sectionTrack your inquiries and complaints" />
+
+<div class="container">
+    <div class="text-center mb-5">
+       
+        <p class="lead">Track any inquiries and complaints in here</p>
+    </div>
+
+    <!-- Tracking Cards Section -->
+    <div class="row g-4">
+        <!-- Inquiry Tracking Card -->
+        <div class="col-md-6">
+            <div class="card border-secondary h-100">
+                <div class="card-header bg-primary opacity-50 text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-question-circle me-2"></i>Track Inquiry
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="inquiryTracker" OnValidSubmit="TrackInquiry" FormName="inquiry">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Inquiry Ticket Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-ticket-detailed"></i>
+                                </span>
+                                <InputText @bind-Value="inquiryTracker.TicketNumber"
+                                           class="form-control"
+                                           placeholder="eg.C-5C9312E9" />
+                            </div>
+                            <div class="form-text">Enter the ticket number you received</div>
+                        </div>
+                        <button class="btn btn-success  w-25" type="submit">
+                            <i class="bi bi-search me-2"></i>Track Inquiry
+                        </button>
+                    </EditForm>
+
+                    @if (isLoading)
+                    {
+                        <div class="text-center mt-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Searching for your inquiry...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaint Tracking Card -->
+        <div class="col-md-6">
+            <div class="card border-secondary h-100">
+                <div class="card-header bg-success opacity-50 text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Track Complaint
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="complaintTracker" OnValidSubmit="TrackComplaint" FormName="search">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-danger" />
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Complaint Ticket Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-ticket-detailed"></i>
+                                </span>
+                                <InputText class="form-control"
+                                           @bind-Value="complaintTracker.TicketNumber"
+                                           placeholder="e.g. CMP-20250618000640" />
+                            </div>
+                            <div class="form-text">Enter the complaint ticket number</div>
+                        </div>
+                        <button  type="submit" title="Track Complaint">
+                            <i class="bi bi-search me-2"></i>Track Complaint
+                        </button>
+                    </EditForm>
+
+                    @if (complaintLoading)
+                    {
+                        <div class="text-center mt-3">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Searching for your complaint...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    @if (inquiry != null || complaint != null)
+    {
+        <div class="mt-5">
+            <!-- Inquiry Results -->
+            @if (inquiry != null)
+            {
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-primary opacity-50 text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="bi bi-info-circle ms-2 me-2"></i>Inquiry Details
+                            </h4>
+                            <span class="badge bg-light text-dark fs-6">
+                                @inquiry.TicketNumber
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Customer Information</h5>
+                                <dl class="row">
+                                    <dt class="col-sm-4">Ticket Number</dt>
+                                    <dd class="col-sm-8">@inquiry.TicketNumber</dd>
+
+                                    <dt class="col-sm-4">Customer Name</dt>
+                                    <dd class="col-sm-8">@inquiry.Name</dd>
+
+                                    <dt class="col-sm-4">Customer Category</dt>
+                                    <dd class="col-sm-8">@inquiry.CustomerType?.Name</dd>
+
+                                    <dt class="col-sm-4">Inquiry Date</dt>
+                                    <dd class="col-sm-8">@inquiry.RecordedDate.ToString("dd MMM yyyy")</dd>
+
+                                    <dt class="col-sm-4">Contact Person</dt>
+                                    <dd class="col-sm-8">@inquiry.ContactPerson</dd>
+
+                                    <dt class="col-sm-4">Primary Email</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="mailto:@inquiry.PrimaryEmail">@inquiry.PrimaryEmail</a>
+                                    </dd>
+
+                                    <dt class="col-sm-4">Primary Phone</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="tel:@inquiry.PrimaryPhone">@inquiry.PrimaryPhone</a>
+                                    </dd>
+
+                                    <dt class="col-sm-4">Address</dt>
+                                    <dd class="col-sm-8">@inquiry.Address</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Status Information</h5>
+                                @if (schedule != null)
+                                {
+                                    <div class="alert @GetStatusAlertClass(schedule.SurveyStatusId)">
+                                        <h6>
+                                            <i class="bi @GetStatusIcon(schedule.SurveyStatusId) me-2"></i>
+                                            Current Status: @schedule.SurveyStatus?.Name
+                                        </h6>
+                                        <p class="mb-1">
+                                            <i class="bi bi-calendar me-2"></i>
+                                            Scheduled Date: @schedule.StartDate.ToString("dd MMM yyyy")
+                                        </p>
+                                        <p class="mb-1">
+                                            <i class="bi bi-person me-2"></i>
+                                            Assigned To: @schedule.TeamLeader?.Name, @schedule.TeamLeader?.Phone
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(scheduleRemarks))
+                                        {
+                                            <div class="mt-2 p-2 bg-light rounded">
+                                                <strong>Remarks:</strong> @scheduleRemarks
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                        No active schedule found for this inquiry
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Additional Sections -->
+                        @if (inquiry.CustomerSites != null && inquiry.CustomerSites.Any())
+                        {
+                            <div class="mt-4">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="bi bi-building me-2"></i>Related Sites
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Site Name</th>
+                                                <th>Region</th>
+                                                <th>District</th>
+                                                <th>Shehia/Ward</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var site in inquiry.CustomerSites)
+                                            {
+                                                <tr>
+                                                    <td>@site.SiteName</td>
+                                                    <td>@site.Region</td>
+                                                    <td>@site.District</td>
+                                                    <td>@site.shehia</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Invoices != null && Invoices.Any())
+                        {
+                            <div class="mt-4">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="bi bi-receipt me-2"></i>Billing Information
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Reference #</th>
+                                                <th>Amount Due(TZS)</th>
+                                                <th>Due Date</th>
+                                                <th>Service</th>
+                                                <th>Status</th>
+                                                <th>Payment Mode</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var bill in Invoices)
+                                            {
+                                                <tr>
+                                                    <td>@bill.ReferenceNumber</td>
+                                                    <td>@bill.AmountDue</td>
+                                                    <td>@bill.DueDate.ToString("dd MMM yyyy")</td>
+                                                    <td>@bill.Service?.Name</td>
+                                                    <td>
+                                                        @if (bill.IsPaid)
+                                                        {
+                                                            <span class="badge bg-warning">Pending</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-danger">Unpaid</span>
+                                                        }
+                                                    </td>
+                                                    <td>@bill.PaymentMode?.Name</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                        else if (hasSearched)
+                        {
+                            <div class="alert alert-danger mt-3">Oops!No invoice(s) issued for this customer yet.</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (complaint != null)
+            {
+                <div class="card shadow-lg">
+                    <div class="card-header bg-success opacity-50 text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="bi bi-exclamation-octagon me-2"></i>Complaint Details
+                            </h4>
+                            <div>
+                                <span class="badge bg-light text-dark fs-6 ms-1 me-2">
+                                    @complaint.TicketNumber
+                                </span>
+                                <span class="badge @GetComplaintStatusBadge(complaint.ComplaintStatus?.Name)">
+                                    @complaint.ComplaintStatus?.Name
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Complaint Information</h5>
+                                <dl class="row">
+                                    <dt class="col-sm-4">Submitted By</dt>
+                                    <dd class="col-sm-8">@complaint.Customer?.Name</dd>
+
+                                    <dt class="col-sm-4">Issue Type</dt>
+                                    <dd class="col-sm-8">@complaint.Issue</dd>
+
+                                    <dt class="col-sm-4">Submitted Date</dt>
+                                    <dd class="col-sm-8">@complaint.SubmittedDate.ToString("dd MMM yyyy hh:mm tt")</dd>
+
+                                    <dt class="col-sm-4">Last Updated</dt>
+                                    <dd class="col-sm-8">@complaint.SubmittedDate.ToString("dd MMM yyyy hh:mm tt")</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Resolution Details</h5>
+                                @if (complaint.AssignedTo != null)
+                                {
+                                    <div class="alert alert-info">
+                                        <h6>
+                                            <i class="bi bi-person-workspace me-2"></i>
+                                            Assigned To: @complaint.AssignedTo.FullName
+                                        </h6>
+                                        <p class="mb-1">
+                                            <i class="bi bi-telephone me-2"></i>
+                                            Contact: @complaint.AssignedTo.Phone
+                                        </p>
+                                        <p class="mb-1">
+                                            <i class="bi bi-envelope me-2"></i>
+                                            Email: <a href="mailto:@complaint.AssignedTo.Email">@complaint.AssignedTo.Email</a>
+                                        </p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                        No staff member assigned yet
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <h5 class="border-bottom pb-2">
+                                <i class="bi bi-card-text me-2"></i>Complaint Details
+                            </h5>
+                            <div class="p-3 bg-light rounded">
+                                @complaint.Details
+                            </div>
+                        </div>
+
+                       @*  @if (!string.IsNullOrEmpty(complaint.))
+                        {
+                            <div class="mt-3">
+                                <h5 class="border-bottom pb-2 text-success">
+                                    <i class="bi bi-check-circle me-2"></i>Resolution
+                                </h5>
+                                <div class="p-3 bg-success bg-opacity-10 rounded">
+                                    @complaint.Details
+                                </div>
+                            </div>
+                        } *@
+
+                       
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Not Found Messages -->
+    @if (hasSearched && inquiry == null && !isLoading)
+    {
+        <div class="alert alert-warning mt-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                <div>
+                    <h5 class="alert-heading">Inquiry Not Found</h5>
+                    <p class="mb-0">We couldn't find an inquiry with that ticket number. Please check the number and try again.</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (complaintNotFound && !complaintLoading)
+    {
+        <div class="alert alert-warning mt-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                <div>
+                    <h5 class="alert-heading">Complaint Not Found</h5>
+                    <p class="mb-0">No complaint found with that ticket number. Please verify the number or contact support.</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    // Inquiry tracking variables
+    private InquiryTracker inquiryTracker = new();
+    private Customer? inquiry;
+    private bool isLoading = false;
+    private bool hasSearched = false;
+    private Schedule? schedule;
+    private string scheduleRemarks = "";
+    private List<Bill> Invoices = new();
+
+    // Complaint tracking variables
+    private ComplaintTracker complaintTracker = new();
+    private Complaint? complaint;
+    private bool complaintLoading = false;
+    private bool complaintNotFound = false;
+
+    private async Task TrackInquiry()
+    {
+        if (string.IsNullOrWhiteSpace(inquiryTracker.TicketNumber))
+        {
+            inquiry = null;
+            hasSearched = true;
+            return;
+        }
+
+        isLoading = true;
+        inquiry = null;
+        schedule = null;
+        scheduleRemarks = "";
+        hasSearched = true;
+
+        try
+        {
+            inquiry = await _Db.Customers
+                .Include(c => c.CustomerType)
+                .Include(c => c.CustomerSites)
+                .FirstOrDefaultAsync(c => c.TicketNumber == inquiryTracker.TicketNumber);
+
+            if (inquiry != null)
+            {
+                schedule = await _Db.Schedules
+                    .Include(s => s.SurveyStatus)
+                    .Include(s => s.TeamLeader)
+                    .Where(s => s.CustomerId == inquiry.Id)
+                    .OrderByDescending(s => s.StartDate)
+                    .FirstOrDefaultAsync();
+
+                if (schedule != null)
+                {
+                    var remarksProp = schedule.GetType().GetProperty("Remarks");
+                    if (remarksProp != null)
+                    {
+                        scheduleRemarks = (string?)remarksProp.GetValue(schedule) ?? "No remarks.";
+                    }
+                }
+
+                Invoices = await _Db.Bills
+                   .Where(b => b.CustomerId == inquiry.Id)
+                   .Include(b => b.Service)
+                   .Include(b => b.PaymentMode)
+                   .Include(b => b.InvoicingSystemMode)
+                   .OrderByDescending(b => b.DueDate)
+                   .ToListAsync();
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task TrackComplaint()
+    {
+        complaintLoading = true;
+        complaintNotFound = false;
+        complaint = null;
+
+        try
+        {
+            complaint = await _Db.complaints
+                .Include(c => c.Customer)
+                .Include(c => c.ComplaintStatus)
+                .Include(c => c.AssignedTo)
+                .FirstOrDefaultAsync(c => c.TicketNumber == complaintTracker.TicketNumber);
+
+        }
+        finally
+        {
+            complaintLoading = false;
+        }
+    }
+
+    private string GetStatusAlertClass(int? statusId)
+    {
+        return statusId switch
+        {
+            1 => "alert-info",     // New
+            2 => "alert-primary",   // In Progress
+            3 => "alert-success",   // Completed
+            4 => "alert-warning",   // On Hold
+            _ => "alert-secondary"  // Default
+        };
+    }
+
+    private string GetStatusIcon(int? statusId)
+    {
+        return statusId switch
+        {
+            1 => "bi-plus-circle",     // New
+            2 => "bi-arrow-repeat",     // In Progress
+            3 => "bi-check-circle",     // Completed
+            4 => "bi-pause-circle",     // On Hold
+            _ => "bi-question-circle"   // Default
+        };
+    }
+
+    private string GetComplaintStatusBadge(string? status)
+    {
+        return status switch
+        {
+            "Open" => "bg-danger",
+            "In Progress" => "bg-warning",
+            "Resolved" => "bg-success",
+            "Closed" => "bg-secondary",
+            _ => "bg-info"
+        };
+    }
+
+    private string GetStatusBadgeClass(int? statusId)
+    {
+        return statusId switch
+        {
+            1 => "bg-info", // Pending i.e later to be currently ni "New"
+            2 => "bg-primary",   // Assigned
+            3 => "bg-warning",   // In progress
+            4 => "bg-success",   // Completed
+            _ => "bg-secondary"
+        };
+    }
+
+    public class InquiryTracker
+    {
+        public string? TicketNumber { get; set; }
+    }
+
+    public class ComplaintTracker
+    {
+       
+        public string TicketNumber { get; set; } = string.Empty;
+    }
+}
+
+||<-------- user technician --->||
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (!user.Identity?.IsAuthenticated ?? true)
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+
+            var userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+
+            CurrentUser = await DB.Staffs.FirstOrDefaultAsync(x => x.Email == userEmail);
+
+            if (CurrentUser == null)
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+
+            await LoadData();
+            await LoadActivityMetrics();
+
+            hubConnection = new HubConnectionBuilder()
+                .WithUrl(Navigation.ToAbsoluteUri("/siteHub"))
+                .WithAutomaticReconnect()
+                .Build();
+
+            hubConnection.On<string>("ReceiveNotification", async (message) =>
+            {
+                await LoadData();
+                if (notificationComponent != null)
+                {
+                    await notificationComponent.ShowNotification(message);
+                }
+                ShowToast(message, "info", "bi-bell-fill");
+                await InvokeAsync(StateHasChanged);
+            });
+
+            hubConnection.Reconnected += async (connectionId) =>
+            {
+                await LoadData();
+                await InvokeAsync(StateHasChanged);
+            };
+
+            await hubConnection.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Initialization error: {ex.Message}");
+            ShowToast("Error loading dashboard", "danger", "bi-exclamation-triangle");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    UI--PCKAGE
+     <Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>aspnet-ComnetBillingApp-49cae34b-0040-4f72-8cdb-935c911ef0f0</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ComnetBillinApp.Shared\ComnetBillingApp.Shared.csproj" />
+    <ProjectReference Include="..\ComnetBillingApp.Client\ComnetBillingApp.Client.csproj" />
+    <PackageReference Include="DinkToPdf" Version="1.0.8" />
+    <PackageReference Include="libwkhtmltox-64" Version="1.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid" Version="8.0.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid.EntityFrameworkAdapter" Version="8.0.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="8.0.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="8.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Core" Version="1.0.15" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.10">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.7" />
+    <PackageReference Include="System.ComponentModel" Version="4.3.0" />
+    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
+    <PackageReference Include="Twilio" Version="7.11.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Components\Pages\Adminstrations\SuperAdminPages\Approvals\" />
+  </ItemGroup>
+
+</Project>

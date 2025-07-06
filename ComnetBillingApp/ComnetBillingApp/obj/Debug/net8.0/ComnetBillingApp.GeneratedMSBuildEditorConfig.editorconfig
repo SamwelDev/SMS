@@ -204,6 +204,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcU21hbGxOYXYucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/AdminPages/ViewConsulation.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xBZG1pblBhZ2VzXFZpZXdDb25zdWxhdGlvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/AdminPages/ViewInvoices.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xBZG1pblBhZ2VzXFZpZXdJbnZvaWNlcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/Authentications/ApplicationRoles.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xBdXRoZW50aWNhdGlvbnNcQXBwbGljYXRpb25Sb2xlcy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
@@ -284,6 +292,18 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xDb25maWd1cmF0aW9uc1xDb25maWd1cmF0aW9uSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/Configurations/ConfigureAll.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xDb25maWd1cmF0aW9uc1xDb25maWd1cmVBbGwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/Configurations/LogsSession.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xDb25maWd1cmF0aW9uc1xMb2dzU2Vzc2lvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/Configurations/TtitleConfig.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xDb25maWd1cmF0aW9uc1xUdGl0bGVDb25maWcucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/SuperAdminPages/RecentChangesLogs.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xTdXBlckFkbWluUGFnZXNcUmVjZW50Q2hhbmdlc0xvZ3MucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
@@ -298,6 +318,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Adminstrations/SuperAdminPages/RecentChangesLogsOthers.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbnN0cmF0aW9uc1xTdXBlckFkbWluUGFnZXNcUmVjZW50Q2hhbmdlc0xvZ3NPdGhlcnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/DashboardPages/CustomerDashboard/CustomDashboard.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEYXNoYm9hcmRQYWdlc1xDdXN0b21lckRhc2hib2FyZFxDdXN0b21EYXNoYm9hcmQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Error.razor]
@@ -328,12 +352,28 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xPZmZpY2VEYXNoYm9hcmQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/ActivityPage.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xBY3Rpdml0eVBhZ2UucmF6b3I=
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/ReoprtsPages/CustomerReports/CustomerReports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZW9wcnRzUGFnZXNcQ3VzdG9tZXJSZXBvcnRzXEN1c3RvbWVyUmVwb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/ComplaintPages/ActivityPage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xDb21wbGFpbnRQYWdlc1xBY3Rpdml0eVBhZ2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/ComplaintPages/ComplaintList.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xDb21wbGFpbnRQYWdlc1xDb21wbGFpbnRMaXN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/ComplaintPages/ComplaintPage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xDb21wbGFpbnRQYWdlc1xDb21wbGFpbnRQYWdlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/Create.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xDcmVhdGUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/CustomActivity.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xDdXN0b21BY3Rpdml0eS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/Delete.razor]
@@ -350,6 +390,30 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/Index.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xJbmRleC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/InstallationPages/ScheduleInstallation.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xJbnN0YWxsYXRpb25QYWdlc1xTY2hlZHVsZUluc3RhbGxhdGlvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/InstallationPages/ViewInstallation.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xJbnN0YWxsYXRpb25QYWdlc1xWaWV3SW5zdGFsbGF0aW9uLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/InstallationPages/ViewTechnician.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xJbnN0YWxsYXRpb25QYWdlc1xWaWV3VGVjaG5pY2lhbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/Notifications/SummaryDashboard.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xOb3RpZmljYXRpb25zXFN1bW1hcnlEYXNoYm9hcmQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/SurveyList.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xTdXJ2ZXlMaXN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/ActivityPages/SurveyReview.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQWN0aXZpdHlQYWdlc1xTdXJ2ZXlSZXZpZXcucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/BillPage/BillDetails.razor]
@@ -386,6 +450,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/CustomerPages/InquiryIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQ3VzdG9tZXJQYWdlc1xJbnF1aXJ5SW5kZXgucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/CustomerPages/TicketPage/ComplainC.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQ3VzdG9tZXJQYWdlc1xUaWNrZXRQYWdlXENvbXBsYWluQy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/CustomerPages/TicketPage/Ticket.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcQ3VzdG9tZXJQYWdlc1xUaWNrZXRQYWdlXFRpY2tldC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/SitePages/Create.razor]
@@ -448,6 +520,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcVGVjaG5pY2lhblBhZ2VzXERldGFpbHMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/TechnicianPages/DetailsPages/ActivityDetails.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcVGVjaG5pY2lhblBhZ2VzXERldGFpbHNQYWdlc1xBY3Rpdml0eURldGFpbHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/TechnicianPages/DetailsPages/ComplaintList.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcVGVjaG5pY2lhblBhZ2VzXERldGFpbHNQYWdlc1xDb21wbGFpbnRMaXN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/TechnicianPages/Edit.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcVGVjaG5pY2lhblBhZ2VzXEVkaXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
@@ -462,6 +542,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/TechnicianPages/TechHome.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcVGVjaG5pY2lhblBhZ2VzXFRlY2hIb21lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/Shared/TechnicianPages/Technician.Reports/CustomReports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTaGFyZWRcVGVjaG5pY2lhblBhZ2VzXFRlY2huaWNpYW4uUmVwb3J0c1xDdXN0b21SZXBvcnRzLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Developer/source/repos/SurveyManagementSystem/ComnetBillingApp/ComnetBillingApp/Components/Pages/TechnicianHome.razor]

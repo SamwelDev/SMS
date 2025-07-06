@@ -1,5 +1,7 @@
 using ComnetBillingApp.Services.Com;
 using ComnetBillingApp.Shared.Models;
+using ComnetBillingApp.Shared.Models.Complaints;
+using ComnetBillingApp.Shared.Models.Installation;
 using ComnetBillingApp.Shared.Models.Logs;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -9,39 +11,69 @@ namespace ComnetBillingApp.Data
 {
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
     {
+        #region [DbSets]
+        //Folder : Customers
+        public DbSet<Customer> Customers { get; set; }
+        public DbSet<CustomerType> CustomerTypes { get; set; }
+        public DbSet<CustomerSite> CustomersSiteS { get; set; }
+
+        //Folder :: Logs
+        public DbSet<LogType> AppLogTypes { get; set; }
+        public DbSet<SignInLog> SignInLogs { get; set; }
+        public DbSet<Log> AppLogs { get; set; }
+        public DbSet<AppLog> Logs { get; set; }
+        public DbSet<AppLogType> LogTypes { get; set; }
+
+        //Folder : Complaints
+        public DbSet<ComplaintStatus> ComplaintStatuses { get; set; }
+        public DbSet<Complaint> Complaints { get; set; }
+        //Folder ::Installation
+        // public DbSet<Assignmentschedule> Assignmentschedules { get; set; }
+        // public DbSet<InstallationEquipment> InstallationEquipments { get; set; }
+        // public DbSet<InstallationTeam> InstallationTeams { get; set; }
+        // public DbSet<InstallationRole> InstallationRoles { get; set; }
+        public DbSet<InstallationStatus> InstallationStatuses { get; set; }
+        public DbSet<InvoicingSystemMode> InvoicingSystemModes { get; set; }
+        public DbSet<Location> Locations { get; set; }
+
+        public DbSet<RolePermission> RolePermissions { get; set; }
+        public DbSet<Service> Services { get; set; }
+        public DbSet<Schedule> Schedules { get; set; }
+        //   public DbSet<ScheduleTeam> ScheduleTeams { get; set; }
+        public DbSet<Staff> Staffs { get; set; }
+        public DbSet<StaffTitle> StaffTitles { get; set; }
+        //Folder : Sites
+        public DbSet<Site> Sites { get; set; }
+        public DbSet<SiteStatus> SiteStatuses { get; set; }
+        public DbSet<SurveyStatus> SurveyStatuses { get; set; }
+
+        //Folder : Staffs
+        public DbSet<TechnicianStatus> TechnicianStatuses { get; set; }
+        public DbSet<TechnicianTitle> TechnicianTitles { get; set; }
+        public DbSet<LoginStatus> LoginStatuses { get; set; }
+        public DbSet<TechnicalDetail> TechnicalDetails { get; set; }
+
+        //Folder : User
+        public DbSet<UserStatus> UserStatuses { get; set; }
+        public DbSet<Zone> Zones { get; set; }
         public DbSet<AccessLevel> AccessLevels { get; set; }
         public DbSet<AccountingDetail> AccountingDetails { get; set; }
         public DbSet<ApplicationAction> ApplicationActions { get; set; }
         public DbSet<ApplicationPermission> ApplicationPermissions { get; set; }
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
-        public DbSet<AppLog> Logs { get; set; }
-        public DbSet<AppLogType> LogTypes { get; set; }
-        public DbSet<Bill> Bills { get; set; }
-        public DbSet<Customer> Customers { get; set; }
-        public DbSet<CustomerType> CustomerTypes { get; set; }
-        public DbSet<Device> Devices { get; set; }
-        public DbSet<DeviceType> DeviceTypes { get; set; }
-        //public DbSet<EmailMessage> EmailMessages { get; set; }
-        public DbSet<InvoicingSystemMode> InvoicingSystemModes { get; set; }
-        public DbSet<Location> Locations { get; set; }
-        public DbSet<LoginStatus> LoginStatuses { get; set; }
+
+        //Folder : Invoices
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<Bill> Bills { get; set; }
         public DbSet<PaymentStatus> PaymentStatuses { get; set; }
         public DbSet<PaymentMode> PaymentModes { get; set; }
         public DbSet<PaymentTerm> PaymentTerms { get; set; }
-        public DbSet<RolePermission> RolePermissions { get; set; }
-        public DbSet<Service> Services { get; set; }
-        public DbSet<Schedule> Schedules { get; set; }
-        public DbSet<ScheduleTeam> ScheduleTeams { get; set; }
-        public DbSet<Staff> Staffs { get; set; }
-        public DbSet<StaffTitle> StaffTitles { get; set; }
-        public DbSet<Site> Sites { get; set; }
-        public DbSet<TechnicianStatus> TechnicianStatuses {  get; set; }
-        public DbSet<TechnicianTitle> TechnicianTitles { get; set; }
-        public DbSet<SurveyStatus> SurveyStatuses { get; set; }
-        public DbSet<TechnicalDetail> TechnicalDetails { get; set; }
-        public DbSet<UserStatus> UserStatuses { get; set; }
-        public DbSet<Zone> Zones { get; set; }
+
+        //Folder : Devices
+        public DbSet<Device> Devices { get; set; }
+        public DbSet<DeviceType> DeviceTypes { get; set; }
+        #endregion
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -51,6 +83,7 @@ namespace ComnetBillingApp.Data
                 relationship.DeleteBehavior = DeleteBehavior.NoAction;
             }
             base.OnModelCreating(builder);
+           
             builder.Entity<ApplicationAction>().HasIndex(e => e.Name).IsUnique(true);
             builder.Entity<AccessLevel>().Property(x => x.Name).IsRequired().HasMaxLength(200);
             builder.Entity<AccessLevel>().HasIndex(x => x.Name).IsUnique();
@@ -128,14 +161,12 @@ namespace ComnetBillingApp.Data
            );
 
             builder.Entity<SurveyStatus>().HasData(
-              new { Id = 1, Name = "Cancelled" },
-              new { Id = 2, Name = "Scheduled" },
+              new { Id = 1, Name = "New" },
+              new { Id = 2, Name = "Pending" },
               new { Id = 3, Name = "In Progress" },
               new { Id = 4, Name = "Completed" },
-              new { Id = 5, Name = "Closed" },
-              new { Id = 6, Name = "Pending" },
-              new { Id = 7, Name ="New"},
-              new {Id = 8, Name = "Overdued" }
+              new { Id = 5, Name = "Overdued" },
+              new { Id = 6,Name ="Cancelled"}
               );
 
             builder.Entity<PaymentTerm>().HasData(
@@ -158,6 +189,12 @@ namespace ComnetBillingApp.Data
            new { Id = 2, Name = "PostPaid" }
            );
 
+            builder.Entity<SiteStatus>().HasData(
+                new {Id = 1, Name ="Pending"},
+                new {Id = 2, Name ="Approved"},
+                new {Id = 3, Name ="Rejected"},
+                new {Id = 4, Name ="RequiredRevision"}
+                );
             builder.Entity<TechnicianStatus>().HasData(
                 new {Id = 1, Name ="Assigned"},
                 new {Id = 2, Name = "Not Assigned"},
@@ -217,13 +254,44 @@ namespace ComnetBillingApp.Data
                 new { Id = 4, Name = "Locked" },
                 new { Id = 5, Name = "Inactive" }
             );
-         
-            builder.Entity<Service>().HasData(
-                new { Id = 1, Name = "Site Survey" },
-                new { Id = 2, Name = "Physical Installation" },
-                new { Id = 3, Name = "Post-Installation support" },
-                new {Id = 4, Name = "Ongoing Maintenance" }
+            builder.Entity<InstallationRole>().HasData(
+                new { Id = 1, Name = "Team Leader" },
+                new { Id = 2, Name = "Equipemnt Operator" },
+                new { Id = 3, Name = "Safety Officer" },
+                new { Id = 4, Name = "Trainee" },
+                new { Id = 5, Name = "Fiber Specialist" },
+                new { Id = 6,Name="Assistant"}
+
+                );
+
+            builder.Entity<InstallationStatus>().HasData(
+            new { Id = 1, Name = "Pending" },
+            new { Id = 2, Name = "In Progress" },
+            new { Id = 3, Name = "Completed" },
+            new { Id = 4, Name = "Failed" },
+            new {Id =5,Name="Scheduled"},
+            new { Id = 6, Name = "RequireFollowUp" }
+
             );
+
+            builder.Entity<ComplaintStatus>().HasData(
+            new { Id = 1, Name = "Pending" },
+            new { Id = 2, Name = "In Progress" },
+            new { Id = 3, Name = "Escalated" },
+            new { Id = 4, Name = "Resolved" },
+            new { Id = 5, Name = "Closed" }
+
+            );
+
+
+
+           
+            builder.Entity<Service>().HasData(
+           new { Id = 1, Name = "Landline Service", Price = 200000m },
+           new { Id = 2, Name = "Fiber Internet Service", Price = 500000m },
+           new { Id = 3, Name = "Broadband Service", Price = 30000m },
+           new { Id = 4, Name = "IP Phone Service", Price = 300000m }
+             );
             builder.Entity<AppLogType>().Property(x => x.Name).IsRequired();
             builder.Entity<AppLogType>().HasData(
                 new { Id = 1, Name = "appuser" },
@@ -237,6 +305,13 @@ namespace ComnetBillingApp.Data
               new { Id = 2, Name = "Active" },
               new { Id = 3, Name = "Idle" }
           );
+
+            builder.Entity<LogType>().HasData(
+               new { Id = 1, Name = "LoginSessions", Description = "system logs to log all the loggin sessions of a user" },
+               new { Id = 2, Name = "UserActionLogs", Description = "system logs to log all sensitive actions in the system" },
+               new { Id = 3, Name = "SecurityActionLogs", Description = "system logs to log all security based logs of the system" },
+               new { Id = 4, Name = "OtherLogs", Description = "Asgnment of staff to activity" }
+           );
         }
 
     }

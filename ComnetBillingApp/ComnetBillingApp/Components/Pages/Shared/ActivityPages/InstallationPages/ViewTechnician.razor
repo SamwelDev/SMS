@@ -1,0 +1,321 @@
+﻿@page "/technician/assignments"
+@inject ApplicationDbContext DB
+@inject NavigationManager NavManager
+@inject AuthenticationStateProvider AuthProvider
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Comnet - My Assignments</PageTitle>
+
+
+@if (showNotification)
+{
+    <div class="alert @notificationClass alert-dismissible fade show position-fixed top-0 end-0 m-3" style="z-index: 1000;">
+        @notificationMessage
+        <button type="button" class="btn-close" @onclick="DismissNotification"></button>
+    </div>
+}
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="bi bi-clipboard-check me-2"></i>My Installation Assignments</h3>
+        <div>
+            <button class="btn btn-outline-secondary me-2" @onclick="RefreshAssignments">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <button class="btn btn-success" @onclick="ToggleCompletedView">
+                <i class="bi bi-check-circle"></i> @(showCompleted ? "Hide Completed" : "View Completed")
+            </button>
+        </div>
+    </div>
+
+    @if (Assignments.Count == 0)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle-fill"></i> You currently have no active assignments.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var assignment in Assignments)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-start-4 border-primary">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Order #@assignment.Assignmentschedule?.Id</h5>
+                                <span class="badge @GetStatusBadge(assignment.Assignmentschedule.InstallationStatus)">
+                                    @assignment.Assignmentschedule.InstallationStatus.Name
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h6 class="text-muted">Site Location</h6>
+                                <p class="mb-1">
+                                    <i class="bi bi-geo-alt-fill text-danger"></i>
+                                    @assignment.Assignmentschedule.Site?.PlotNumber, @assignment.Assignmentschedule.Site?.District
+                                </p>
+                                <small class="text-muted">
+                                    @assignment.Assignmentschedule.Site?.Region Region
+                                </small>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-muted">Team Members</h6>
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var member in assignment.Assignmentschedule.InstalledTeams!.OrderBy(x => x.Role.Id))
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                            <div>
+                                                <span class="@(member.StaffId == CurrentStaffId ? "fw-bold" : "")">
+                                                    @member.Technician?.FullName
+                                                </span>
+                                                @if (member.StaffId == assignment.Assignmentschedule.TeamlederId)
+                                                {
+                                                    <i class="bi bi-star-fill text-warning ms-1"></i>
+                                                }
+                                            </div>
+                                            <span class="badge @GetRoleBadge(member.Role!)">
+                                                @member.Role!.Name
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-muted">Timeline</h6>
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar-check"></i> Assigned: @assignment.Assignmentschedule.ApprovedDate?.ToString("dd MMM")
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> Due: @assignment.Assignmentschedule.Deadline.ToString("dd MMM")
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                @if (assignment.Assignmentschedule.InstallationStatusId == 1) // Scheduled
+                                {
+                                    <button class="btn btn-primary"
+                                    @onclick="() => StartInstallation(assignment.AssignmentScheduleId)">
+                                        <i class="bi bi-tools"></i> Begin Installation
+                                    </button>
+                                }
+                                else if (assignment.Assignmentschedule.InstallationStatusId == 2) // In Progress
+                                {
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-outline-success"
+                                        @onclick="() => CompleteInstallation(assignment.AssignmentScheduleId)">
+                                            <i class="bi bi-check-circle"></i> Complete
+                                        </button>
+                                        <button class="btn btn-outline-warning"
+                                        @onclick="() => ReportIssue(assignment.AssignmentScheduleId)">
+                                            <i class="bi bi-exclamation-triangle"></i> Issue
+                                        </button>
+                                    </div>
+                                }
+
+                                <button class="btn btn-outline-secondary"
+                                @onclick="() => ViewDetails(assignment.AssignmentScheduleId)">
+                                    <i class="bi bi-info-circle"></i> Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<InstallationTeam> Assignments { get; set; } = new();
+    private int CurrentStaffId { get; set; }
+    private bool showCompleted { get; set; } = false;
+    private HubConnection? hubConnection;
+
+    private bool showNotification = false;
+    private string notificationMessage = string.Empty;
+    private string notificationClass = "alert-info";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userId = user.Identity?.Name;
+
+        var userRecord = await DB.Users
+            .Include(x => x.Staff)
+            .FirstOrDefaultAsync(x => x.Id == userId);
+
+        CurrentStaffId = userRecord?.StaffId ?? 0;
+
+        await LoadAssignments();
+        await NotifyAsync();
+    }
+
+    private async Task NotifyAsync()
+    {
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavManager.ToAbsoluteUri("/instaallHub"))
+            .Build();
+
+        hubConnection.On<string, string>("ReceiveInstallationNotification", (message, type) =>
+        {
+            notificationMessage = message;
+            notificationClass = type switch
+            {
+                "success" => "alert-success",
+                "error" => "alert-danger",
+                "warning" => "alert-warning",
+                _ => "alert-info"
+            };
+            showNotification = true;
+            StateHasChanged();
+
+            Task.Delay(5000).ContinueWith(t =>
+            {
+                showNotification = false;
+                InvokeAsync(StateHasChanged);
+            });
+        });
+
+        hubConnection.On<int>("AssignmentUpdated", async (orderId) =>
+        {
+            await LoadAssignments();
+            ShowNotification($"Assignment #{orderId} has been updated", "info");
+        });
+
+        await hubConnection.StartAsync();
+    }
+
+    private async Task LoadAssignments()
+    {
+        // Assignments = await DB.InstallationTeams
+        //     .Include(x => x.Assignmentschedule)
+        //         .ThenInclude(x => x!.Site)
+        //     .Include(x => x.Assignmentschedule)
+        //         .ThenInclude(x => x!.InstallationStatus)
+        //     .Include(x => x.Assignmentschedule)
+        //         .ThenInclude(x => x!.InstalledTeams)
+        //             .ThenInclude(t => t.Technician)
+        //     .Include(x => x.Assignmentschedule)
+        //         .ThenInclude(x => x!.InstalledTeams)
+        //             .ThenInclude(t => t.Role)
+        //     .Where(x => x.StaffId == CurrentStaffId &&
+        //            (showCompleted
+        //             ? x.Assignmentschedule!.InstallationStatusId == 3 // Completed
+        //             : x.Assignmentschedule!.InstallationStatusId != 3))
+        //     .OrderByDescending(t => t.Assignmentschedule!.Deadline)
+        //     .ToListAsync();
+    }
+
+    private string GetStatusBadge(InstallationStatus status)
+    {
+        return status.Id switch
+        {
+            1 => "bg-secondary",    // Scheduled
+            2 => "bg-warning text-dark", // In Progress
+            3 => "bg-success",      // Completed
+            4 => "bg-danger",       // Failed
+            _ => "bg-info"          // Other
+        };
+    }
+
+    private string GetRoleBadge(InstallationRole role)
+    {
+        return role.Id switch
+        {
+            1 => "bg-primary",     // Installation leader
+            5 => "bg-purple",      // mtaalamu wa "Fiber"
+            2 => "bg-info text-dark", // Senior Technician
+            _ => "bg-secondary"    // Other
+        };
+    }
+
+    private async Task StartInstallation(int orderId)
+    {
+        // var order = await DB.Assignmentschedules.FindAsync(orderId);
+        // if (order != null)
+        // {
+        //     order.InstallationStatusId = 2; // In Progress
+        //     order.CreatedDate = DateTime.Now;
+        //     await DB.SaveChangesAsync();
+
+        //     await LoadAssignments();
+
+        //     // SignalR notification
+        //     if(hubConnection !=null )
+        //     {
+        //         await hubConnection.SendAsync("NotifyTeam",
+        //       orderId,
+        //       "InstallationStarted",
+        //       CurrentStaffId);
+        //     }
+          
+
+        //     ShowNotification($"Installation #{orderId} started successfully", "success");
+        // }
+    }
+
+    private void CompleteInstallation(int orderId)
+    {
+         NavManager.NavigateTo($"/installation/complete/{orderId}");
+    }
+
+    private void ReportIssue(int orderId)
+    {
+        NavManager.NavigateTo($"/installation/issues/{orderId}");
+    }
+
+    private void ViewDetails(int orderId)
+    {
+        NavManager.NavigateTo($"/installation/details/{orderId}");
+    }
+
+    private async Task RefreshAssignments()
+    {
+        await LoadAssignments();
+        ShowNotification("Assignments refreshed", "info");
+    }
+
+    private async Task ToggleCompletedView()
+    {
+        showCompleted = !showCompleted;
+        await LoadAssignments();
+    }
+
+    private void ShowNotification(string message, string type)
+    {
+        notificationMessage = message;
+        notificationClass = $"alert-{type}";
+        showNotification = true;
+        StateHasChanged();
+
+        // Auto-hide after 5 seconds
+        Task.Delay(5000).ContinueWith(t =>
+        {
+            showNotification = false;
+            InvokeAsync(StateHasChanged);
+        });
+    }
+
+    private void DismissNotification()
+    {
+        showNotification = false;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}

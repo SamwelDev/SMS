@@ -1,6 +1,8 @@
 ﻿@page "/Account/Login"
 @using System.ComponentModel.DataAnnotations
 @using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Services
+@using ComnetBillingApp.Shared.Models.Logs
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
 @using ComnetBillingApp.Data
@@ -11,67 +13,81 @@
 @inject IdentityRedirectManager RedirectManager
 @inject DefaultUserInitializer UserInitializer
 @inject IConfiguration _Config
+@inject SessionService _service
+@inject ApplicationDbContext _Db
 
 <PageTitle>COMNET | LOGIN</PageTitle>
 
-<div class="d-flex justify-content-center align-items-center"
-style="background: url('/assets/woman-working.jpg') no-repeat center center;
-            background-size: cover;
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            right: 0;
-            left: 0;
-            height: 100vh;">
-    <div class="text-center p-4 bg-white bg-opacity-75 rounded w-25">
-        <h1 class="fw-lighter mb-3 text-success">Welcome</h1>
-        <div class="mb-3">
-            <img src="/assets/comnet-logo.png" height="80" />
-        </div>
-        @if (IsLoading)
-        {
-            <LoadingComponent/>
-        }
-        else
-        {
-            <StatusMessage Message="@errorMessage" />
-            <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
-                <DataAnnotationsValidator />
-                <ValidationSummary class="text-danger" role="alert" />
-                <div class="d-flex justify-content-center mx-5">
-                    <div class="w-100">
-                        <div class="form-floating mb-3 mt-4">
-                            <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
-                            <label for="email" class="form-label"><i class="bi bi-envelope-fill"></i> Email</label>
-                            <ValidationMessage For="() => Input.Email" class="text-danger" />
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3"
+style="background: url('/assets/woman-working.jpg') no-repeat center center fixed;
+            background-size: cover;">
+
+    <div class="card shadow-lg border-0 bg-white bg-opacity-75 rounded" style="width: 100%; max-width: 400px; backdrop-filter: blur(2px);">
+        <div class="card-body p-4">
+
+            <div class="text-center mb-4  rounded">
+                <img src="/assets/comnet-logo.png" alt="Company Logo" class="img-fluid" style="max-height: 80px;">
+                <h1 class="h3 mt-3 text-success fw-light">Welcome</h1>
+            </div>
+
+            @if (IsLoading)
+            {
+                <LoadingComponent/>
+            }
+            else
+            {
+                <StatusMessage Message="@errorMessage" />
+
+                <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="alert alert-danger small" role="alert" />
+
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <InputText @bind-Value="Input.Email"
+                            class="form-control"
+                            autocomplete="username"
+                            placeholder="name@example.com" />
+                            <label><i class="bi bi-envelope-fill me-2"></i>Email Address</label>
                         </div>
-                        <div class="form-floating mb-3">
-                            <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" placeholder="Password" />
-                            <label for="password" class="form-label"><i class="bi bi-lock-fill"></i> Password</label>
-                            <ValidationMessage For="() => Input.Password" class="text-danger" />
-                        </div>
-                        <div class="mb-3">
-                            <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold">Login</button>
-                        </div>
+                        <ValidationMessage For="() => Input.Email" class="text-danger small" />
                     </div>
 
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <InputText type="password"
+                            @bind-Value="Input.Password"
+                            class="form-control"
+                            autocomplete="current-password"
+                            placeholder="Password" />
+                            <label><i class="bi bi-lock-fill me-2"></i>Password</label>
+                        </div>
+                        <ValidationMessage For="() => Input.Password" class="text-danger small" />
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <InputCheckbox @bind-Value="Input.RememberMe" class="form-check-input" id="rememberMe" />
+                        <label class="form-check-label small" for="rememberMe">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-pill">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                </EditForm>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="small fw-muted m-0">
+                        &copy; @DateTime.Now.Year @AppName. All rights reserved
+                    </p>
                 </div>
-
-
-                <div class="text-center text-inverse text-opacity-50">
-                    <p class="text-center m-0 pb-1 text-muted opacity-50 ">All rights reserved</p>
-                    <p class="text-center small pb-2 text-muted  text-info-emphasis fw-bold opacity-75"> Version @AppV</p>
-                </div>
-            </EditForm>
-        }
-
+            }
+        </div>
     </div>
 </div>
 
-
 @code {
     private string? errorMessage;
-
+    private HubConnection? _hubConnection;
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
@@ -82,11 +98,26 @@ style="background: url('/assets/woman-working.jpg') no-repeat center center;
     private string? ReturnUrl { get; set; }
     private bool IsLoading = false;
     private string AppV { get; set; } = string.Empty;
+    private string AppName { get; set; } = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         AppV = (_Config.GetSection("AppSettings").GetSection("AppLatestVersion").Value ?? "");
+        AppName = (_Config.GetSection("AppSettings").GetSection("ApplicationName").Value ?? "");
 
+        // Initialize SignalR connection
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavigationManager.ToAbsoluteUri("/loginHub"))
+            .Build();
+
+        try
+        {
+            await _hubConnection.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error establishing SignalR connection");
+        }
 
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
@@ -95,13 +126,103 @@ style="background: url('/assets/woman-working.jpg') no-repeat center center;
         }
     }
 
-    public async Task LoginUser()
+    // private async Task LoginUser()
+    // {
+    //     IsLoading = true;
+    //     StateHasChanged();
+
+    //     try
+    //     {
+    //         var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+    //         if (result.Succeeded)
+    //         {
+    //             Logger.LogInformation("User logged in.");
+
+    //             // when user login i.e itarecord
+    //             var user = await SignInManager.UserManager.FindByEmailAsync(Input.Email);
+    //             var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
+    //             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    //             var loginLog = new SignInLog
+    //                 {
+    //                     Username = user.UserName,
+    //                     UserAgent = userAgent,
+    //                     IpAdrress = ipAddress,
+    //                     LogTime = DateTime.Now
+    //                 };
+
+    //             _Db.SignInLogs.Add(loginLog);
+    //             await _Db.SaveChangesAsync();
+
+    //             // Notify all clients about the new login
+    //             if (_hubConnection?.State == HubConnectionState.Connected)
+    //             {
+    //                 await _hubConnection.SendAsync("NotifyLogin", user.UserName);
+    //             }
+
+    //             RedirectManager.RedirectTo(ReturnUrl);
+    //         }
+    //         else if (result.RequiresTwoFactor)
+    //         {
+    //             RedirectManager.RedirectTo(
+    //                 "Account/LoginWith2fa",
+    //                 new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+    //         }
+    //         else if (result.IsLockedOut)
+    //         {
+    //             Logger.LogWarning("User account locked out.");
+    //             RedirectManager.RedirectTo("Account/Lockout");
+    //         }
+    //         else
+    //         {
+    //             errorMessage = "Error: Invalid login attempt.";
+    //         }
+    //     }
+    //     catch (Exception ex)
+    //     {
+    //         Logger.LogError(ex, "Login error");
+    //         errorMessage = "An error occurred during login. Please try again.";
+    //     }
+    //     finally
+    //     {
+    //         IsLoading = false;
+    //         StateHasChanged();
+    //     }
+    // }
+
+    private async Task LoginUser()
     {
         IsLoading = true;
+        StateHasChanged();
         var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
         if (result.Succeeded)
         {
             Logger.LogInformation("User logged in.");
+
+            // when user login i.e itarecord
+            var user = await SignInManager.UserManager.FindByEmailAsync(Input.Email);
+            var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            var loginLog = new SignInLog
+                {
+                    Username = user.UserName,
+                    UserAgent = userAgent,
+                    IpAdrress = ipAddress,
+                    LogTime = DateTime.Now
+                };
+
+            _Db.SignInLogs.Add(loginLog);
+            await _Db.SaveChangesAsync();
+
+            // Notify all clients about the new login
+            if (_hubConnection?.State == HubConnectionState.Connected)
+            {
+                await _hubConnection.SendAsync("NotifyLogin", user.UserName);
+            }
+
             RedirectManager.RedirectTo(ReturnUrl);
         }
         else if (result.RequiresTwoFactor)
@@ -119,10 +240,15 @@ style="background: url('/assets/woman-working.jpg') no-repeat center center;
         {
             errorMessage = "Error: Invalid login attempt.";
         }
-        IsLoading = false;
-        StateHasChanged();
     }
-
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+        }
+    }
+   
     private sealed class InputModel
     {
         [Required]

@@ -19,7 +19,8 @@ namespace ComnetBillingApp.Shared.Models.Logs
         public string? Title { get; set; }
         public int? AppLogTypeId { get; set; }
         public string? Description { get; set; }
-
+        public string? ActionName { get; set; }
+        public DateTime? LogTime { get; set; }
         [StringLength(250)]
         public string? Source { get; set; }
 

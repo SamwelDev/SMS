@@ -49,6 +49,58 @@
       "PackagePath": "staticwebassets\\Assets\\person.png"
     },
     {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\Customers.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\Customers.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\Dashboard.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\Dashboard.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\Dashboard2.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\Dashboard2.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\Fieldsurvey.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\Fieldsurvey.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\Fieldsurvey2.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\Fieldsurvey2.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\Screenshot 2025-06-06 114707.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\Screenshot 2025-06-06 114707.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\_customer.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\_customer.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\_support.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\_support.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\login.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\login.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\sitelist.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\sitelist.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\summary.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\summary.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\techs_.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\techs_.png"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\screenshots\\track_.png",
+      "PackagePath": "staticwebassets\\Assets\\screenshots\\track_.png"
+    },
+    {
       "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Assets\\staff.png",
       "PackagePath": "staticwebassets\\Assets\\staff.png"
     },
@@ -8943,6 +8995,10 @@
     {
       "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Lib\\jquery\\jquery.slim.min.map",
       "PackagePath": "staticwebassets\\Lib\\jquery\\jquery.slim.min.map"
+    },
+    {
+      "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Lib\\js\\PdfInterlop.js",
+      "PackagePath": "staticwebassets\\Lib\\js\\PdfInterlop.js"
     },
     {
       "Id": "C:\\Users\\Developer\\source\\repos\\SurveyManagementSystem\\ComnetBillingApp\\ComnetBillingApp\\wwwroot\\Lib\\js\\Site.js",

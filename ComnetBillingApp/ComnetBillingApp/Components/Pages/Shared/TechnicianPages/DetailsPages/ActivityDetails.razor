@@ -1,0 +1,176 @@
+﻿@page "/activity/details/{ActivityId:int}"
+@inject ApplicationDbContext _Db
+@inject NavigationManager _Nav
+<PageTitle>ComNet - Activity Details</PageTitle>
+
+@rendermode InteractiveServer
+<div class="container-fluid mt-4">
+    @if (activity == null)
+    {
+        <div class="d-flex justify-content-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <button class="btn btn-outline-secondary" @onclick="NavigateBack">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </button>
+            <h2 class="mb-0">Activity Details</h2>
+            <span class="badge @GetStatusBadgeClass(activity) fs-6 p-2">
+                @GetStatusText(activity)
+            </span>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="mb-4">
+                    <h3 class="card-title">
+                        <i class="bi bi-person me-2"></i>@activity.Customer?.Name
+                    </h3>
+                    <p class="card-text text-muted mb-1">
+                        <i class="bi bi-geo-alt me-2"></i>@activity.Customer?.Address
+                    </p>
+                    <p class="card-text text-muted">
+                        <i class="bi bi-telephone me-2"></i>@activity.Customer?.PrimaryPhone
+                    </p>
+                    <p class="card-text text-muted">
+
+                        <i class="bi bi-envelope me-2"></i> @activity.Customer?.PrimaryEmail
+                    </p>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-2 mb-md-0">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar me-2"></i>
+                            <span>@activity.StartDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-clock me-2"></i>
+                            <span>@activity.StartDate.ToString("hh:mm tt") - @activity.EndDate.ToString("hh:mm tt")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-2 mb-md-0">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-person me-2"></i>
+                            <span>Assigned by: @activity.CreatedById</span>
+                        </div>
+                    </div>
+                    @if (activity.EndDate < DateTime.Now && activity.SurveyStatusId != 4)
+                    {
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center text-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <span>Overdue</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+              @*   @if (!string.IsNullOrEmpty(activity.Notes))
+                {
+                    <div class="mt-4 pt-3 border-top">
+                        <h4 class="mb-3">
+                            <i class="bi bi-journal-text me-2"></i>Notes
+                        </h4>
+                        <p class="card-text">@activity.Notes</p>
+                    </div>
+                } *@
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2">
+                    @if (activity.SurveyStatusId == 2) // Pending
+                    {
+                        <button class="btn btn-primary" @onclick="() => AcceptActivity(activity)">
+                            <i class="bi bi-check-circle me-2"></i>Accept Activity
+                        </button>
+                    }
+                    @if (activity.SurveyStatusId == 3) // In Progress
+                    {
+                        <button class="btn btn-success" @onclick="() => CompleteActivity(activity)" title="Complete Activity">
+                            <i class="bi bi-check-square me-2"></i>Mark as Complete
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int ActivityId { get; set; }
+    private Schedule? activity;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadActivityDetails();
+    }
+
+    private async Task LoadActivityDetails()
+    {
+        activity = await _Db.Schedules
+            .Include(s => s.Customer)
+            .FirstOrDefaultAsync(s => s.Id == ActivityId);
+
+        if (activity == null)
+        {
+            _Nav.NavigateTo("/techns");
+        }
+    }
+
+    private void NavigateBack()
+    {
+        _Nav.NavigateTo("/techns");
+    }
+
+    private async Task AcceptActivity(Schedule activity)
+    {
+        activity.SurveyStatusId = 3; // Accepted status
+        await _Db.SaveChangesAsync();
+        await LoadActivityDetails();
+    }
+
+    private async Task CompleteActivity(Schedule activity)
+    {
+        activity.SurveyStatusId = 4; // Completed status
+        await _Db.SaveChangesAsync();
+        await LoadActivityDetails();
+    }
+
+    private string GetStatusClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3 => "accepted",
+            4 => "completed",
+            _ => "pending"
+        };
+    }
+    private string GetStatusBadgeClass(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3 => "bg-info",
+            4 => "bg-success",
+            _ => "bg-warning text-dark"
+        };
+    }
+
+    private string GetStatusText(Schedule activity)
+    {
+        return activity.SurveyStatusId switch
+        {
+            3 => "In Progress",
+            4 => "Completed",
+            _ => "Pending"
+        };
+    }
+}

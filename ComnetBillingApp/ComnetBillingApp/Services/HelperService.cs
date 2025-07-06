@@ -50,7 +50,7 @@ namespace ComnetBillingApp.Services
 		{
 			try
 			{
-				var username = _context.ApplicationUsers!.FirstOrDefault(x => x.Id == userId);
+				var username = _context.ApplicationUsers.FirstOrDefault(x => x.Id == userId);
 				if (username == null)
 				{
 					return "string.Empty";

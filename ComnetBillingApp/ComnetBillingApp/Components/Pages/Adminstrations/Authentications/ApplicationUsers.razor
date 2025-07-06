@@ -28,7 +28,7 @@
                 @foreach (var user in ApplicationUserList)
                 {
 
-                <tr>
+                <tr class="mYtr">
                     <td class="ps-3 py-2  align-content-center" style="cursor:pointer" title="View @user.FullName" @onclick="(() =>OpenUserProfile(user))">
                         <div class="d-flex align-content-center ">
                             @if (user.Photo != null)

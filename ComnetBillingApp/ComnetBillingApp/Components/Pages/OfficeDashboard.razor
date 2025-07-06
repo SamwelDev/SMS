@@ -6,105 +6,118 @@
 @rendermode InteractiveServer
 <PageTitle>Comnet · Home</PageTitle>
 
+
 <div class="p-3">
     <h2 class="text-muted">Dashboard</h2>
 
-    <div class="row row-cols-1 row-cols-xxl-3 g-2 mb-2 mt-3">
+    <div class="row row-cols-1 row-cols-lg-3 g-3 mt-3">
         <div class="col">
-            <div class="card card-body  bg-opacity-25" style="height:30vh">
-                <div class="row d-flex align-items-center mt-5">
-                    <div class="col ">
-                        <i class="bi bi-person-lines-fill text-black-50 fs-1"></i>
-                        <p class="text-muted h4 text-black-50">Staff Summary</p>
-                        <h3 class="fw-bold">@TTech</h3>
-                    </div>
-                    <div class="col">
-                        <table class="table table-bordered">
-                            <tbody>
-                                <tr class="border-top-0">
-                                    <td class="h5 text-muted">Assigned</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-success">@TechAssigned</span></td>
-                                </tr>
-                                <tr class="border-bottom-0">
-                                    <td class="h5 text-muted">Overdue</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-danger">@TOverdue</span></td>
-                                </tr>
-                                <tr class="border-bottom-0">
-                                    <td class="h5 text-muted">Not Assigned</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-secondary">@(TTech - TechAssigned)</span></td>
-                                </tr>
-
-                                <tr class="border-bottom-0">
-                                    <td class="h5 text-muted">Total Site</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-info">@TotaSite</span></td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
+            <div class="card h-100 bg-light bg-opacity-50">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <i class="bi bi-person-lines-fill text-black-50 fs-1"></i>
+                            <p class="text-muted h4 mt-2">Staff Summary</p>
+                            <h3 class="fw-bold">@TTech</h3>
+                        </div>
+                        <div class="col overflow-auto">
+                            <table class="table table-bordered small mb-0">
+                                <tbody>
+                                    <tr>
+                                        <td class="text-muted">Assigned</td>
+                                        <td><span class="badge bg-success">@TechAssigned</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Overdue</td>
+                                        <td><span class="badge bg-danger">@TOverdue</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Not Assigned</td>
+                                        <td><span class="badge bg-secondary">@(TTech - TechAssigned)</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="col">
-            <div class="card card-body bg-white  bg-gradient h-100">
-                <div class="row d-flex align-items-center mt-5">
-                    <div class="col mt-3">
-                        <i class="bi bi-clipboard-data text-black-50 fs-1"></i>
-                        <p class="text-muted h4 text-black-50">Activity Summary</p>
-                        <h3 class="fw-bold">@TActivity</h3>
+            <div class="card h-100 bg-white bg-gradient">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-4">
+                            <i class="bi bi-clipboard-data text-black-50 fs-1"></i>
+                            <p class="text-muted h4 mt-2">Activity Summary</p>
+                            <h3 class="fw-bold">@TActivity</h3>
+                        </div>
+                        <div class="col-4">
+                            <canvas id="ActivitySummary" style="max-height: 180px;"></canvas>
+                        </div>
+                        <div class="col-4">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <td><span class="bg-primary pe-3 d-lg-inline-block" style="width:16px;height:16px;"></span></td>
+                                        <td>In Progress</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="bg-success pe-3 d-inline-block" style="width:16px;height:16px;"></span></td>
+                                        <td>Complete</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+
                     </div>
-                    <div class="col">
-                        <canvas id="ActivitySummary" style="max-height: 200px"></canvas>
-                    </div>
-                </div>
+                 </div>
             </div>
         </div>
 
         <div class="col">
-            <div class="card card-body bg-opacity-25 pe-0 h-100">
-                <div class="row d-flex align-items-center mt-5">
-                    <div class="col ms-2">
-                        <i class="bi bi-people text-black-50 fs-1"></i>
-                        <p class="text-muted h4 text-black-50">Processed Requests</p>
-                        <h3 class="fw-bold">@Tinquiries</h3>
-                    </div>
-                    <div class="col">
-                        <table class="table table-bordered">
-                            <tbody>
-                                <tr class="border-top-0">
-                                  <td class="h5 text-muted">Waiting</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-warning">@(Tinquiries - TBilledCustomers)</span></td>
-                                </tr>
-                                <tr class="border-bottom-0">
-                                    <td class="h5 text-muted">Billed</td>
-                                    <td class="border-end-0 px-3"><span class="badge bg-success">@TBilledCustomers</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        
-
+            <div class="card h-100 bg-light bg-opacity-50">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <i class="bi bi-people text-black-50 fs-1"></i>
+                            <p class="text-muted h4 mt-2">Processed Requests</p>
+                            <h3 class="fw-bold">@Tinquiries</h3>
+                        </div>
+                        <div class="col overflow-auto">
+                            <table class="table table-bordered small mb-0">
+                                <tbody>
+                                    <tr>
+                                        <td class="text-muted">Waiting</td>
+                                        <td><span class="badge bg-warning">@(Tinquiries - TBilledCustomers)</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Billed</td>
+                                        <td><span class="badge bg-success">@TBilledCustomers</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-       
     </div>
 
-    <div class="row g-2 mt-3" style="height: 25vh;">
-        <div class="col-4">
+    <div class="row g-3 mt-3">
+        <div class="col-12 col-lg-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <p class="fs-3 fw-lighter text-muted mb-0">Top Customers</p>
+                    <p class="fs-5 fw-light text-muted mb-0">Service Trend(s)</p>
                 </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover border-dark-subtle">
-                        <thead>
+                <div class="card-body p-0 overflow-auto">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="table-light">
                             <tr>
-                                <th scope="col">Name</th>
-                                <th scope="col">Amount </th>
-                                <th scope="col">Ratio</th>
+                                <th>Name</th>
+                                <th class="text-end">Service</th>
+                                <th style="width: 120px;">Ratio</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -113,111 +126,157 @@
                                 foreach (var customer in TopCustomersList)
                                 {
                                     <tr>
-                                        <td class="ms-5 mt-3">@customer.CustomerName</td>
-                                        <td>@customer.TotalAmountPaid</td>
+                                        <td class="text-truncate" style="max-width: 120px;" title="@customer.CustomerName">@customer.CustomerName</td>
+                                        <td class="text-end" title="@customer.ServiceName">@customer.ServiceName</td>
                                         <td>
-                                            <div class="progress bg-warning" role="progressbar" aria-label="Customer Payment Ratio" aria-valuemin="0" aria-valuemax="100" style="height: 5px;">
-                                                <div class="progress-bar bg-success" style="width: @customer.PaymentRatio%"></div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-success"
+                                                style="width: @customer.PaymentRatio%"
+                                                role="progressbar"
+                                                aria-valuenow="@customer.PaymentRatio"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100">
+                                                </div>
                                             </div>
+                                            <small class="text-muted">@customer.PaymentRatio%</small>
                                         </td>
-
                                     </tr>
                                 }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        <i class="bi bi-database-x fs-4 d-block mb-2"></i>
+                                        No customer data available
+                                    </td>
+                                </tr>
                             }
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
-        <div class="col-8">
+
+
+        <div class="col-12 col-lg-8">
             <div class="card h-100">
                 <div class="card-header">
-                    <p class="fs-3 fw-lighter text-muted mb-0">Inquiries Summary In A Year</p>
+                    <p class="fs-5 fw-light text-muted mb-0">Customers Summary in A Year of @DateTime.Now.Year</p>
                 </div>
-                <div class="card-body pe-0">
-                    <canvas id="InquiriesSummary" style="max-height: 350px"></canvas>
+                <div class="card-body">
+                    <canvas id="InquiriesSummary" style="max-height: 300px;"></canvas>
                 </div>
             </div>
         </div>
-
-
     </div>
-
 </div>
 
 
 
-
 @code {
-    List<CustomerPaymentView> TopCustomersList = new();
-    List<Site> Sites = new List<Site>();
-    Schedule Schedule { get; set; } = new();
+    private List<CustomerPaymentView> TopCustomersList = new();
+    private List<CustomerServiceTrendView> TopCustomerServiceTrends = new();
+    private  List<Site> Sites = new List<Site>();
+   private Schedule Schedule { get; set; } = new();
 
-    int TBilledCustomers;
-    int Tinquiries;
-    int TTech;
-    int TTechIncomplete;
-    int TechAssigned;
-    int TActivityScheduled;
-    int TotaSite;
-    int TActivity;
-    int TActivityCompleted;
-    int TPendingSite;
-    int TOverdue;
+    private  int TBilledCustomers;
+    private  int Tinquiries;
+    private int TTech;
+    private  int TTechIncomplete;
+    private int TechAssigned;
+    private  int TActivityScheduled;
+    private  int TotaSite;
+    private int TActivity;
+    private int TActivityCompleted;
+    private int TPendingSite;
+    private int TOverdue;
+    private List<int> customersPerMonth;
 
-    public System.Timers.Timer? Counter_;
-
-    public List<int> customersPerMonth;
 
     protected override async Task OnInitializedAsync()
     {
-        
-        Counter_ = new System.Timers.Timer(518400); //6days max for assigned actvity
-        Counter_.Elapsed += async (sender, e) => await UpdateActivity();
-        Counter_.Start();
-        //await UpdateActivity();
-        await base.OnInitializedAsync();
 
-        
-
-        TBilledCustomers = DB.Bills.Where(x => x.IsPaid == true).Count();
-        Tinquiries = DB.Customers.Count();
-        TTech = DB.Staffs.Count();
-
-        Sites = DB.Sites.ToList();
-        var siteData = Sites.Select(site => new
+        try
         {
-            Latitude = site.Latitude,
-            Longitude = site.Longitude,
-            PlotNumber = site.PlotNumber
-        }).ToList();
+            TBilledCustomers = DB.Bills.Where(x => x.IsPaid == true).Count();
+            Tinquiries = DB.Customers.Count();
+            TTech = DB.Staffs.Count();
 
-        TechAssigned = DB.Schedules.Where(x => x.TeamLeaderId != null).Count();
-        TTechIncomplete = DB.Staffs.Where(x => x.TechnicianStatusId == 3).GroupBy(x => x.Id).Count();
+            Sites = DB.Sites.ToList();
+            var siteData = Sites.Select(site => new
+            {
+                Latitude = site.Latitude,
+                Longitude = site.Longitude,
+                PlotNumber = site.PlotNumber
+            }).ToList();
 
-        TActivity = DB.Schedules.Count();
-        TotaSite = DB.Sites.Count();
-        TPendingSite = DB.Schedules.Where(x => x.SurveyStatusId == 3).ToList().Count();
-        //TActivityCompleted = DB.Schedules.Where(x => x.SurveyStatusId == 4).ToList().Count();
+            TechAssigned = DB.Schedules.Where(x => x.TeamLeaderId != null).Count();
+            TTechIncomplete = DB.Staffs.Where(x => x.TechnicianStatusId == 3).GroupBy(x => x.Id).Count();
 
-        var totalAmountBilled = DB.Bills.Sum(x => x.AmountDue);
-        TopCustomersList = DB.Bills.Where(x => x.IsPaid).Include(x => x.Customer).GroupBy(x => x.CustomerId)
-          .Select(x => new CustomerPaymentView          {
-              CustomerId = x.Key,
-                  CustomerName = x.FirstOrDefault().Customer.Name,
-              TotalAmountPaid = x.Sum(x => x.AmountDue),
-                  PaymentRatio = totalAmountBilled > 0 ? (x.Sum(x => x.AmountDue) / totalAmountBilled) * 100 : 0 
-              })
-          .OrderByDescending(x => x.TotalAmountPaid) 
-          .Take(10) 
-          .ToList();
+            TActivity = DB.Schedules.Count();
+            TotaSite = DB.Sites.Count();
+            TPendingSite = DB.Schedules.Where(x => x.SurveyStatusId == 3).ToList().Count();
+
+            var totalAmountBilled = DB.Bills.Sum(x => x.AmountDue);
+            TopCustomersList = DB.Bills.Where(x => x.IsPaid).Include(x => x.Customer).GroupBy(x => x.CustomerId)
+              .Select(x => new CustomerPaymentView
+                  {
+                      CustomerId = x.Key,
+                      CustomerName = x.FirstOrDefault().Customer.Name,
+                      TotalAmountPaid = x.Sum(x => x.AmountDue),
+                      ServiceName = x.FirstOrDefault().Service.Name,
+                      PaymentRatio = totalAmountBilled > 0 ? (x.Sum(x => x.AmountDue) / totalAmountBilled) * 100 : 0
+                  })
+              .OrderByDescending(x => x.TotalAmountPaid)
+              .Take(10)
+              .ToList();
+
+          // var totalAmount = DB.Bills
+          //     .Where(x => x.IsPaid)
+          //     .Sum(x => x.AmountDue);
+          //   TopCustomerServiceTrends = DB.Bills
+          //       .Where(x => x.IsPaid)
+          //       .Include(x => x.Customer)
+          //       .Include(x => x.Service)
+          //       .GroupBy(x => x.CustomerId)
+          //       .Select(g => new CustomerServiceTrendView
+          //           {
+          //               CustomerId = g.Key,
+          //               CustomerName = g.First().Customer!.Name,
+          //               ServiceTrends = g
+          //                   .GroupBy(b => b.ServiceId)
+          //                   .Select(sg => new ServiceTrend
+          //                   {
+          //                       ServiceName = sg.First().Service!.Name,
+          //                       Ratio = totalAmount > 0
+          //                           ? Math.Round((double)(sg.Sum(b => b.AmountDue) / totalAmount) * 100, 2)
+          //                           : 0
+          //                   })
+          //                   .ToList()
+          //           })
+          //       .OrderByDescending(x => x.ServiceTrends.Sum(s => s.Ratio))
+          //       .Take(10)
+          //       .ToList();
 
 
-        var InquiriesData = DB.Customers
-           .GroupBy(x => x.RecordedDate.Month)
-           .Select(x => new { Month = x.Key, TotalCustomers = x.Count() })
-           .ToList();
-        customersPerMonth = await GetCustomersPerMonthAsync(DateTime.Now.Year);
+
+
+            var InquiriesData = DB.Customers
+               .GroupBy(x => x.RecordedDate.Month)
+               .Select(x => new { Month = x.Key, TotalCustomers = x.Count() })
+               .ToList();
+            customersPerMonth = await GetCustomersPerMonthAsync(DateTime.Now.Year);
+
+            await UpdateActivity();
+
+        }catch(Exception ex)
+        {
+            Console.WriteLine($"[ERROR] data in initialization.. .{ex.Message}");
+        }
+
+
+
 
 
     }
@@ -287,14 +346,6 @@
 
         await JSRuntime.InvokeVoidAsync("StaffSummary", chartData);
     }
-
-  
-    // public void Dispose()
-    // {
-    //     Counter_?.Stop();
-    //     Counter_?.Dispose();
-    // }
-
 
 
     

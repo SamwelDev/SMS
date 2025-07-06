@@ -38,9 +38,11 @@ namespace ComnetBillingApp.Shared.Models
         public bool IsActive { get; set; } = true;
         public int? UserStatusId { get; set; }
 
+       
         public UserStatus? UserStatus { get; set; }
         public TechnicianTitle? TechnicianTitle { get; set; }
         public TechnicianStatus? TechnicianStatus { get; set; }
+
 
     }
 }

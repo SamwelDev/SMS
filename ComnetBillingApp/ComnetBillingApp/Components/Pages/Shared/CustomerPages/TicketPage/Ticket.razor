@@ -1,0 +1,536 @@
+﻿@page "/request"
+@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Shared.Models.Complaints
+@inject ApplicationDbContext _Db
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Customer Support</PageTitle>
+<PageHeader Title="Customer Support Section" Description="Use this sectionTrack your inquiries and complaints" />
+
+<div class="container">
+    <div class="text-center mb-5">
+
+        <p class="lead">Track any inquiries and complaints in here</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-secondary h-100">
+                <div class="card-header bg-primary opacity-50 text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-question-circle me-2"></i>Track Inquiries
+                    </h3>
+                </div>
+                <!--my iquiry section-->
+                <div class="card-body">
+                    <EditForm Model="inquiryTracker" OnValidSubmit="TrackInquiry" FormName="inquiry">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Inquiry Ticket Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-ticket-detailed"></i>
+                                </span>
+                                <InputText @bind-Value="inquiryTracker.TicketNumber"
+                                           class="form-control"
+                                           placeholder="eg.C-5C9312E9" />
+                            </div>
+                            <div class="form-text">Enter the ticket number you received</div>
+                        </div>
+                        <button class="btn btn-success  w-50" type="submit" title="Track Inquiry">
+                            <i class="bi bi-search me-2"></i>Track Inquiry
+                        </button>
+                    </EditForm>
+
+                    @if (isLoading)
+                    {
+                        <div class="text-center mt-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Searching for your inquiry...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <!-- my complaint section-->
+        <div class="col-md-6">
+            <div class="card border-secondary h-100">
+                <div class="card-header bg-secondary opacity-50 text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Track Complaints
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="complaintTracker" OnValidSubmit="TrackComplaint" FormName="search">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-danger" />
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Complaint Ticket Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-ticket-detailed"></i>
+                                </span>
+                                <InputText class="form-control"
+                                           @bind-Value="complaintTracker.TicketNumber"
+                                           placeholder="e.g. CMP-20250618000640" />
+                            </div>
+                            <div class="form-text">Enter the complaint ticket number</div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-50" title="Track Complaint">
+                            <i class="bi bi-search me-2"></i>Track Complaint
+                        </button>
+                    </EditForm>
+
+                    @if (complaintLoading)
+                    {
+                        <div class="text-center mt-3">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Searching for your complaint...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (inquiry != null || complaint != null)
+    {
+        <div class="mt-5">
+            @if (inquiry != null)
+            {
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-primary opacity-50 text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="bi bi-info-circle  me-2"></i>Inquiry Details
+                            </h4>
+                            <span class="badge bg-light text-dark fs-6 ms-2">
+                                @inquiry.TicketNumber
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Customer Information</h5>
+                                <dl class="row">
+                                    <dt class="col-sm-4">Ticket Number</dt>
+                                    <dd class="col-sm-8">@inquiry.TicketNumber</dd>
+
+                                    <dt class="col-sm-4">Customer Name</dt>
+                                    <dd class="col-sm-8">@inquiry.Name</dd>
+
+                                    <dt class="col-sm-4">Customer Category</dt>
+                                    <dd class="col-sm-8">@inquiry.CustomerType?.Name</dd>
+
+                                    <dt class="col-sm-4">Inquiry Date</dt>
+                                    <dd class="col-sm-8">@inquiry.RecordedDate.ToString("dd MMM yyyy")</dd>
+
+                                    <dt class="col-sm-4">Contact Person</dt>
+                                    <dd class="col-sm-8">@inquiry.ContactPerson</dd>
+
+                                    <dt class="col-sm-4">Primary Email</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="mailto:@inquiry.PrimaryEmail">@inquiry.PrimaryEmail</a>
+                                    </dd>
+
+                                    <dt class="col-sm-4">Primary Phone</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="tel:@inquiry.PrimaryPhone">@inquiry.PrimaryPhone</a>
+                                    </dd>
+
+                                    <dt class="col-sm-4">Address</dt>
+                                    <dd class="col-sm-8">@inquiry.Address</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Status Information</h5>
+                                @if (schedule != null)
+                                {
+                                    <div class="alert @GetStatusAlertClass(schedule.SurveyStatusId)">
+                                        <h6>
+                                            <i class="bi @GetStatusIcon(schedule.SurveyStatusId) me-2"></i>
+                                            Current Status: @schedule.SurveyStatus?.Name
+                                        </h6>
+                                        <p class="mb-1">
+                                            <i class="bi bi-calendar me-2"></i>
+                                            Scheduled Date: @schedule.StartDate.ToString("dd MMM yyyy")
+                                        </p>
+                                        <p class="mb-1">
+                                            <i class="bi bi-person me-2"></i>
+                                            Assigned To: @schedule.TeamLeader?.Name, @schedule.TeamLeader?.Phone
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(scheduleRemarks))
+                                        {
+                                            <div class="mt-2 p-2 bg-light rounded">
+                                                <strong>Remarks:</strong> @scheduleRemarks
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                        No active schedule found for this inquiry
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        @if (inquiry.CustomerSites != null && inquiry.CustomerSites.Any())
+                        {
+                            <div class="mt-4">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="bi bi-building me-2"></i>Related Sites
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Site Name</th>
+                                                <th>Region</th>
+                                                <th>District</th>
+                                                <th>Shehia/Ward</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var site in inquiry.CustomerSites)
+                                            {
+                                                <tr>
+                                                    <td>@site.SiteName</td>
+                                                    <td>@site.Region</td>
+                                                    <td>@site.District</td>
+                                                    <td>@site.shehia</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Invoices != null && Invoices.Any())
+                        {
+                            <div class="mt-4">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="bi bi-receipt me-2"></i>Billing Information
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Reference #</th>
+                                                <th>Amount Due(TZS)</th>
+                                                <th>Due Date</th>
+                                                <th>Service</th>
+                                                <th>Status</th>
+                                                <th>Payment Mode</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var bill in Invoices)
+                                            {
+                                                <tr>
+                                                    <td>@bill.ReferenceNumber</td>
+                                                    <td>@bill.AmountDue</td>
+                                                    <td>@bill.DueDate.ToString("dd MMM yyyy")</td>
+                                                    <td>@bill.Service?.Name</td>
+                                                    <td>
+                                                        @if (bill.IsPaid)
+                                                        {
+                                                            <span class="badge bg-warning">Pending</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-danger">Unpaid</span>
+                                                        }
+                                                    </td>
+                                                    <td>@bill.PaymentMode?.Name</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                        else if (hasSearched)
+                        {
+                            <div class="alert alert-danger mt-3">Oops!No invoice(s) issued for this customer yet.</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (complaint != null)
+            {
+                <div class="card shadow-lg">
+                    <div class="card-header bg-secondary opacity-50 text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="bi bi-exclamation-octagon me-2"></i>Complaint Details
+                            </h4>
+                            <div>
+                                <span class="badge bg-light text-dark fs-6 ms-1 me-2">
+                                    @complaint.TicketNumber
+                                </span>
+                                <span class="badge @GetComplaintStatusBadge(complaint.ComplaintStatus?.Name)">
+                                    @complaint.ComplaintStatus?.Name
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Complaint Information</h5>
+                                <dl class="row">
+                                    <dt class="col-sm-4">Submitted By</dt>
+                                    <dd class="col-sm-8">@complaint.Customer?.Name</dd>
+
+                                    <dt class="col-sm-4">Issue Type</dt>
+                                    <dd class="col-sm-8">@complaint.Issue</dd>
+
+                                    <dt class="col-sm-4">Submitted Date</dt>
+                                    <dd class="col-sm-8">@complaint.SubmittedDate.ToString("dd MMM yyyy hh:mm tt")</dd>
+
+                                    <dt class="col-sm-4">Last Updated</dt>
+                                    <dd class="col-sm-8">@complaint.SubmittedDate.ToString("dd MMM yyyy hh:mm tt")</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2">Resolution Details</h5>
+                                @if (complaint.AssignedTo != null)
+                                {
+                                    <div class="alert alert-info">
+                                        <h6>
+                                            <i class="bi bi-person-workspace me-2"></i>
+                                            Assigned To: @complaint.AssignedTo.Name
+                                        </h6>
+                                        <p class="mb-1">
+                                            <i class="bi bi-telephone me-2"></i>
+                                            Contact: @complaint.AssignedTo.Phone
+                                        </p>
+                                        <p class="mb-1">
+                                            <i class="bi bi-envelope me-2"></i>
+                                            Email: <a href="mailto:@complaint.AssignedTo.Email">@complaint.AssignedTo.Email</a>
+                                        </p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                        No staff member assigned yet
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <h5 class="border-bottom pb-2">
+                                <i class="bi bi-card-text me-2"></i>Complaint Details
+                            </h5>
+                            <div class="p-3 bg-light rounded text-muted">
+                                @complaint.Details
+                            </div>
+                        </div>
+
+                        @*  @if (!string.IsNullOrEmpty(complaint.))
+                        {
+                            <div class="mt-3">
+                                <h5 class="border-bottom pb-2 text-success">
+                                    <i class="bi bi-check-circle me-2"></i>Resolution
+                                </h5>
+                                <div class="p-3 bg-success bg-opacity-10 rounded">
+                                    @complaint.Details
+                                </div>
+                            </div>
+                        } *@
+
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (hasSearched && inquiry == null && !isLoading)
+    {
+        <div class="alert alert-danger mt-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                <div>
+                    <h5 class="alert-heading">Inquiry Not Found</h5>
+                    <p class="mb-0">Oops! We couldn't find an inquiry with that ticket number. Please check the number and try again.</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (complaintNotFound && !complaintLoading)
+    {
+        <div class="alert alert-danger mt-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                <div>
+                    <h5 class="alert-heading">Complaint Not Found</h5>
+                    <p class="mb-0">Oops!No complaint found with that ticket number. Please verify the number or contact support.</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private InquiryTracker inquiryTracker = new();
+    private Customer? inquiry;
+    private bool isLoading = false;
+    private bool hasSearched = false;
+    private Schedule? schedule;
+    private string scheduleRemarks = "";
+    private List<Bill> Invoices = new();
+
+    private ComplaintTracker complaintTracker = new();
+    private Complaint? complaint;
+    private bool complaintLoading = false;
+    private bool complaintNotFound = false;
+
+    private async Task TrackInquiry()
+    {
+        if (string.IsNullOrWhiteSpace(inquiryTracker.TicketNumber))
+        {
+            inquiry = null;
+            hasSearched = true;
+            return;
+        }
+
+        isLoading = true;
+        inquiry = null;
+        schedule = null;
+        scheduleRemarks = "";
+        hasSearched = true;
+
+        try
+        {
+            inquiry = await _Db.Customers
+                .Include(c => c.CustomerType)
+                .Include(c => c.CustomerSites)
+                .FirstOrDefaultAsync(c => c.TicketNumber == inquiryTracker.TicketNumber);
+
+            if (inquiry != null)
+            {
+                schedule = await _Db.Schedules
+                    .Include(s => s.SurveyStatus)
+                    .Include(s => s.TeamLeader)
+                    .Where(s => s.CustomerId == inquiry.Id)
+                    .OrderByDescending(s => s.StartDate)
+                    .FirstOrDefaultAsync();
+
+                if (schedule != null)
+                {
+                    var remarksProp = schedule.GetType().GetProperty("Remarks");
+                    if (remarksProp != null)
+                    {
+                        scheduleRemarks = (string?)remarksProp.GetValue(schedule) ?? "No remarks.";
+                    }
+                }
+
+                Invoices = await _Db.Bills
+                   .Where(b => b.CustomerId == inquiry.Id)
+                   .Include(b => b.Service)
+                   .Include(b => b.PaymentMode)
+                   .Include(b => b.InvoicingSystemMode)
+                   .OrderByDescending(b => b.DueDate)
+                   .ToListAsync();
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task TrackComplaint()
+    {
+        complaintLoading = true;
+        complaintNotFound = false;
+        complaint = null;
+
+        try
+        {
+            complaint = await _Db.Complaints
+                .Include(c => c.Customer)
+                .Include(c => c.ComplaintStatus)
+                .Include(c => c.AssignedTo)
+                .FirstOrDefaultAsync(c => c.TicketNumber == complaintTracker.TicketNumber);
+               
+        }
+        finally
+        {
+            complaintLoading = false;
+        }
+    }
+
+    private string GetStatusAlertClass(int? statusId)
+    {
+        return statusId switch
+        {
+            1 => "alert-info",     // New
+            2 => "alert-primary",   // In Progress
+            3 => "alert-success",   // Completed
+            4 => "alert-warning",   // On Hold
+            _ => "alert-secondary"  // Default
+        };
+    }
+
+    private string GetStatusIcon(int? statusId)
+    {
+        return statusId switch
+        {
+            1 => "bi-plus-circle",     // New
+            2 => "bi-arrow-repeat",     // In Progress
+            3 => "bi-check-circle",     // Completed
+            4 => "bi-pause-circle",     // On Hold
+            _ => "bi-question-circle"   // Default
+        };
+    }
+
+    private string GetComplaintStatusBadge(string? status)
+    {
+        return status switch
+        {
+            "Open" => "bg-danger",
+            "In Progress" => "bg-warning",
+            "Resolved" => "bg-success",
+            "Closed" => "bg-secondary",
+            _ => "bg-info"
+        };
+    }
+
+    private string GetStatusBadgeClass(int? statusId)
+    {
+        return statusId switch
+        {
+            1 => "bg-info", // Pending i.e later to be currently ni "New"
+            2 => "bg-primary",   // Assigned
+            3 => "bg-warning",   // In progress
+            4 => "bg-success",   // Completed
+            _ => "bg-secondary"
+        };
+    }
+
+    public class InquiryTracker
+    {
+        public string? TicketNumber { get; set; }
+    }
+
+    public class ComplaintTracker
+    {
+
+        public string TicketNumber { get; set; } = string.Empty;
+    }
+}

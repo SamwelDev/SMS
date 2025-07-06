@@ -8,19 +8,19 @@
 
 @rendermode InteractiveServer
 
-<PageTitle>Comnet · All Inquiries</PageTitle>
-<ComnetBillingApp.Components.Layout.PageHeader Title="Inquiry Page" SubTitle="@SubTitle" Description="Use this page to manage Inquiries" />
+<PageTitle>Comnet · All Customers</PageTitle>
+<ComnetBillingApp.Components.Layout.PageHeader Title="Consultation Page" SubTitle="@SubTitle" Description="Use this page to manage Customers" />
 
 <div>
     @if (ShowLoader)
     {
-        <ComnetBillingApp.Components.Layout.DataLoader/>
+        <ComnetBillingApp.Components.Layout.LoadingComponent/>
     }
     else
     {
         <div class="px-5 py-5">
             <div class="p-3">
-               
+
                 <hr />
 
                 <div>
@@ -38,18 +38,10 @@
                         </div>
                         <div class="col">
                             <div class="d-flex justify-content-end align-items-center ">
-                                @* Filter By:
-                            <select @onchange="OnStatusChanged" class="form-select" style="max-width:200px;">
-                            <option value="0">All</option>
-                            @foreach (var status in SurveyStatus)
-                            {
-                            <option value="@status.Key">@status.Value</option>
-                            }
-                            </select>
-                            *@
-                                <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px;" @bind="SearchCriteria" placeholder="Search inquiry" />
+                             
+                                <input type="search" class="form-control rounded-0 rounded-start opacity-75" style="max-width: 360px;" @bind="SearchCriteria" placeholder="Search name/email/city " />
                                 <button type="button" class="btn btn-outline-secondary rounded-0 rounded-end me-2" @onclick="FilterData"><i class="bi-search"></i></button>
-                                <div class="btn-group ms-1">
+                                <div class="btn-group ms-0">
                                     <button type="button" class="btn btn-secondary dropdown-toggle rounded-0 rounded-end" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="bi-calendar-date"></i> Date
                                     </button>
@@ -69,8 +61,8 @@
                                     </div>
                                 </div>
 
-                                @*                        // <button type="button" class="btn btn-primary text-white rounded-5" title="Add New Customer" style="height:40px;" @onclick="AddNewCustomer"><i class="bi bi-plus text-white"></i></button>
-                            *@
+                                  <button type="button" class="btn btn-primary text-white rounded-5 ms-1" title="Add New Consultation" style="height:40px;" @onclick="AddNewCustomer"><i class="bi bi-plus text-white"></i></button>
+                           
                             </div>
                         </div>
 
@@ -105,11 +97,11 @@
 
 
 
-@* @if (ShowCreateCustomers)
+ @if (ShowCreateCustomers)
 {
     <Create OnClosePage="CloseCustomerDialogs" />
 }
- *@
+ 
 @if (ShowEditCustomer)
 {
     <Edit OnClosePage="CloseCustomerDialogs" Customer=@SelectedCustomer />
@@ -216,7 +208,7 @@
             if (!string.IsNullOrEmpty(SearchCriteria))
             {
                 string criteria = SearchCriteria.ToLower();
-                Customers =  DB.Customers.Where(x => x.Name.ToLower().Contains(criteria) || x.City.ToLower().Contains(criteria));
+                Customers =  DB.Customers.Where(x => x.Name.ToLower().Contains(criteria) || x.City.ToLower().Contains(criteria) || x.PrimaryEmail.ToLower().Contains(criteria));
             }
             else
             {
@@ -238,6 +230,7 @@
         ShowLoader = true;
         await Task.Delay(1);
         Customers = DB.Customers.Include(x => x.CustomerType).Include(x => x.SurveyStatus).Where(x => x.RecordedDate >= FromDate && x.RecordedDate <= ToDate);
+        ShowLoader = false;
 
     }
 

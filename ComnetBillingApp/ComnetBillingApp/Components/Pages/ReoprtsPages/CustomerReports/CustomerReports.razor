@@ -1,0 +1,173 @@
+﻿@page "/Manual"
+@using ComnetBillingApp.Components.Layout
+@using System.Text.RegularExpressions
+@using System.Globalization
+@inject IJSRuntime _js
+@rendermode InteractiveServer
+<PageTitle>Comnet · Document </PageTitle>
+
+<PageHeader Title="📘 Documentation" Description="Browse the user manual, view screenshots, and download helpful guides." />
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h3 class="fw-bold">📚 User Documentation</h3>
+        <div class="input-group shadow-sm rounded">
+            <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-start-0" placeholder="Search documentation..."
+                   @bind="SearchT" @bind:event="oninput" />
+        </div>
+    </div>
+
+    @if (FilteredSections.Any())
+    {
+        <div class="accordion" id="documentationAccordion">
+            @foreach (var item in FilteredSections)
+            {
+                <div class="accordion-item border rounded shadow-sm mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-semibold text-primary" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#collapse-@item.Id"
+                                aria-expanded="false" aria-controls="collapse-@item.Id">
+                            <span class="me-2">@item.Icon</span> @item.Title
+                        </button>
+                    </h2>
+                    <div id="collapse-@item.Id" class="accordion-collapse collapse"
+                         data-bs-parent="#documentationAccordion">
+                        <div class="accordion-body bg-light rounded-bottom">
+
+                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl)) //to show screenshot tu..
+                            {
+                                <div class="mb-3 text-center">
+                                    <a href="@item.ImageUrl" data-lightbox="doc-@item.Id" data-title="@item.Title">
+                                        <img src="@item.ImageUrl" class="img-fluid rounded shadow border"
+                                             style="max-height: 300px;" alt="@item.Title Screenshot" />
+                                    </a>
+                                </div>
+                            }
+
+                            <ul class="mb-4 ps-4">
+                                @foreach (var point in item.Content)
+                                {
+                                    <li class="mb-2">@point</li>
+                                }
+                            </ul>
+                            
+                           @*  <div class="d-flex justify-content-start align-items-center gap-3"> 
+                                <span class="text-muted">Was this section helpful?</span>
+                                <button class="btn btn-sm btn-outline-success shadow-sm"
+                                        @onclick="() => RateHelpfulness(item.Id, true)">
+                                    👍 @item.Likes
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger shadow-sm"
+                                        @onclick="() => RateHelpfulness(item.Id, false)">
+                                    👎 @item.Dislikes
+                                </button>
+                            </div> *@
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+       @*  <div class="text-end mt-4">
+            <button class="btn btn-outline-success shadow-sm" title="Print the full documentation" @onclick="PrintPage">
+                🖨️ Print Documentation
+            </button>
+        </div> *@
+    }
+    else
+    {
+        <div class="alert alert-info mt-4 shadow-sm">
+            No documentation found matching your search.
+        </div>
+    }
+</div>
+
+
+@code {
+    private string SearchT = "";
+    private List<DocSection> AllSections = new()
+    {
+        new DocSection {
+            Title = "Getting Started",
+            Icon = "🚀 ",
+            ImageUrl = "assets/screenshots/login.png",
+            Content = new()
+            {
+                "Login to your customer account using your email address and password.",
+                "Explore the dashboard for quick actions and statistics.",
+                "Logout securely when you're done."
+            }
+        },
+          new DocSection {
+            Title = "Understanding the Dashboard",
+            Icon = "📊 ",
+            ImageUrl = "assets/screenshots/Dashboard2.png",
+            Content = new()
+            {
+                "View active customers count.",
+                "View Pending sites.",
+                "View Total sites.",
+                "View Total Feasible Sites and Covered Area.",
+                "View Total Pending sites.",
+                "Monitor Pending sites trend in chart.",
+                "Monitor All sites recorded in Map Api",
+                "Monitor recent sites actvities.",
+                "Access quick links to key modules."
+            }
+        },
+        new DocSection {
+            Title = "Managing Customers",
+            Icon = "👥 ",
+            ImageUrl = "assets/screenshots/_customer.png",
+            Content = new()
+            {
+                "Add new customers with full details.",
+                "Edit existing customer records.",
+                "Search, filter data or details of a customer.",
+                "View Details of a  Customer."
+            }
+        },
+        new DocSection {
+            Title = "Track Customer Inquiry",
+            Icon = "ℹ️ ",
+            ImageUrl = "assets/screenshots/_support.png",
+            Content = new()
+            {
+                "Search/fetch Customer Inquiry by Ticket/Reference Number.",
+                "Search/fetch Customer Complaint by Ticket/Reference Number provided"
+                
+            }
+        },
+
+     
+    };
+
+    private IEnumerable<DocSection> FilteredSections =>
+        string.IsNullOrWhiteSpace(SearchT)
+            ? AllSections
+            : AllSections.Where(s =>
+                Regex.IsMatch(s.Title, SearchT, RegexOptions.IgnoreCase) ||
+                s.Content.Any(c => Regex.IsMatch(c, SearchT, RegexOptions.IgnoreCase)));
+
+    private void RateHelpfulness(string sectionId, bool isHelpful)
+    {
+        var section = AllSections.FirstOrDefault(x => x.Id == sectionId);
+        if (section != null)
+        {
+            if (isHelpful)
+                section.Likes++;
+            else
+                section.Dislikes++;
+        }
+    }
+
+    private async Task PrintPage()
+    {
+        await _js.InvokeVoidAsync("window.print");
+    }
+
+  
+}

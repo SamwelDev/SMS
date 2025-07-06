@@ -1,126 +1,163 @@
-﻿@page "/sitelist"
+﻿@page "/listsite"
+@using Microsoft.AspNetCore.SignalR.Client
 @using Microsoft.EntityFrameworkCore
 @using ComnetBillingApp.Shared.Models
 @using Microsoft.JSInterop
 @inject ComnetBillingApp.Data.ApplicationDbContext DB
-@inject NavigationManager NavigationManager
+@inject NavigationManager _Nav
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
 @rendermode InteractiveServer
 
 @inject IJSRuntime JSRuntime
 
-<PageTitle>Comnet · Create Site</PageTitle>
-
-<div class="p-3 pt-5">
-    <div class="">
-        <div class="d-flex mb-2 mt-1">
-            <p class="lead p-0 m-0"><i class="bi-calendar"> </i> @DateTime.Now.ToLongDateString() Create Site.</p>
-        </div>
-        <div class="card border-start-0 rounded-start-0 rounded-end-4">
-            <div class="w-100">
-                <div class="row py-2 px-3">
-                    <div class="col-12 col-md-6 col-xl-4">
-                        <EditForm method="post" Model="Site" OnValidSubmit="AddSite" FormName="create" Enhance>
-                            <DataAnnotationsValidator />
-                            <ValidationSummary class="text-danger" />
-                            <div class="">
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputSelect id="CustomerId" @bind-Value="Site.CustomerId" class="@($"form-select {(Site.CustomerId == 0 ? "is-invalid" : "is-valid")}")">
-                                        <option value="0" selected>choose..</option>
-                                        @foreach (var customer in CustomerList)
-                                        {
-                                            <option value="@customer.Key">@customer.Value</option>
-                                        }
-                                    </InputSelect>
-                                    <label class="form-label">Inquiry:</label>
-                                </div>
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputText id="plotnumber" @bind-Value="Site.PlotNumber" class="form-control border-secondary" placeholder="Plot Number" />
-                                    <label for="plotnumber" class="control-label">Plot Number:</label>
-                                    <ValidationMessage For="() => Site.PlotNumber" class="text-danger" />
-                                </div>
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputText id="street" @bind-Value="Site.Street" class="@(string.IsNullOrEmpty(Site.Street) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Street" />
-                                    <label for="street" class="control-label">Street:</label>
-                                    <ValidationMessage For="() => Site.Street" class="text-danger" />
-                                </div>
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputText id="shehia" @bind-Value="Site.Shehia" class="form-control border-secondary" placeholder="Shehia" />
-                                    <label for="shehia" class="control-label">Shehia:</label>
-                                    <ValidationMessage For="() => Site.Shehia" class="text-danger" />
-                                </div>
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputText id="district" @bind-Value="Site.District" class="@(string.IsNullOrEmpty(Site.District) ? "form-control is-invalid" : "form-control is-valid")" placeholder="District" />
-                                    <label for="district" class="control-label">District:</label>
-                                    <ValidationMessage For="() => Site.District" class="text-danger" />
-                                </div>
+<PageTitle>Comnet · Field Survey</PageTitle>
 
 
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputText id="region" @bind-Value="Site.Region" class="@(string.IsNullOrEmpty(Site.Region) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Region" />
-                                    <label for="region" class="control-label">Region:</label>
-                                    <ValidationMessage For="() => Site.Region" class="text-danger" />
-                                </div>
+<div class="container mt-4">
+    <div class="d-flex mb-3 align-items-center">
+        <i class="bi bi-calendar display-6 text-primary me-2"></i>
+        <h5 class="m-0">Commence Survey - <span class="text-muted">@DateTime.Now.ToLongDateString()</span></h5>
+    </div>
 
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputNumber id="longitudeInput" @bind-Value="Site.Longitude" class="form-control border-secondary" placeholder="Longitude" readonly />
-                                    <label for="Longitude" class="control-label">Longitude</label>
-                                    <ValidationMessage For="() => Site.Longitude" class="text-danger" />
-                                </div>
-
-                                <div class="form-floating mb-3 flex-fill me-3">
-                                    <InputNumber id="latitudeInput" @bind-Value="Site.Latitude" class="form-control border-secondary" placeholder="Latitude" readonly />
-                                    <label for="Latitude" class="control-label">Latitude</label>
-                                    <ValidationMessage For="() => Site.Latitude" class="text-danger" />
-                                </div>
-                                <div class="modal-footer">
-                                        <button type="submit" class="btn btn-primary"><i class="bi-save"></i> Save Data</button>
-                                    <div class="d-flex align-items-center">
-
-                                      <button type="button" class="btn btn-danger" @onclick="Cancel"><i class="bi-x-lg"></i> Cancel</button>
-                                    </div>
-                                </div>
+    <div class="card border-0 shadow rounded-4">
+        <div class="card-body px-4 py-3">
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    
+                    <EditForm Model="Site" OnValidSubmit="AddSite">
+                        @if (showAlertM)
+                        {
+                            <div class="alert @AlertClass alert-dismissible fade show mb-3 d-flex align-items-center justify-content-between">
+                                <span>@AlertMessage</span>
+                                <button type="button" class="btn-close" @onclick="() => showAlertM = false" aria-label="Close"></button>
                             </div>
+                        }
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-3" />
 
-                        </EditForm>
-                    </div>
+                        <div class="form-floating mb-3">
+                            <InputSelect id="CustomerId" @bind-Value="Site.CustomerId" class="form-select border-secondary">
+                                <option value="0">Choose customer...</option>
+                                @foreach (var customer in CustomerList)
+                                {
+                                    <option value="@customer.Id">@customer.Name - @(customer.CustomerSites?.Count() ?? 0)</option>
+                                }
+                            </InputSelect>
+                            <label>Customers</label>
+                        </div>
 
-                    <div class="col-12 col-md-6 col-xl-8 p-2 mt-1 card">
-                        <div class="card-body p-0 rounded-0">
-                            <div class="card-header bg-transparent pb-0">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <p class="fs-3 text-muted fw-lighter mt-2">Real time of current location in site </p>
-                                    
-                                </div>
 
-                            </div>
+                        <div class="form-floating mb-3">
+                            <InputText id="plotnumber" @bind-Value="Site.PlotNumber"
+                            class="form-control border-secondary" placeholder="Plot Number" />
+                            <label for="plotnumber">Plot Number</label>
+                            <ValidationMessage For="() => Site.PlotNumber" class="text-danger" />
+                        </div>
 
-                            <div id="locationMap" style="width: 100%; height: 600px"></div>
-                            <div class="d-none alert alert-danger" id="ErrorMessage">
-                                <p><strong><i class="bi-info"></i> Error</strong> Could not load the map. Refresh the page to reload the map</p>
+                        <div class="form-floating mb-3">
+                            <InputText id="street" @bind-Value="Site.Street"
+                            class="form-control border-secondary"
+                            placeholder="Street" />
+                            <label for="street">Street</label>
+                            <ValidationMessage For="() => Site.Street" class="text-danger" />
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <InputText id="shehia" @bind-Value="Site.Shehia"
+                            class="form-control" placeholder="Shehia" />
+                            <label for="shehia">Shehia/Ward</label>
+                            <ValidationMessage For="() => Site.Shehia" class="text-danger" />
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <InputText id="district" @bind-Value="Site.District"
+                            class="form-control border-secondary"
+                            placeholder="District" />
+                            <label for="district">District</label>
+                            <ValidationMessage For="() => Site.District" class="text-danger" />
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <InputText id="region" @bind-Value="Site.Region"
+                            class="form-control border-secondary"
+                            placeholder="Region" />
+                            <label for="region">Region</label>
+                            <ValidationMessage For="() => Site.Region" class="text-danger" />
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <InputNumber id="longitudeInput" @bind-Value="Site.Longitude"
+                            class="form-control border-secondary" readonly />
+                            <label for="longitudeInput">Longitude</label>
+                            <ValidationMessage For="() => Site.Longitude" class="text-danger" />
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <InputNumber id="latitudeInput" @bind-Value="Site.Latitude"
+                            class="form-control border-secondary" readonly />
+                            <label for="latitudeInput">Latitude</label>
+                            <ValidationMessage For="() => Site.Latitude" class="text-danger" />
+                        </div>
+
+
+                        <div class="form-check form-switch mb-3">
+                            <InputCheckbox id="feasibleSwitch" @bind-Value="Site.IsFeasible"
+                            class="form-check-input" />
+                            <label for="feasibleSwitch" class="form-check-label">Site is feasible for installation</label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="findings" class="form-label border-secondary">Survey Findings</label>
+                            <InputTextArea id="findings" @bind-Value="Site.Surveyfindings"
+                            class="form-control" rows="5" placeholder="Enter your observations..." />
+                        </div>
+
+
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary" disabled="@(!IsInputValid())"><i class="bi-save"></i> Save Data</button>
+                            <div class="d-flex align-items-center">
+
+                                <button type="button" class="btn btn-outline-danger" @onclick="Cancel"><i class="bi-x-lg"></i> Cancel</button>
                             </div>
                         </div>
-                        <div class="card-arrow">
-                            <div class="card-arrow-top-left"></div>
-                            <div class="card-arrow-top-right"></div>
-                            <div class="card-arrow-bottom-left"></div>
-                            <div class="card-arrow-bottom-right"></div>
+                    </EditForm>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-light border-bottom-0">
+                            <h5 class="text-muted fw-light">Real-time Location on Site</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="locationMap" style="width: 100%; height: 750px;" class="rounded-bottom"></div>
+                            <div id="ErrorMessage" class="alert alert-danger d-none m-3">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Could not load the map. Please refresh the page.
+                            </div>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
-
     </div>
 </div>
 
 
 
 @code {
-
-    Dictionary<int, string>? CustomerList;
+    private HubConnection hubConnection;
+    private SurveyStatus? ReviewDecision { get; set; }
+    private List<ApplicationUser> Staff { get; set; } = new();
+    private List<Customer> CustomerList { get; set; } = new();
+    public Staff? CurrentUser;
+    private string? ReviewComments { get; set; }
+    private List<Customer> customers { get; set; } = new();
     [Parameter] public EventCallback OnClosePage { get; set; }
+    [Parameter] public int SiteId { get; set; }
+
     private IJSObjectReference module;
 
     [SupplyParameterFromForm]
@@ -128,25 +165,14 @@
     string? SelectedSite;
     bool isMainland = false;
     bool isFormValid = false;
- 
+    //saving data alert
+    private bool showAlertM = false;
+    private string AlertMessage = "";
+    private string AlertClass = "";
+
 
     string? LoggedInUserId;
 
-    protected override async Task OnInitializedAsync()
-    {
-        Site.RecordedDate = DateTime.Now;
-        CustomerList = DB.Customers.ToDictionary(x => x.Id, x => x.Name);
-
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-        if (user.Identity.IsAuthenticated)
-        {
-            LoggedInUserId = user.Identity.Name;
-        }
-        Site.RecordedById = LoggedInUserId;
-        //base.OnInitialized();
-
-    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -155,35 +181,128 @@
         }
     }
 
+    protected override async Task OnInitializedAsync()
+    {
+        Site.RecordedDate = DateTime.Now;
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (!user.Identity.IsAuthenticated)
+        {
+            LoggedInUserId = user.Identity.Name;
+            _Nav.NavigateTo("/Account/Login");
+            return;
+        }
+
+        var userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+
+        if (string.IsNullOrEmpty(userEmail))
+        {
+            _Nav.NavigateTo("/Account/Login");
+            return;
+        }
+
+        CurrentUser = await DB.Staffs.FirstOrDefaultAsync(x => x.Email == userEmail);
+
+        if (CurrentUser == null)
+        {
+            _Nav.NavigateTo("/Account/Login");
+            return;
+        }
+
+        Site.RecordedById = CurrentUser.Email;
+
+        await LoadCustomerAsync(); // laoding of customers based on "current user"
+    }
+    private async Task LoadCustomerAsync()
+    {
+        if (CurrentUser == null) return;
+
+        CustomerList = await DB.Schedules
+            .Where(x => x.TeamLeaderId == CurrentUser.Id)
+            .Include(x => x.Customer)
+                .ThenInclude(x => x.CustomerSites)
+            .Select(x => x.Customer)
+            .Where(x => x != null) 
+            .Distinct() // Avoid duplicates tu
+            .ToListAsync();
+    }
+
+    // private async Task LoadCustomerAsync()
+    // {
+    //     if (CurrentUser == null)
+    //         return;
+    //     var selectedStaff = await DB.Schedules
+    //               .Where(x => x.TeamLeaderId == CurrentUser.Id)
+    //               .Select(x => x.Site.CustomerId)
+    //               .Distinct()
+    //               .ToListAsync();
+    //     customers = await DB.Customers.Include(x => x.CustomerSites).Where(x => selectedStaff.Contains(x.Id)).ToListAsync();
+    // }
+
     [JSInvokable]
     public async Task SaveCoordinates(decimal latitude, decimal longitude)
     {
 
         Site.Latitude = latitude;
         Site.Longitude = longitude;
-        await AddSite();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task AddSite()
     {
         try
         {
+            Site.SiteStatusId = 1;
             DB.Sites.Add(Site);
             await DB.SaveChangesAsync();
+
+
+
+            if (hubConnection != null && SiteId != null)
+            {
+                await hubConnection.SendAsync("NotifySurveySubmitted", SiteId);
+            }else{
+                Console.WriteLine("[ERROR] connection is yet initialized");
+            }
+
+
+            ShowAlert("Survey submitted successfully!", "success");
+            await Task.Delay(2000);
+            Cancel();
+
         }
         catch (DbUpdateException ex)
         {
             Console.WriteLine($"Database update error: {ex.InnerException?.Message ?? ex.Message}");
         }
-        Cancel();
     }
 
 
-    // private void ClosePage()
-    // {
-    //     OnClosePage.InvokeAsync();
 
-    // }
+    private bool IsInputValid()
+    {
+        if (string.IsNullOrEmpty(Site.Region)) return false;
+        if (string.IsNullOrEmpty(Site.District)) return false;
+        if (string.IsNullOrEmpty(Site.Shehia)) return false;
+        if (string.IsNullOrEmpty(Site.Surveyfindings)) return false;
+        return true;
+    }
+    private void ShowAlert(string message, string type)
+    {
+        AlertMessage = message;
+        AlertClass = $"alert-{type}";
+        showAlertM = true;
+        StateHasChanged();
+
+        // Auto-hide after 5 seconds tu.
+        Task.Delay(5000).ContinueWith(_ =>
+        {
+            showAlertM = false;
+            InvokeAsync(StateHasChanged);
+        });
+    }
     private void Cancel()
     {
         Site = new Site();

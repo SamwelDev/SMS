@@ -18,6 +18,7 @@ C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\ob
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\ComnetBillingApp.Shared.AssemblyInfoInputs.cache
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\ComnetBillingApp.Shared.AssemblyInfo.cs
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\ComnetBillingApp.Shared.csproj.CoreCompileInputs.cache
+C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\ComnetBillingApp.Shared.sourcelink.json
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\ComnetBillingApp.Shared.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\refint\ComnetBillingApp.Shared.dll
 C:\Users\Developer\source\repos\SurveyManagementSystem\ComnetBillinApp.Shared\obj\Debug\net8.0\ComnetBillingApp.Shared.pdb

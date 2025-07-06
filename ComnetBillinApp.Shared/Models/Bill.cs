@@ -22,6 +22,7 @@ namespace ComnetBillingApp.Shared.Models
         public string? RecordedById { get; set; }
         public DateTime RecordedDate { get; set; }
 
+        //Navigation property
         public Customer? Customer { get; set; }
         public Service? Service { get; set; }
         public InvoicingSystemMode? InvoicingSystemMode { get; set;}

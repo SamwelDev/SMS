@@ -1,0 +1,362 @@
+﻿@page "/Complaints"
+@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Shared.Models.Complaints
+@inject NavigationManager _NAv
+@inject ApplicationDbContext _Db
+@inject IJSRuntime JSRuntime
+
+@rendermode InteractiveServer
+
+<div class="container-fluid mt-5">
+    @if (showAlertM)
+    {
+        <div class="alert @AlertClass alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+            @AlertMessage
+        </div>
+    }
+
+    @if (showHistoryModal)
+    {
+        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-success opacity-50 text-white">
+                        <h5 class="modal-title">Complaint History - #@selectedComplaint?.TicketNumber</h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="CloseHistoryModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if (complaintHistory == null)
+                        {
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary"></div>
+                            </div>
+                        }
+                        else if (!complaintHistory.Any())
+                        {
+                            <div class="alert alert-info">No history found for this complaint</div>
+                        }
+                        else
+                        {
+                            <div class="timeline">
+                                @foreach (var history in complaintHistory.OrderByDescending(x => x.ModifiedDate))
+                                {
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge @GetHistoryBadgeClass(history.Status)">
+                                            <i class="bi @GetHistoryIcon(history.Status)"></i>
+                                        </div>
+                                        <div class="timeline-content">
+                                            <div class="d-flex justify-content-between">
+                                                <h6>@history.Status</h6>
+                                                <small class="text-muted">@history.ModifiedDate.ToString("g")</small>
+                                            </div>
+                                            <p class="mb-1">Assigned to: @history.AssignedToName</p>
+                                            <small class="text-muted">Updated by: @history.ModifiedBy</small>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-success opacity-50 text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-person-gear me-2"></i> Pending Complaints
+            </h5>
+        </div>
+
+        <div class="card-body bg-light">
+            @if (unassignedComplaints is null)
+            {
+                <LoadingComponent/>
+
+            }
+            else if (!unassignedComplaints.Any())
+            {
+                <div class="alert alert-danger d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Oops! All complaints have been assigned.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <div class="d-flex justify-content-between">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th scope="col">Reference #</th>
+                                    <th scope="col">Customer</th>
+                                    <th scope="col">Issue</th>
+                                    <th scope="col">Recorded Date</th>
+                                    <th scope="col">History</th>
+                                    <th scope="col">Assign Technician</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var complaint in unassignedComplaints)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="fw-semibold text-primary">@complaint.TicketNumber</span>
+                                        </td>
+                                        <td>@complaint.Customer?.Name</td>
+                                        <td>@complaint.Issue</td>
+                                        <td>@complaint.SubmittedDate.ToString("g")</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-info"
+                                            @onclick="() => ShowComplaintHistory(complaint.Id)">
+                                                <i class="bi bi-clock-history"></i> View
+                                            </button>
+                                        </td>
+                                        <td style="min-width: 300px;">
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <button class="btn btn-sm btn-outline-primary"
+                                                @onclick="() => SuggestTechnician(complaint)"
+                                                title="Get suggestion based on issue">
+                                                    <i class="bi bi-lightbulb"></i>
+                                                </button>
+
+                                                <EditForm Model="@complaint" OnValidSubmit="@(() => AssignStaff(complaint))">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <InputSelect class="form-select border-secondary flex-grow-1"
+                                                        @bind-Value="complaint.AssignedToId">
+                                                            <option value="">-- Select --</option>
+                                                            @foreach (var tech in StaffsWithWorkload!)
+                                                            {
+                                                                <option value="@tech.Staff.Id"
+                                                                title="@tech.Workload pending tasks">
+                                                                    @tech.Staff.Name (@tech.Staff.TechnicianTitle?.Name)
+                                                                    @if (tech.Workload > 0)
+                                                                    {
+                                                                        <text> - @tech.Workload</text>
+                                                                    }
+                                                                </option>
+                                                            }
+                                                        </InputSelect>
+                                                        <button type="submit" class="btn btn-success" title="Assign">
+                                                            <i class="bi bi-person-check-fill"></i>
+                                                        </button>
+                                                    </div>
+                                                </EditForm>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Complaint> unassignedComplaints = new();
+    private List<StaffWithWorkload> StaffsWithWorkload = new();
+    private ApplicationUser currentUser = new();
+    private bool showAlertM = false;
+    private string AlertMessage = "";
+    private string AlertClass = "";
+
+    private bool showHistoryModal = false;
+    private List<ComplaintHistory> complaintHistory = new();
+    private Complaint selectedComplaint = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        unassignedComplaints = await _Db.Complaints
+            .Include(x => x.Customer)
+            .Include(x => x.Schedule)
+            .ThenInclude(x => x.TeamLeader)
+            .Where(x => x.AssignedToId == null)
+            .AsSplitQuery()
+            .ToListAsync();
+
+        var staffs = await _Db.Users
+            .Include(x => x.Staff)
+            .Include(x => x.Staff.TechnicianTitle)
+            .Where(x => x.Staff != null && x.Staff.IsActive)
+            .AsSplitQuery()
+            .ToListAsync();
+
+        StaffsWithWorkload = staffs.Select(x => new StaffWithWorkload
+            {
+                Staff = x.Staff,
+                Workload = _Db.Complaints.Count(c => c.AssignedToId == x.Staff.Id && c.ComplaintStatusId == 2)
+            }).ToList();
+    }
+
+    private async Task ShowComplaintHistory(int complaintId)
+    {
+        selectedComplaint = await _Db.Complaints.FindAsync(complaintId);
+        showHistoryModal = true;
+        StateHasChanged();
+
+        // kwa kila Complaint...
+        complaintHistory = await _Db.Complaints
+            .Include(c => c.AssignedTo)
+            .Where(c => c.TicketNumber == selectedComplaint.TicketNumber)
+            .OrderByDescending(c => c.SubmittedDate)
+            .Select(c => new ComplaintHistory
+                {
+                    Status = c.ComplaintStatus.Name,
+                    AssignedToName = c.AssignedTo.Name,
+                    ModifiedDate = DateTime.Now
+                })
+
+            .AsSplitQuery()
+        .ToListAsync();
+    }
+
+    private void CloseHistoryModal()
+    {
+        showHistoryModal = false;
+        complaintHistory = new();
+        selectedComplaint = new();
+        StateHasChanged();
+    }
+
+    private async Task SuggestTechnician(Complaint complaint)
+    {
+        try
+        {
+            var keywords = complaint.Issue.Split(' ');
+            var similarResolved = await _Db.Complaints
+                .Where(c => keywords.Any(k => c.Issue.Contains(k)))
+                .Where(c => c.ComplaintStatusId == 3) // Resolved
+                .ToListAsync();
+
+            var successfulTechs = similarResolved
+                .Where(c => c.AssignedToId.HasValue)
+                .GroupBy(c => c.AssignedToId)
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .ToList();
+
+            var suggested = StaffsWithWorkload
+                .Where(t => successfulTechs.Contains(t.Staff.Id))
+                .OrderBy(t => t.Workload)
+                .FirstOrDefault();
+
+            if (suggested != null)
+            {
+                complaint.AssignedToId = suggested.Staff.Id;
+                ShowAlert($"Suggested: {suggested.Staff.Name} (Resolved {similarResolved.Count(c => c.AssignedToId == suggested.Staff.Id)} similar issues)", "info");
+            }
+            else
+            {
+                suggested = StaffsWithWorkload
+                    .OrderBy(t => t.Workload)
+                    .FirstOrDefault();
+
+                if (suggested != null)
+                {
+                    complaint.AssignedToId = suggested.Staff.Id;
+                    ShowAlert($"Assigned least busy technician: {suggested.Staff.Name}", "info");
+                }
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            ShowAlert($"Suggestion failed: {ex.Message}", "danger");
+        }
+    }
+
+    private async Task AssignStaff(Complaint complaint)
+    {
+        try
+        {
+            if (complaint.AssignedToId == null)
+            {
+                ShowAlert("Please select a technician", "warning");
+                return;
+            }
+
+            var tech = StaffsWithWorkload.FirstOrDefault(t => t.Staff.Id == complaint.AssignedToId);
+
+            if (tech?.Workload > 5)
+            {
+                var confirm = await JSRuntime.InvokeAsync<bool>(
+                    "confirm",
+                    $"{tech.Staff.Name} has {tech.Workload} pending tasks. Assign anyway?"
+                );
+                if (!confirm) return;
+            }
+
+            // Create new version of complaint
+            var newComplaint = new Complaint
+                {
+                    TicketNumber = complaint.TicketNumber,
+                    CustomerId = complaint.CustomerId,
+                    Issue = complaint.Issue,
+                    SubmittedDate = complaint.SubmittedDate,
+                    AssignedToId = complaint.AssignedToId,
+                    ComplaintStatusId = 2, // In Progress
+                   
+                };
+
+            _Db.Complaints.Add(newComplaint);
+            await _Db.SaveChangesAsync();
+
+            ShowAlert($"Assigned to {tech.Staff.Name}", "success");
+            unassignedComplaints.Remove(complaint);
+            StaffsWithWorkload.First(t => t.Staff.Id == complaint.AssignedToId).Workload++;
+        }
+        catch (Exception ex)
+        {
+            ShowAlert($"Assignment failed: {ex.Message}", "danger");
+        }
+    }
+
+    private string GetHistoryBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Resolved" => "bg-success",
+            "In Progress" => "bg-primary",
+            "Pending" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetHistoryIcon(string status)
+    {
+        return status switch
+        {
+            "Resolved" => "bi-check-circle",
+            "In Progress" => "bi-arrow-repeat",
+            "Pending" => "bi-hourglass",
+            _ => "bi-info-circle"
+        };
+    }
+
+    private void ShowAlert(string message, string type)
+    {
+        AlertMessage = message;
+        AlertClass = $"alert-{type}";
+        showAlertM = true;
+        StateHasChanged();
+
+        Task.Delay(5000).ContinueWith(_ =>
+        {
+            showAlertM = false;
+            InvokeAsync(StateHasChanged);
+        });
+    }
+
+   
+
+   
+}

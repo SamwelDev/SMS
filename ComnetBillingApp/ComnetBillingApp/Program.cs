@@ -4,7 +4,11 @@ using ComnetBillingApp.Components.Account;
 using ComnetBillingApp.Data;
 using ComnetBillingApp.Services;
 using ComnetBillingApp.Services.Com;
+using ComnetBillingApp.Services.Hubs;
 using ComnetBillingApp.Services.Notifications;
+using ComnetBillingApp.Shared.Models;
+using DinkToPdf.Contracts;
+using DinkToPdf;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
@@ -42,7 +46,6 @@ namespace ComnetBillingApp
                 options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
             })
                 .AddIdentityCookies();
-
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString), ServiceLifetime.Transient);
@@ -59,14 +62,39 @@ namespace ComnetBillingApp
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
             builder.Services.AddScoped<DefaultUserInitializer>();
             builder.Services.AddTransient<HelperService>();
+            builder.Services.AddTransient<ServiceHelper>();
             builder.Services.AddScoped<UserPermissionStore>();
             builder.Services.AddTransient<CryptoManager>();
             builder.Services.AddScoped<SmsNotification>();
+            builder.Services.AddSingleton<PdfService>();
+            builder.Services.AddScoped<NotificationService>();
             //builder.Services.AddTransient<IEmailService, EmailService>();
 
             // builder.Services.AddTransient<EmailSender>();
             builder.Services.AddTransient<EmailSender>();
             builder.Services.AddTransient<AdministrationService>();
+            builder.Services.AddScoped<SessionService>();
+            builder.Services.AddSingleton<IConverter, SynchronizedConverter>(sp =>
+                           new SynchronizedConverter(new PdfTools()));
+            //notify by sms
+            builder.Services.AddSingleton<SmsService>(sp =>
+            {
+                var config = sp.GetRequiredService<IConfiguration>();
+                var sid = config["Twilio:AccountSid"];
+                var token = config["Twilio:AuthToken"];
+                var from = config["Twilio:FromPhoneNumber"];
+
+                return new SmsService(sid, token, from);
+            });
+            //builder.Services.AddSingleton<StaffSms>(sp =>
+            //{
+            //    var config = sp.GetRequiredService<IConfiguration>();
+            //    var sid = config["Twilio:AccountSid"];
+            //    var token = config["Twilio:AuthToken"];
+            //    var from = config["Twilio:FromPhoneNumber"];
+
+            //    return new StaffSms(sid, token, from);
+            //});
 
             //Hub :: Hub
             builder.Services.AddSignalR();
@@ -100,6 +128,12 @@ namespace ComnetBillingApp
 
             //app.MapRazorHub
             app.MapHub<NotificationHub>("/notificationHub");
+            app.MapHub<SurveyHub>("/surveyHub");
+            app.MapHub<StaffHub>("/staffHub");
+            app.MapHub<InstaallHub>("/instaallHub");
+            app.MapHub<LoginHub>("/loginHub");
+            app.MapHub<SiteHub>("/siteHub");
+            //app.MapHub<SiteHub>("/siteHub");
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode()
                 .AddInteractiveWebAssemblyRenderMode()

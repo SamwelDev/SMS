@@ -1,0 +1,303 @@
+﻿@page "/list"
+@inject ApplicationDbContext _DB
+@inject NavigationManager _Nav
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode InteractiveServer
+
+
+<PageTitle>Comnet · Complaints</PageTitle>
+<PageHeader Title="My Assigned Complaints" Description="Manage complaints assigned to you" />
+
+@if (showAlertM)
+{
+    <div class="alert @AlertClass alert-dismissible fade show mb-3 d-flex align-items-center justify-content-between">
+        <span>@AlertMessage</span>
+        <button type="button" class="btn-close" @onclick="() => showAlertM = false" aria-label="Close"></button>
+    </div>
+}
+<div class="container p-4">
+    <div class="card shadow">
+        <div class="card-header bg-success opacity-50 text-white d-flex justify-content-between align-items-center">
+            <h3 class="fw-bold"><i class="bi-list-check"></i> Complaints</h3>
+            <div>
+                <select class="form-select form-select-sm w-auto d-inline-block" @bind="statusFilter">
+                    <option value="0">All Statuses</option>
+                    @foreach (var status in statuses)
+                    {
+                        <option value="@status.Id">@status.Name</option>
+                    }
+                </select>
+                <button class="btn btn-sm btn-light ms-2" @onclick="RefreshData">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body">
+            @if (!initialized)
+            {
+                <LoadingComponent/>
+            }
+            else if (!filterComplaints.Any())
+            {
+                <div class="alert alert-danger text-center fs-5">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    @(statusFilter == 0 ? "Oops!You have no assigned complaints" : $"No {statuses.FirstOrDefault(s => s.Id == statusFilter)?.Name} complaints")
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive shadow-sm rounded">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Reference #</th>
+                                <th scope="col">Issue</th>
+                                <th scope="col">Reported</th>
+                                <th scope="col">Customer</th>
+                                <th scope="col">Contact</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-center">Days Open</th>
+                                <th scope="col" class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in filterComplaints)
+                            {
+                                <tr class="@(data.ComplaintStatus?.Name == "Resolved" ? "table-success" : "")">
+                                    <td class="fw-semibold">
+                                        <span>@data.TicketNumber</span>
+                                        @if (data.SubmittedDate.Date == DateTime.Today)
+                                        {
+                                            <span class="badge bg-danger ms-2">New</span>
+                                        }
+                                    </td>
+                                    <td>@data.Issue</td>
+                                    <td>@data.SubmittedDate.ToString("dd MMM yy")</td>
+                                    <td>@data.Customer?.Name</td>
+                                    <td>
+                                        <a href="tel:@data.Customer?.PrimaryPhone" class="text-decoration-none">
+                                            @data.Customer?.PrimaryPhone
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (data.ComplaintStatus != null)
+                                        {
+                                            <span class="badge @GetStatusBadgeClass(data.ComplaintStatus.Name)">
+                                                @data.ComplaintStatus.Name
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @((DateTime.Now - data.SubmittedDate).Days)
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-primary me-2" @onclick="@(() => StartEdit(data))"
+                                        title="Update status">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between mt-3">
+                    <div class="text-muted">
+                        Showing @filterComplaints.Count of @complaints.Count assigned complaints
+                    </div>
+                    <div>
+                        <span class="badge bg-success me-2">
+                            Resolved: @complaints.Count(c => c.ComplaintStatus?.Name == "Resolved")
+                        </span>
+                        <span class="badge bg-warning text-dark">
+                            Pending: @complaints.Count(c => c.ComplaintStatus?.Name != "Resolved")
+                        </span>
+                    </div>
+                </div>
+            }
+
+           
+            @if (complaintBeingEdited != null)
+            {
+                <div class="mt-5 p-4 border rounded bg-light">
+                    <h5 class="mb-4 text-primary fw-bold">
+                        Updating: <span class="text-muted">@complaintBeingEdited.TicketNumber</span>
+                    </h5>
+
+                    <EditForm Model="complaintUpdate" OnValidSubmit="HandleValidSubmit">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Status</label>
+                                <InputSelect class="form-select" @bind-Value="complaintUpdate.ComplaintStatusId" required>
+                                    <option value="" disabled>Select status</option>
+                                    @foreach (var status in statuses)
+                                    {
+                                        <option value="@status.Id">@status.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Resolution Date</label>
+                                <InputDate class="form-control" @bind-Value="complaintUpdate.ResolvedDate" />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Resolution Details</label>
+                            <InputTextArea class="form-control" @bind-Value="complaintUpdate.ResolutionRemarks"
+                            rows="4" placeholder="Describe the solution..." />
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-success me-3">
+                                <i class="bi bi-check-circle me-2"></i>Save Changes
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" @onclick="Cancel">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Complaint> complaints = new();
+    private List<Complaint> filterComplaints = new();
+    private Complaint? complaintBeingEdited;
+    private ComplaintUpdate complaintUpdate = new();
+    private List<ComplaintStatus> statuses = new();
+    private bool initialized = false;
+    private Staff? CurrentUser;
+    private int statusFilter = 0;
+
+    // Alert messages
+    private bool showAlertM = false;
+    private string AlertMessage = "";
+    private string AlertClass = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        statuses = await _DB.ComplaintStatuses.OrderBy(x => x.Id).ToListAsync();
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (!user.Identity?.IsAuthenticated ?? true)
+        {
+            _Nav.NavigateTo("/Account/Login");
+            return;
+        }
+
+        var userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+        if (!string.IsNullOrEmpty(userEmail))
+        {
+            CurrentUser = await _DB.Staffs.FirstOrDefaultAsync(x => x.Email == userEmail);
+            await LoadDataAsync();
+        }
+
+        initialized = true;
+    }
+
+    private async Task LoadDataAsync()
+    {
+        if (CurrentUser == null) return;
+
+        complaints = await _DB.Complaints
+           .Include(c => c.Customer)
+           .Include(c => c.ComplaintStatus)
+           .Where(x => x.AssignedToId == CurrentUser.Id)
+           .OrderByDescending(c => c.SubmittedDate)
+           .AsSplitQuery()
+           .ToListAsync();
+
+        FilterComplaints();
+    }
+
+    private void FilterComplaints()
+    {
+        filterComplaints = statusFilter == 0
+            ? complaints
+            : complaints.Where(c => c.ComplaintStatusId == statusFilter).ToList();
+    }
+
+    private async Task RefreshData()
+    {
+        initialized = false;
+        StateHasChanged();
+        await LoadDataAsync();
+    }
+
+    private void StartEdit(Complaint c)
+    {
+        complaintBeingEdited = c;
+        complaintUpdate = new ComplaintUpdate
+            {
+                ComplaintStatusId = c.ComplaintStatusId ?? 1,
+                ResolutionRemarks = c.Details ?? "",
+                ResolvedDate = c.SubmittedDate
+            };
+    }
+
+
+    private async Task HandleValidSubmit()
+    {
+        if (complaintBeingEdited == null) return;
+
+        try
+        {
+            var _complaints = await _DB.Complaints.FindAsync(complaintBeingEdited.Id);
+            if (_complaints != null)
+            {
+                _complaints.ComplaintStatusId = complaintUpdate.ComplaintStatusId;
+                _complaints.Details = complaintUpdate.ResolutionRemarks;
+               
+
+                await _DB.SaveChangesAsync();
+                await LoadDataAsync();
+
+                complaintBeingEdited = null;
+                ShowAlert("Complaint updated successfully!", "success");
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowAlert($"Error updating complaint: {ex.Message}", "danger");
+        }
+    }
+
+    private void Cancel()
+    {
+        complaintBeingEdited = null;
+    }
+
+    private string GetStatusBadgeClass(string statusName)
+    {
+        return statusName switch
+        {
+            "Resolved" => "bg-success",
+            "In Progress" => "bg-primary",
+            "Pending" => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    private void ShowAlert(string message, string type)
+    {
+        AlertMessage = message;
+        AlertClass = $"alert-{type}";
+        showAlertM = true;
+        StateHasChanged();
+
+        Task.Delay(5000).ContinueWith(_ =>
+        {
+            showAlertM = false;
+            InvokeAsync(StateHasChanged);
+        });
+    }
+}

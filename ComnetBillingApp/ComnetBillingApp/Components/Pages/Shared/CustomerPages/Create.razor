@@ -1,203 +1,284 @@
-﻿@page "/customerList"
+﻿@using ComnetBillingApp.Components.Layout
+@using ComnetBillingApp.Components.Pages.Shared.CustomerPages.TicketPage
+@using ComnetBillingApp.Services
 @using Microsoft.EntityFrameworkCore
 @using ComnetBillingApp.Shared.Models
 @inject NavigationManager NavigationManager
 @inject ComnetBillingApp.Data.ApplicationDbContext DB
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject SmsService _service
 @using Microsoft.AspNetCore.Authorization
 @rendermode InteractiveServer
 
 
-<PageTitle>Comnet - Create Inquiry</PageTitle>
- 
-<div class="p-3 pt-1">
-
-    <div class="p-3 ">
-        <div class="d-flex mt-1">
-            <p class="lead p-0 m-0"><i class="bi-calendar"> </i> @DateTime.Now.ToLongDateString() Register Inquiry.</p>
-        </div>
-
-        <div class="card border-start-0 rounded-start-0 rounded-end-4">
-            <div class="card-body p-5">
-
-                <EditForm method="post" Model="Customer" OnValidSubmit="AddCustomer" FormName="create" Enhance>
-                    <DataAnnotationsValidator />
-                    <ValidationSummary class="text-danger" />
-
-                    <div class="col col-md-4">
-                        <div class="form-floating mb-2">
-                            <InputSelect class="@($"form-select {(Customer.CustomerTypeId == 0 ? "is-invalid" : "is-valid")}")" @bind-Value="Customer.CustomerTypeId" placeholder="Inquiry Type">
-                                <option value="0">select...</option>
-                                @foreach (var data in CustomerTypes)
-                                {
-                                    <option value="@data.Key">@data.Value</option>
-                                }
-                            </InputSelect>
-                            <label class="form-label">Inquiry Type</label>
-                        </div>
-
-                    </div>
-
-                    <div class="col col-md-12">
-                        <div class="form-floating mb-2">
-                            <InputText id="name" @bind-Value="Customer.Name" class="@(string.IsNullOrEmpty(Customer.Name) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Name" />
-                            <label for="name" class="form-label">Name:</label>
-                            <ValidationMessage For="() => Customer.Name" class="text-danger" />
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <di class=" col col-md-6 mb-2">
-                            <div class="form-floating">
-                                <InputText id="name" @bind-Value="Customer.ContactPerson" class="@(string.IsNullOrEmpty(Customer.ContactPerson) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Contact Person" />
-                                <label for="contactperson" class="form-label">Contact Person:</label>
-                                <ValidationMessage For="() => Customer.ContactPerson" class="text-danger" />
-                            </div>
-                        </di>
-
-                        <div class="col col-md-6 mb-2">
-                            <div class="form-floating">
-                                <InputText id="title" @bind-Value="Customer.ContactPersonJobTitle" class="form-control border-secondary" placeholder="Job Title" />
-                                <label for="contactpersonjobtitle" class="form-label">Title:</label>
-                                <ValidationMessage For="() => Customer.ContactPersonJobTitle" class="text-danger" />
-                            </div>
-                        </div>
-                    </div>
+<PageTitle>Comnet - Create Customer</PageTitle>
 
 
+<div style="height: 100%; width: 100vw; background-color: rgba(0,0,0,.75); position: fixed; top: 0; left: 0"></div>
+<div class="offcanvas offcanvas-bottom @(isOffcanvasOpen ? "show" : "")" tabindex="-1" id="offcanvasForm" aria-labelledby="offcanvasFormLabel" data-bs-backdrop="static" style="visibility: @(isOffcanvasOpen ? "visible" : "hidden"); height: 75vh !important;">
 
-                    @*                         <div class="row">
-                    <div class="col col-md-6">
-                    <div class="form-floating mb-2">
-                    <InputText id="contactperson" @bind-Value="Customer.ContactPerson" class="@(string.IsNullOrEmpty(Customer.ContactPerson) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Contact Person" />
-                    <label for="contactperson" class="form-label">Contact Person:</label>
-                    <ValidationMessage For="() => Customer.ContactPerson" class="text-danger" />
-                    </div>
-                    </div>
-
-                    <div class="col col-md-6">
-                    <div class="form-floating mb-2">
-                    <InputText id="contactpersonjobtitle" @bind-Value="Customer.ContactPersonJobTitle" class="form-control" placeholder="Contact Person Title" />
-                    <label for="contactpersonjobtitle" class="form-label">Job Title:</label>
-                    <ValidationMessage For="() => Customer.ContactPersonJobTitle" class="text-danger" />
-                    </div>
-                    </div>
-
-                    </div>
-                    *@
-
-
-                    <div class="row">
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputText id="primaryemail" @bind-Value="Customer.PrimaryEmail" class="@(string.IsNullOrEmpty(Customer.PrimaryEmail) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Primary Email" />
-                                <label for="primaryemail" class="form-label">Primary Email:</label>
-                                <ValidationMessage For="() => Customer.PrimaryEmail" class="text-danger" />
-                            </div>
-                        </div>
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputText id="seconadaryemail" @bind-Value="Customer.SeconadaryEmail" class="form-control border-secondary" placeholder="Secondary Email" />
-                                <label for="seconadaryemail" class="form-label">Secondary Email:</label>
-                                <ValidationMessage For="() => Customer.SeconadaryEmail" class="text-danger" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputText id="primaryphone" @bind-Value="Customer.PrimaryPhone" class="@(string.IsNullOrEmpty(Customer.PrimaryPhone) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Primary Phone" />
-                                <label for="primaryphone" class="form-label">Primary Phone:</label>
-                                <ValidationMessage For="() => Customer.PrimaryPhone" class="text-danger" />
-                            </div>
-                        </div>
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputText id="secondaryphone" @bind-Value="Customer.SecondaryPhone" class="form-control border-secondary" placeholder="Secondary Phone" />
-                                <label for="secondaryphone" class="form-label">Secondary Phone:</label>
-                                <ValidationMessage For="() => Customer.SecondaryPhone" class="text-danger" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputText id="city" @bind-Value="Customer.City" class="@(string.IsNullOrEmpty(Customer.City) ? "form-control is-invalid" : "form-control is-valid")" placeholder="City" />
-                                <label for="city" class="form-label">City:</label>
-                                <ValidationMessage For="() => Customer.City" class="text-danger" />
-                            </div>
-                        </div>
-
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputText id="postalcode" @bind-Value="Customer.PostalCode" class="form-control border-secondary" placeholder="Postal Code" />
-                                <label for="postalcode" class="form-label">Postal Code:</label>
-                                <ValidationMessage For="() => Customer.PostalCode" class="text-danger" />
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="col col-md-12">
-                        <div class="form-floating mb-2">
-                            <InputText id="address" @bind-Value="Customer.Address" class="@(string.IsNullOrEmpty(Customer.Address) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Address" />
-                            <label for="address" class="form-label">Address:</label>
-                            <ValidationMessage For="() => Customer.Address" class="text-danger" />
-                        </div>
-                    </div>
-
-@*                     <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputNumber id="latitude" @bind-Value="Customer.Longitude"  class="form-control" placeholder="Please enter Longitude" />
-                                <label class="form-label">Longitude</label>
-                                <ValidationMessage For="() => Customer.Longitude" />
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="form-floating mb-2">
-                                <InputNumber @bind-Value="Customer.Latitude" class="form-control" placeholder="Please enter Latitude" />
-                                <label class="form-label">Latitude</label>
-                                <ValidationMessage For="() => Customer.Longitude" />
-                            </div>
-                        </div>
-                    </div>
- *@
-                    <div class="col col-md-12 mb-2">
-                        <div class="form-floating">
-                            <InputText id="website" @bind-Value="Customer.Website" class="form-control border-secondary" placeholder="Website" />
-                            <label for="website" class="form-label">Website:</label>
-                            <ValidationMessage For="() => Customer.Website" class="text-danger" />
-                        </div>
-                    </div>
-
-                    <hr />
-                    <div class="text-end">
-                        <button type="submit" class="btn btn-primary"><i class="bi-save"></i>Create Inquiry</button>
-                        <button type="button" class="btn btn-danger" @onclick="ClosePage" data-bs-dismiss="modal"><i class="bi-x-lg"></i> Cancel</button>
-                    </div>
-                </EditForm>
-            </div>
-        </div>
+    <div class="offcanvas-header p-3 ">
+        <h5 id="offcanvasFormLabel"><i class="bi bi-plus "></i> Add Consultation</h5>
+        <button type="button" class="btn-close" @onclick="CloseOffCanvas" aria-label="Close"></button>
     </div>
 
+    @if (SavingDataLoading)
+    {
+        <LoadingComponent />
+    }
+    else
+    {
+
+        @if (showAlertM)
+        {
+            <div class="alert @AlertClass alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+                @AlertMessage
+
+            </div>
+        }
+        @if (!isComplaintChecked)
+        {
+            <div class="offcanvas-body">
+                <div class="container-fluid mt-4">
+                    <div class="card">
+                        <div class="card-body p-4 bg-light">
+
+
+
+                            <div class="p-3 container-fluid ">
+                                <div class="d-flex mt-1">
+                                    <p class="lead p-0 m-0"><i class="bi-calendar text-primary"> </i> @DateTime.Now.ToLongDateString() Register Customer Inquiry.</p>
+                                </div>
+
+                                @if (showAlertM)
+                                {
+                                    <div class="alert @AlertClass alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+                                        @AlertMessage
+
+                                    </div>
+                                }
+
+                                <div class="form-check my-3">
+                                    <InputCheckbox id="complaintCheck" class="form-check-input" @bind-Value="isComplaintChecked" />
+                                    <label for="complaintCheck" class="form-check-label">Proceed to Complaint Registration(If Any)</label>
+                                </div>
+
+                                <div class="card border-start-0 rounded-start-4 rounded-end-4">
+                                    <div class="card-body p-5">
+
+                                        <EditForm method="post" Model="Customer" OnValidSubmit="HandleSubmitAsync" FormName="create" Enhance>
+                                            <DataAnnotationsValidator />
+                                            <ValidationSummary class="text-danger" />
+
+                                            <div class="col col-md-4">
+                                                <div class="form-floating mb-2">
+                                                    <InputSelect class="form-control border-secondary" @bind-Value="Customer.CustomerTypeId" placeholder="Inquiry Type">
+                                                        <option value="0">select...</option>
+                                                        @foreach (var data in CustomerTypes)
+                                                        {
+                                                            <option value="@data.Key">@data.Value</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <label class="form-label">Customer Type</label>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="col col-md-12">
+                                                <div class="form-floating mb-2">
+                                                    <InputText id="name" @bind-Value="Customer.Name" class="form-control border-secondary" placeholder="Name" />
+                                                    <label for="name" class="form-label">Name:</label>
+                                                    <ValidationMessage For="() => Customer.Name" class="text-danger" />
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <di class=" col col-md-6 mb-2">
+                                                    <div class="form-floating">
+                                                        <InputText id="name" @bind-Value="Customer.ContactPerson" class="form-control border-secondary" placeholder="Contact Person" />
+                                                        <label for="contactperson" class="form-label">Next of  Kin:</label>
+                                                        <ValidationMessage For="() => Customer.ContactPerson" class="text-danger" />
+                                                    </div>
+                                                </di>
+
+                                                <div class="col col-md-6 mb-2">
+                                                    <div class="form-floating">
+                                                        <InputText id="title" @bind-Value="Customer.ContactPersonJobTitle" class="form-control" placeholder="Job Title" />
+                                                        <label for="contactpersonjobtitle" class="form-label">Title:</label>
+                                                        <ValidationMessage For="() => Customer.ContactPersonJobTitle" class="text-danger" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+
+
+
+                                            <div class="row">
+                                                <div class="col col-md-6">
+                                                    <div class="form-floating mb-2">
+                                                        <InputText id="primaryemail" @bind-Value="Customer.PrimaryEmail" class="form-control border-secondary" placeholder="Primary Email border-secondary" />
+                                                        <label for="primaryemail" class="form-label">Primary Email:</label>
+                                                        <ValidationMessage For="() => Customer.PrimaryEmail" class="text-danger" />
+                                                    </div>
+                                                </div>
+                                                <div class="col col-md-6">
+                                                    <div class="form-floating mb-2">
+                                                        <InputText id="seconadaryemail" @bind-Value="Customer.SeconadaryEmail" class="form-control " placeholder="Secondary Email" />
+                                                        <label for="seconadaryemail" class="form-label">Secondary Email:</label>
+                                                        <ValidationMessage For="() => Customer.SeconadaryEmail" class="text-danger" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col col-md-6">
+                                                    <div class="form-floating mb-2">
+                                                        <InputText id="primaryphone" @bind-Value="Customer.PrimaryPhone" class="form-control border-secondary" placeholder="Primary Phone" />
+                                                        <label for="primaryphone" class="form-label">Primary Phone:</label>
+                                                        <ValidationMessage For="() => Customer.PrimaryPhone" class="text-danger" />
+                                                    </div>
+                                                </div>
+                                                <div class="col col-md-6">
+                                                    <div class="form-floating mb-2">
+                                                        <InputText id="secondaryphone" @bind-Value="Customer.SecondaryPhone" class="form-control " placeholder="Secondary Phone" />
+                                                        <label for="secondaryphone" class="form-label">Secondary Phone:</label>
+                                                        <ValidationMessage For="() => Customer.SecondaryPhone" class="text-danger" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col col-md-6">
+                                                    <div class="form-floating mb-2">
+                                                        <InputText id="city" @bind-Value="Customer.City" class="form-control border-secondary" placeholder="City" />
+                                                        <label for="city" class="form-label">City:</label>
+                                                        <ValidationMessage For="() => Customer.City" class="text-danger" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col col-md-6">
+                                                    <div class="form-floating mb-2">
+                                                        <InputText id="postalcode" @bind-Value="Customer.PostalCode" class="form-control" placeholder="Postal Code" />
+                                                        <label for="postalcode" class="form-label">Postal Code:</label>
+                                                        <ValidationMessage For="() => Customer.PostalCode" class="text-danger" />
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="col col-md-12">
+                                                <div class="form-floating mb-2">
+                                                    <InputText id="address" @bind-Value="Customer.Address" class="form-control border-secondary" placeholder="Address" />
+                                                    <label for="address" class="form-label">Address:</label>
+                                                    <ValidationMessage For="() => Customer.Address" class="text-danger" />
+                                                </div>
+                                            </div>
+
+
+
+                                            <h5 class="fw-bold mt-4">Additional Site Information (if any)</h5>
+                                            <hr />
+                                            <div class="table-responsive mb-3">
+                                                <table class="table table-borderless table-sm">
+                                                    <thead class="bg-light">
+                                                        <tr>
+                                                            <th>Site Name</th>
+                                                            <th>Phone Number</th>
+                                                            <th>Region</th>
+                                                            <th>District</th>
+                                                            <th>Shehia/Ward</th>
+                                                            <th>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table-light">
+                                                        @foreach (var site in Site)
+                                                        {
+                                                            <tr>
+                                                                <td>
+                                                                    <InputText @bind-Value="site.SiteName" class="form-control" @onchange="@(() => CheckForCompanySite(site))" />
+                                                                </td>
+                                                                <td><InputText @bind-Value="site.SitePhoneNumber" class="form-control" /></td>
+                                                                <td><InputText @bind-Value="site.Region" class="form-control" /></td>
+                                                                <td><InputText @bind-Value="site.District" class="form-control" /></td>
+                                                                <td><InputText @bind-Value="site.shehia" class="form-control" /></td>
+                                                                <td>
+                                                                    <div class="d-flex gap-1">
+                                                                        @if (site == Site.Last())
+                                                                        {
+                                                                            <button @onclick="AddSite" class="btn btn-outline-success btn-sm" type="button" title="Add Site">+</button>
+                                                                        }
+                                                                        <button @onclick="@(() => RemoveSite(site))" class="btn btn-outline-danger btn-sm" type="button" title="Remove">×</button>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            @if (string.IsNullOrEmpty(Customer.TicketNumber))
+                                            {
+                                                <div class="alert alert-info mt-3">
+                                                    Customer Ticket Number: <strong>@GeneratedTicket</strong><br />
+                                                    Please save this number for follow-up.
+                                                </div>
+                                            }
+                                            <hr />
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary" disabled="@(!IsInputValid())">
+                                                    <i class="bi-save"></i> Create Customer
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger" @onclick="ClosePage" data-bs-dismiss="modal">
+                                                    <i class="bi-x-lg"></i> Cancel
+                                                </button>
+                                            </div>
+                                        </EditForm>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }else
+        {
+            <div class="container">
+                <i class="bi bi-arrow-left me-2" @onclick="() => isComplaintChecked = false" style="cursor:pointer" title="Back to Consultation"></i>
+
+                <ComplainC />
+
+            </div>
+        
+        }
+
+     
+
+    }
 </div>
 
-   
+
 @code {
     [Parameter] public EventCallback OnClosePage { get; set; }
-
+    private List<CustomerSite> Site= new List<CustomerSite>();
     [SupplyParameterFromForm]
     private Customer Customer { get; set; } = new();
     Dictionary<int, string> CustomerTypes = new();
     Dictionary<int, string> StatusesList = new();
-
-
+    private bool SavingDataLoading = false;
+    private bool showAlertM = false;
+    private string AlertMessage = "";
+    private string AlertClass = "";
     bool isOffcanvasOpen = false;
     string? LoggedInUserId;
+    private bool ShowTinField { get; set; }
+    private bool SavingD { get; set; }
+
+    //ticket
+    private string? GeneratedTicket;
+    private bool isComplaintChecked = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -224,29 +305,192 @@
         catch (Exception ex)
         {
         }
-
+       
+        if (string.IsNullOrEmpty(Customer.TicketNumber))
+        {
+            GeneratedTicket = GenerateTicketNumber();
+        }
         isOffcanvasOpen = true;
-
+        AddItem();
         StateHasChanged();
     }
 
 
+
+    private void AddItem()
+    {
+        Site.Add(new CustomerSite());
+    }
+
+    private void RemoveSite(CustomerSite site)
+    {
+        Site.Remove(site);
+        CheckForCompanySite(null);
+    }
+
+
+    private void CheckForCompanySite(CustomerSite site)
+    {
+        ShowTinField = Site.Any(s => s.SiteName?.Equals("Company", StringComparison.OrdinalIgnoreCase) ?? false);
+        StateHasChanged();
+    }
+
+    private void AddSite()
+    {
+        Site.Add(new CustomerSite());
+    }
+
+
+
     private async Task AddCustomer()
     {
+        try
+        {
+            Customer.TicketNumber = $"C-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            DB.Customers.Add(Customer);
+            await DB.SaveChangesAsync();
+            foreach (var site in Site)
+            {
+                if (!string.IsNullOrEmpty(site.SiteName))
+                {
+                    site.CustomerId = Customer.Id;
+                    DB.CustomersSiteS.Add(site);
+                }
+            }
+            await LoadCustomerList();
+            ClosePage();
+        }catch(Exception ex)
+        {
+            Console.WriteLine($"data is empty");
+        }
 
-        DB.Customers.Add(Customer);
-        await DB.SaveChangesAsync();
-        ClosePage();
+    }
+    private async Task HandleSubmitAsync()
+    {
+        try
+        {
+            if (!IsInputValid())
+            {
+                ShowAlert("Please fill all required customer fields", "danger");
+                return;
+            }
+
+            foreach (var site in Site)
+            {
+                if (!string.IsNullOrWhiteSpace(site.SiteName))
+                {
+                    if (site.SiteName.Equals("Company", StringComparison.OrdinalIgnoreCase) &&
+                        string.IsNullOrWhiteSpace(site.TIN))
+                    {
+                        ShowAlert("TIN number is required for office/company sites", "danger");
+                        return;
+                    }
+                }
+            }
+
+            Customer.TicketNumber = $"C-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+
+            DB.Customers.Add(Customer);
+            await DB.SaveChangesAsync();
+
+            //save sites
+            foreach (var site in Site)
+            {
+                if (!string.IsNullOrWhiteSpace(site.SiteName))
+                {
+                    site.CustomerId = Customer.Id;
+                    DB.CustomersSiteS.Add(site);
+                }
+            }
+
+            if (Site.Any(s => !string.IsNullOrWhiteSpace(s.SiteName)))
+            {
+                await DB.SaveChangesAsync();
+            }
+
+            // send sms with reference No.
+            if (!string.IsNullOrEmpty(Customer.PrimaryPhone))
+            {
+                string message = $"Hello {Customer.Name}, your inquiry has been received.\nReference No: {Customer.TicketNumber}. Thank you for contacting ComNet.";
+                _service.SendSms(Customer.PrimaryPhone, message);
+            }
+
+            ShowAlert("Customer created successfully!", "success");
+            await LoadCustomerList();
+            ClosePage();
+            ClearSiteFields();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred: {ex.Message}");
+            ShowAlert("An error occurred while submitting the form.", "danger");
+        }
+    }
+    private async Task LoadCustomerList()
+    {
+        try
+        {
+            var updateList = await DB.Customers.ToListAsync();
+            StateHasChanged();
+        }catch(Exception ex)
+        {
+            Console.WriteLine($"HAKUNA KILICHOPO {ex.Message}");
+        }
+    }
+    private string GenerateTicketNumber()
+    {
+        return $"C-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
     }
     private void ClosePage()
     {
         Customer = new Customer();
-       // OnClosePage.InvokeAsync();
+        // Site = new CustomerSite();
+        StateHasChanged();
+        // OnClosePage.InvokeAsync();
 
     }
     private bool IsInputValid()
     {
-        //if (!AppHelper.IsValidEmailAddress(Customer.PrimaryEmail!)) return false;
+
+        if (string.IsNullOrEmpty(Customer.Name)) return false;
+        if (string.IsNullOrEmpty(Customer.ContactPerson)) return false;
+        if (string.IsNullOrEmpty(Customer.PrimaryEmail)) return false;
+        if (string.IsNullOrEmpty(Customer.PrimaryPhone)) return false;
+        if (string.IsNullOrEmpty(Customer.Address)) return false;
         return true;
+    }
+
+    private void ShowAlert(string message, string type)
+    {
+        AlertMessage = message;
+        AlertClass = $"alert-{type}";
+        showAlertM = true;
+        StateHasChanged();
+
+        // Auto-hide after 5 seconds tu.
+        Task.Delay(5000).ContinueWith(_ =>
+        {
+            showAlertM = false;
+            InvokeAsync(StateHasChanged);
+        });
+    }
+    private void ClearSiteFields()
+    {
+        foreach(var site in Site)
+        {
+            site.TIN = "";
+            site.Longitude = 0;
+            site.Latitude = 0;
+            site.SiteEmail = "";
+            site.SiteEmail = "";
+            site.SitePhoneNumber = "";
+        }
+        Site.Clear();
+        StateHasChanged();
+    }
+
+    private void CloseOffCanvas()
+    {
+        OnClosePage.InvokeAsync();
     }
 }

@@ -15,76 +15,96 @@
     </div>
 
     <div class="offcanvas-body">
-        <div class="container mt-5">
-            <div class="card shadow">
-                <div class="card-body p-5">
-                    <EditForm class="px-xl-5" method="post" Model="Staff" OnValidSubmit="AddStaff" FormName="create" Enhance>
+        <div class="container my-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4 bg-light rounded">
+                    @if (!string.IsNullOrEmpty(DuplicateMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @DuplicateMessage
+                        </div>
+                    }
+
+                    <EditForm class="px-md-4" Model="Staff" OnValidSubmit="AddStaff">
                         <DataAnnotationsValidator />
-                        <ValidationSummary class="text-danger" />
-                        <div class="col col-md-6">
-                            <div class="form-floating mb-3">
-                                <InputSelect id="stafftitleid" @bind-Value="Staff.TechnicianTitleId" class="form-select border-secondary">
-                                    <option value="0" selected>Select...</option>
-                                    @foreach (var data in TechTitles)
-                                    {
-                                        <option value="@data.Key">@data.Value</option>
-                                    }
-                                </InputSelect>
-                                <label for="stafftitleid" class="form-label">Title:</label>
-                                <ValidationMessage For="() => Staff.TechnicianTitleId" class="text-danger" />
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputSelect id="stafftitleid" @bind-Value="Staff.TechnicianTitleId" class="form-select border-secondary">
+                                        <option value="0" selected>Select...</option>
+                                        @foreach (var data in TechTitles!)
+                                        {
+                                            <option value="@data.Key">@data.Value</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="stafftitleid">Title</label>
+                                    <ValidationMessage For="() => Staff.TechnicianTitleId" class="text-danger" />
+                                </div>
                             </div>
 
-                        </div>
-
-                        <div class="col col-md-12">
-                            <div class="form-floating mb-3">
-                                <InputText id="name" @bind-Value="Staff.Name" class="@(string.IsNullOrEmpty(Staff.Name) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Name" />
-                                <label for="name" class="form-label">Name:</label>
-                                <ValidationMessage For="() => Staff.Name" class="text-danger" />
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputText id="name" @bind-Value="Staff.Name" class="form-control border-secondary" placeholder="Name" />
+                                    <label for="name">Full Name</label>
+                                    <ValidationMessage For="() => Staff.Name" class="text-danger" />
+                                </div>
                             </div>
 
-                        </div>
-
-                        <div class="row">
-                            <div class="col col-md-6">
-                                <div class="form-floating mb-3">
-                                    <InputText id="phone" @bind-Value="Staff.Phone" class="@(string.IsNullOrEmpty(Staff.Phone) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Phone Number" />
-                                    <label for="phone" class="form-label">Phone Number:</label>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputText id="phone" @bind-Value="Staff.Phone" class="form-control border-secondary" placeholder="Phone" />
+                                    <label for="phone">Phone Number</label>
                                     <ValidationMessage For="() => Staff.Phone" class="text-danger" />
                                 </div>
                             </div>
 
-                            <div class="col col-md-6">
-                                <div class="form-floating mb-3">
-                                    <InputText id="email" @bind-Value="Staff.Email" class="@(string.IsNullOrEmpty(Staff.Email) ? "form-control is-invalid" : "form-control is-valid")" placeholder="Office Email" />
-                                    <label for="email" class="form-label">Email:</label>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputText id="email" @bind-Value="Staff.Email" class="form-control border-secondary" placeholder="Email" />
+                                    <label for="email">Email</label>
                                     <ValidationMessage For="() => Staff.Email" class="text-danger" />
                                 </div>
-
                             </div>
 
-                        </div>
-
-
-                        <div class="col col-md-12">
-                            <div class="form-floating mb-3">
-                                <InputText id="conctactperson" @bind-Value="Staff.ContactName" class="form-control border-secondary" placeholder="Contact Person" />
-                                <label for="contactperson" class="form-label">Contact Person:</label>
-                                <ValidationMessage For="() => Staff.ContactName" class="text-danger" />
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <InputText id="address" @bind-Value="Staff.Address" class="form-control border-secondary" placeholder="Address" />
+                                    <label for="address">Address</label>
+                                    <ValidationMessage For="() => Staff.Address" class="text-danger" />
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col col-md-12">
-                            <div class="form-floating mb-3">
-                                <InputText id="address" class="form-control border-secondary" @bind-Value="Staff.Address" placeholder="Address" />
-                                <label for="address" class="form-label">Address:</label>
-                                <ValidationMessage For="() => Staff.Address" class="text-danger" />
+                        <hr class="my-4" />
+                        <h5 class="text-primary mb-3">Closest Person Information</h5>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputText id="contactperson" @bind-Value="Staff.ContactName" class="form-control border-secondary" placeholder="Next Kin" />
+                                    <label for="contactperson">Next Kin</label>
+                                    <ValidationMessage For="() => Staff.ContactName" class="text-danger" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputText id="contactpersonnumber" @bind-Value="Staff.ContactPersonPhone" class="form-control border-secondary" placeholder="Phone Number" />
+                                    <label for="contactpersonnumber">Phone Number</label>
+                                    <ValidationMessage For="() => Staff.ContactPersonPhone" class="text-danger" />
+                                </div>
                             </div>
                         </div>
-                        <hr />
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-primary"><i class="bi-save"></i>Save Data</button>
-                            <button type="button" class="btn btn-danger" @onclick="CloseOffcanvas"><i class="bi-x-lg"></i> Cancel</button>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary" disabled="@(!IsInputValid())">
+                                <i class="bi bi-save"></i> Save Data
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" @onclick="CloseOffcanvas">
+                                <i class="bi bi-x-lg"></i> Cancel
+                            </button>
                         </div>
                     </EditForm>
                 </div>
@@ -100,6 +120,7 @@
 
     [SupplyParameterFromForm]
     private Staff Staff { get; set; } = new();
+    private string? DuplicateMessage;
     bool isAddOffcanvasOpen = false;
 
     string? LoggedInUserId;
@@ -124,25 +145,65 @@
     {
         try
         {
+            var existingTech = await DB.Staffs
+                .FirstOrDefaultAsync(x => x.Email == Staff.Email || x.Name == Staff.Name || x.Phone == Staff.Phone);
+
+            if (existingTech != null)
+            {
+                DuplicateMessage = "Ooops! A staff member with the same email,name or phone is  already exists.";
+                return;
+            }
+
+            DuplicateMessage = null; 
             ShowLoader = true;
             Staff.TechnicianStatusId = 1;
             DB.Staffs.Add(Staff);
             await DB.SaveChangesAsync();
-            NavigationManager.NavigateTo("/staff");
+            await LoadStaffList();
+            Staff = new();
+            StateHasChanged();
             CloseOffcanvas();
-
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"*********** <2 {ex.Message}");
+            DuplicateMessage = $"Unexpected error: {ex.Message}";
         }
-       
-
     }
 
-    private void CloseOffcanvas()
+    private async Task LoadStaffList()
     {
-        OnClosePage.InvokeAsync();
+        try
+        {
+            var updatedStaffList = await DB.Staffs.ToListAsync();
 
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"HAKUNA LIST YOYOTE: {ex.Message}");
+        }
     }
+
+    public bool IsInputValid()
+    {
+        if (string.IsNullOrEmpty(Staff.Name)) return false;
+        if (string.IsNullOrEmpty(Staff.Phone)) return false;
+        if (string.IsNullOrEmpty(Staff.Email)) return false;
+        if (string.IsNullOrEmpty(Staff.ContactName)) return false;
+        if (string.IsNullOrEmpty(Staff.ContactPersonPhone)) return false;
+        return true;
+    }
+    // private void CloseOffcanvas()
+    // {
+    //     OnClosePage.InvokeAsync();
+    //     isAddOffcanvasOpen = false;
+
+    //     StateHasChanged();
+    // }
+    private void CloseOffcanvas()
+    { 
+        OnClosePage.InvokeAsync();
+        StateHasChanged();
+    }
+
 }

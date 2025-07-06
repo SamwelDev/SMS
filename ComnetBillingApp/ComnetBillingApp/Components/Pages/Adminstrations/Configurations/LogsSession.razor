@@ -1,0 +1,225 @@
+﻿@using ComnetBillingApp.Data
+@using ComnetBillingApp.Services
+@using ComnetBillingApp.Shared.Models.Logs
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.SignalR.Client
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext DB
+@inject RoleManager<IdentityRole> _role
+@inject NavigationManager _nav
+
+<div class="container-fluid p-4 bg-light rounded-3 shadow-sm">
+    @if (ShowNewLogger)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-person-check fs-4 me-2"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">New login detected</h5>
+                    <p class="mb-0">User <span class="badge bg-dark">@loggerInfo[0]</span> logged in via @loggerInfo[1] on @loggerInfo[2]</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" @onclick="CloseNewLoggerMessage" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="m-0">
+            <i class="bi bi-box-arrow-in-right me-2 text-primary"></i>
+            Today's Login Sessions
+        </h3>
+        <div>
+            <span class="badge bg-info text-dark fs-6">
+                <i class="bi bi-people-fill me-1"></i> @(Loggers.GroupBy(x => x.Username).Count()) active users
+            </span>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 5%" class="ps-4"></th>
+                            <th scope="col" class="fw-semibold">User</th>
+                            <th scope="col" class="fw-semibold">Browser</th>
+                            <th scope="col" class="fw-semibold">IP Address</th>
+                             <th scope="col" class="fw-semibold">Login Time</th>
+                            <th scope="col" class="fw-semibold text-end pe-4">Sessions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Loggers.GroupBy(x => x.Username).Select(x => x.First()))
+                        {
+                            var countLoggedUserSession = Loggers.Count(x => x.Username == log.Username);
+                            <tr class="@((ShowExpandedRow && SelectedLogId == log.Id) ? "table-active" : "")">
+                                <td class="ps-4">
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="(() => ToggleRow(log))">
+                                        <i class="@((ShowExpandedRow && SelectedLogId == log.Id) ? "bi bi-dash-lg" : "bi bi-plus-lg")"></i>
+                                    </button>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="symbol symbol-40px me-3">
+                                            <div class="symbol-label bg-light-primary rounded-circle">
+                                                <i class="bi bi-person fs-4 text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="fw-semibold">@log.Username</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark">
+                                        <i class="bi @GetBrowserIcon(GetBrowserName(log.UserAgent)) me-1"></i>
+                                        @GetBrowserName(log.UserAgent)
+                                    </span>
+                                </td>
+                                <td>
+                                     <span class="text-muted">@log.IpAdrress</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">@log.LogTime?.ToString("hh:mm tt")</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <span class="badge bg-success rounded-pill">@countLoggedUserSession</span>
+                                </td>
+                            </tr>
+
+                            @if (ShowExpandedRow && SelectedLogId == log.Id)
+                            {
+                                <tr>
+                                    <td colspan="6" class="p-0">
+                                        <div class="bg-light p-3">
+                                            <h6 class="mb-3">
+                                                <i class="bi bi-clock-history me-2"></i>
+                                                Login History for @log.Username
+                                            </h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-borderless">
+                                                    <tbody>
+                                                        @foreach (var subLog in Loggers.Where(x => x.Username == log.Username))
+                                                        {
+                                                            <tr>
+                                                                <td style="width: 40px"></td>
+                                                                <td>
+                                                                    <span class="badge bg-light text-dark">
+                                                                        <i class="bi @GetBrowserIcon(GetBrowserName(subLog.UserAgent)) me-1"></i>
+                                                                        @GetBrowserName(subLog.UserAgent)
+                                                                    </span>
+                                                                </td>
+                                                                <td>@subLog.IpAdrress</td>
+                                                                <td class="text-muted">@subLog?.LogTime!.Value.ToString("hh:mm tt")</td>
+                                                                <td class="text-end">
+                                                                    <span class="badge bg-secondary rounded-pill">@subLog?.LogTime!.Value.ToString("MM/dd/yyyy")</span>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private HubConnection? _hubConnection;
+    private List<SignInLog> Loggers = new();
+    private List<string> loggerInfo = new();
+    private bool ShowNewLogger = false;
+    private bool ShowExpandedRow = false;
+    private long SelectedLogId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(_nav.ToAbsoluteUri("/loginHub"))
+            .Build();
+
+        _hubConnection.On<List<string>>("ReceiveLoginNotification", (info) =>
+        {
+            loggerInfo = info;
+            ShowNewLogger = true;
+            InvokeAsync(StateHasChanged);
+            InvokeAsync(LoadDataAsync);
+        });
+
+        try
+        {
+            await _hubConnection.StartAsync();
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"SignalR connection error: {ex.Message}");
+        }
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var today = DateTime.Now.Date;
+        Loggers = await DB.SignInLogs
+            .Where(x => x.LogTime != null && x.LogTime.Value.Date == today)
+            .OrderByDescending(x => x.LogTime)
+            .ToListAsync();
+
+        StateHasChanged();
+    }
+
+    private string GetBrowserName(string userAgent)
+    {
+        if (userAgent.Contains("Edg")) return "Edge";
+        if (userAgent.Contains("Chrome")) return "Chrome";
+        if (userAgent.Contains("Firefox")) return "Firefox";
+        if (userAgent.Contains("Safari") && !userAgent.Contains("Chrome")) return "Safari";
+        return "Unknown";
+    }
+
+    private string GetBrowserIcon(string browserName)
+    {
+        return browserName switch
+        {
+            "Chrome" => "bi-globe2",
+            "Firefox" => "bi-fire",
+            "Safari" => "bi-safari",
+            "Edge" => "bi-edge",
+            _ => "bi-browser-edge"
+        };
+    }
+
+    private void ToggleRow(SignInLog log)
+    {
+        if (ShowExpandedRow && SelectedLogId == log.Id)
+        {
+            ShowExpandedRow = false;
+        }
+        else
+        {
+            SelectedLogId = log.Id;
+            ShowExpandedRow = true;
+        }
+    }
+
+    private void CloseNewLoggerMessage()
+    {
+        ShowNewLogger = false;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+        }
+    }
+}

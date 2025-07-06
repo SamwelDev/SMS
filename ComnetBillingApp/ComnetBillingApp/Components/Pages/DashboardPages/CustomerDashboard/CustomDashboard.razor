@@ -1,0 +1,401 @@
+﻿@page "/customD"
+@using Newtonsoft.Json
+@inject ApplicationDbContext _DB
+@inject NavigationManager _Nav
+@inject IJSRuntime _JS
+@rendermode InteractiveServer
+
+<PageTitle>Comnet · Dashboard</PageTitle>
+
+<div class="container-fluid p-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-light mb-0">Dashboard</h3>
+        <div class="text-muted small">Last updated: @lastUpadate</div>
+    </div>
+
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="card shadow-sm h-100 border-start">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Customers</h6>
+                            <h2 class="fw-bold mb-0">@ActiveCustomers</h2>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-people text-warning fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-primary">@CustomersWithSites with sites</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card shadow-sm h-100 border-start">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pending Surveys</h6>
+                            <h2 class="fw-bold mb-0">@PendingSites</h2>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-hourglass-split text-info fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-info" style="width: @PendingPercentage%"></div>
+                        </div>
+                        <small class="text-muted">@PendingPercentage% of total</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-12">
+            <div class="card shadow-sm h-100 border-start">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Sites</h6>
+                            <h2 class="fw-bold mb-0">@(ActiveCustomers + CustomersWithSites)</h2>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-pin-map text-primary fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-success">+@NewSitesThisMonth this month</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8 col-md-12">
+            <div class="card shadow-sm h-90">
+                <div class="card-header bg-light py-2">
+                    <h6 class="mb-0 text-muted">Survey Status Weekly</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="weeklyStatusChart" width="800" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-12">
+            <div class="card shadow-sm h-100 border-start ">
+                <div class="card-body pt-5">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Site Feasibility</h6>
+                            <h2 class="fw-bold mb-0">@(FeasibleSites + NotFeasiblesites)</h2>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-bar-chart-line text-success fs-4"></i>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="badge bg-success me-2">Feasible</span>
+                            <span class="fw-semibold">@FeasibleSites</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-danger me-2">Not Feasible</span>
+                            <span class="fw-semibold">@NotFeasiblesites</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <span class="badge @(FeasibilityTrend == "up" ? "bg-success" : "bg-danger")">
+                            <i class="bi bi-arrow-@FeasibilityTrend"></i> @FeasibilityRate%
+                        </span>
+                        <small class="text-muted ms-1">vs last month</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card mt-3">
+        <div class="card-header bg-success opacity-50 text-white">
+            <h5><i class="bi bi-map me-2"></i>ComeNet Site Coverage by Region</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-9">
+                    <div id="_RegionMap" style="height: 500px; width: 100%; position: relative; background: lightgray;"></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="list-group">
+                        @foreach (var region in Regions.OrderByDescending(r => r.SiteCount))
+                        {
+                            <div class="list-group-item list-group-item-action"
+                            style="">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@region.Name</h6>
+                                    <span class="badge bg-info rounded-pill">@region.SiteCount</span>
+                                </div>
+                                <small class="text-muted">@region.Distrcicts.Count districts</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+                    <h6 class="mb-0 text-muted">Recent Customers</h6>
+                    <a href="/customers" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Full Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Email Address</th>
+                                    <th>Next of Kin </th>
+                                    <th>(If Has /Have any  site)</th>
+                                    <th>Recorded Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Recentcustomers?.Any() == true)
+                                {
+                                    @foreach (var customer in Recentcustomers)
+                                    {
+                                        <tr>
+                                            <td>@customer.Type</td>
+                                            <td class="fw-semibold">@customer.Name</td>
+                                            <td>@customer.Phone</td>
+                                            <td>@customer.Email</td>
+                                            <td>@customer.Kin</td>
+                                            <td>
+                                                <span class="badge bg-info">
+                                                    @customer.SiteCount
+                                                </span>
+                                            </td>
+                                            <td>@customer.Date.ToString("D")</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4 text-muted">
+                                            No recent customers found
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+    private bool Mloader = false;
+    private int TotalSites;
+    private int PendingSites = 0;
+    private int FeasibleSites = 0;
+    private int NotFeasiblesites = 0;
+    private int ActiveCustomers = 0;
+    private int ListSites = 0;
+    private int CustomersWithSites = 0;
+    private int NewSitesThisMonth = 0;
+    private decimal PendingPercentage = 0;
+    private string FeasibilityTrend = "up";
+    private decimal FeasibilityRate = 0;
+    private List<Site> RecentSurveys = new();
+    private string lastUpadate = "";
+    //charts
+    private int Pendingsite = 0;
+    private int Rejectedsites = 0;
+    private int ApprovedSites = 0;
+
+    private IJSObjectReference? module;
+    private List<int> ApprovedSitesWeekly = new();
+    private List<int> RejectedSitesWeekly = new();
+    private List<int> PendingSitesWeekly = new();
+    private List<CustomerDto> Recentcustomers = new();
+    //Api
+    private List<Site> Regionsites = new();
+    private List<RegionSummary> Regions = new();
+    private bool MapIsReady = false;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        lastUpadate = DateTime.Now.ToString("dd MMM yyyy HH:mm");
+
+        await LoadSummaryDataAsync();
+        await LoadRecentCustomersAsync();
+        await LoadRegionsAsync();
+
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                // loaders data
+                await _JS.InvokeVoidAsync(
+                    "renderWeeklyChart",
+                    "weeklyStatusChart",
+                    PendingSitesWeekly,
+                    ApprovedSitesWeekly,
+                    RejectedSitesWeekly
+                );
+
+                await LoadBingMapsScript();
+                await Task.Delay(500);
+                await _JS.InvokeVoidAsync("loadRegionMap",Regions);
+                //Console.WriteLine($"[DATA] Loaded regions: {System.Text.Json.JsonSerializer.Serialize(Regions)}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] Initialization failed: {ex.Message}");
+            }
+            StateHasChanged();
+        }
+    }
+    private async Task LoadBingMapsScript()
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("eval", @"
+            if (typeof Microsoft === 'undefined') {
+                console.log('Loading Bing Maps API...');
+                var script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.src = 'https://www.bing.com/api/maps/mapcontrol?key=Ai91jWSRNz5im-pmAC9VFfiJ3M60rgABhneQuAqdpKfvjnnGnXVrfrcA_xLcj8j2&callback=initBingMaps';
+                document.body.appendChild(script);
+            } else {
+                console.log('Bing Maps API already loaded');
+                window.initBingMaps();
+            }
+        ");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ERROR] Failed to load Bing Maps: {ex.Message}");
+        }
+    }
+    private async Task LoadSummaryDataAsync()
+    {
+        //site status
+        var today = DateTime.Today;
+        var lastWeek = today.AddDays(-6);
+        var lastMonth = today.AddMonths(-1);
+
+        var allSites = await _DB.Sites
+            .AsNoTracking()
+            .Where(s => s.RecordedDate >= lastWeek)
+            .Select(s => new { s.SiteStatusId, s.RecordedDate })
+            .ToListAsync();
+
+        PendingSitesWeekly = Enumerable.Range(0, 7)
+            .Select(i => allSites.Count(s => s.SiteStatusId == 1 &&
+                s.RecordedDate.Date == lastWeek.AddDays(i)))
+            .ToList();
+
+        ApprovedSitesWeekly = Enumerable.Range(0, 7)
+            .Select(i => allSites.Count(s => s.SiteStatusId == 2 &&
+                s.RecordedDate.Date == lastWeek.AddDays(i)))
+            .ToList();
+
+        RejectedSitesWeekly = Enumerable.Range(0, 7)
+            .Select(i => allSites.Count(s => s.SiteStatusId == 3 &&
+                s.RecordedDate.Date == lastWeek.AddDays(i)))
+            .ToList();
+        ActiveCustomers = await _DB.Customers.CountAsync();
+        CustomersWithSites = await _DB.Customers.CountAsync(c => c.CustomerSites.Any());
+
+        //pending survey
+        PendingSites = await _DB.Sites
+            .CountAsync(s => s.SiteStatus!.Name == "Pending");
+
+
+        PendingPercentage = TotalSites > 0
+         ? Math.Round((decimal)PendingSites / TotalSites * 100, 1)
+         : 0;
+
+        //site feasibility
+        FeasibleSites = await _DB.Sites
+    .CountAsync(s => s.IsFeasible);
+
+        NotFeasiblesites = await _DB.Sites
+            .CountAsync(x => !x.IsFeasible);
+
+        var lastMonthFeasible = await _DB.Sites
+            .CountAsync(s => s.IsFeasible &&
+                             s.RecordedDate.Month == lastMonth.Month &&
+                             s.RecordedDate.Year == lastMonth.Year);
+
+        FeasibilityRate = lastMonthFeasible > 0
+            ? Math.Round((decimal)(FeasibleSites - lastMonthFeasible) / lastMonthFeasible * 100, 1)
+            : 100;
+
+        FeasibilityTrend = FeasibilityRate >= 0 ? "up" : "down";
+        FeasibilityRate = Math.Abs(FeasibilityRate);
+
+    }
+
+    private async Task LoadRecentCustomersAsync()
+    {
+        Recentcustomers = await _DB.Customers
+            .AsNoTracking()
+            .OrderByDescending(c => c.RecordedDate)
+            .Take(10)
+            .Select(c => new CustomerDto
+                {
+                    Type = c.CustomerType!.Name,
+                    Name = c.Name,
+                    Phone = c.PrimaryPhone,
+                    Email = c.PrimaryEmail,
+                    Kin = c.ContactPerson,
+                    SiteCount = c.CustomerSites!.Count,
+                    Date = c.RecordedDate
+                })
+            .ToListAsync();
+    }
+
+    private async Task LoadRegionsAsync()
+    {
+        var sites = await _DB.Sites
+            .AsNoTracking()
+            .Where(s => s.Region != null)
+            .GroupBy(s => s.Region!)
+            .Select(x => new RegionSummary
+                {
+                    Name = x.Key,
+                    SiteCount = x.Count(),
+                    Distrcicts = x.Select(x => x.District).Distinct().ToList()
+                })
+             .AsSplitQuery()
+            .ToListAsync();
+
+        Regions = sites;
+    }
+ 
+}

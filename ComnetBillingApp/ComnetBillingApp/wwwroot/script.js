@@ -88,7 +88,7 @@ function InquiriesSummary(chartData) {
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         datasets: [
             {
-                label: 'Total Inquiries',  
+                label: 'Total Customers',  
                 data: chartData.customersPerMonth,  
                 backgroundColor: 'rgba(75, 192, 192, 0.2)',  
                 borderColor: 'rgba(75, 192, 192, 1)',  
@@ -153,11 +153,11 @@ window.loadMap = function () {
         console.log("Map is loading ");
     }
 
-    function getCoordinatesFromUserLocation() {
+    function getCoordinatesFromUserLocation() 
+    {
         if (!mapLoaded) {
             return;
         }
-
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(function (position) {
                 const latitude = position.coords.latitude;
@@ -167,14 +167,98 @@ window.loadMap = function () {
 
                 document.getElementById('latitudeInput').value = latitude;
                 document.getElementById('longitudeInput').value = longitude;
+                dotNetObject.invokeMethodAsync('SaveCoordinates', latitude, longitude);
             }, function (error) {
                 document.getElementById('ErrorMessage').classList.remove('d-none');
             });
+
         } else {
             console.error("Geolocation is not supported by this browser.");
             document.getElementById('ErrorMessage').classList.remove('d-none');
         }
     }
+
+    /**weekly status */
+    window.renderWeeklyChart = (canvasId, pending, approved, rejected) => {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        if (ctx) {
+            console.log("[ERROR] data not loading in a week..");
+            return;
+        }
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Approved Sites',
+                        data: approved,
+                        borderColor: 'green',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Rejected Sites',
+                        data: rejected,
+                        borderColor: 'red',
+                        borderDash: [5, 5],
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Pending Sites',
+                        data: pending,
+                        borderColor: 'orange',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    };
+
+    //function getCoordinatesFromUserLocation() {
+    //    if (!mapLoaded) {
+    //        return;
+    //    }
+    //    setTimeout(function () {
+    //        var lat = document.getElementById('latitudeInput');
+    //        if (lat != null) {
+    //            if (navigator.geolocation) {
+    //                navigator.geolocation.getCurrentPosition(function (position) {
+    //                    const latitude = position.coords.latitude;
+    //                    const longitude = position.coords.longitude;
+
+    //                    updateMapWithCoordinates(latitude, longitude);
+
+    //                    document.getElementById('latitudeInput').value = latitude;
+    //                    document.getElementById('longitudeInput').value = longitude;
+    //                    dotNetObject.invokeMethodAsync('SaveCoordinates', latitude, longitude);
+    //                }, function (error) {
+    //                    document.getElementById('ErrorMessage').classList.remove('d-none');
+    //                });
+    //            } else {
+    //                console.error("Geolocation is not supported by this browser.");
+    //                document.getElementById('ErrorMessage').classList.remove('d-none');
+    //            }
+    //        }
+
+    //    }, 100);
+
+    //}
+
 
     function updateMapWithCoordinates(latitude, longitude) {
         const newCoords = new Microsoft.Maps.Location(latitude, longitude);
@@ -209,6 +293,7 @@ window.getLocationSite = function (city) {
         }
 
         function getCoordinatesFromCity() {
+           
             if (!mapLoaded) {
                 console.error('Bing Maps API not loaded yet.');
                 return;
@@ -248,8 +333,16 @@ window.getLocationSite = function (city) {
     }, 10);
 };
 
+//actvity status
 window.initActivityChart = function (data) {
-    const ctx = document.getElementById('activityChart').getContext('2d');
+    const canvas = document.getElementById('statusChart');
+    if (!canvas) {
+        console.error("Canvas element with ID 'statusChart' not found.");
+        return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    console.log("Initializing chart with data:", data);
 
     new Chart(ctx, {
         type: 'bar',
@@ -278,6 +371,67 @@ window.initActivityChart = function (data) {
         }
     });
 };
+
+//site status
+window.renderWeeklyChart = (canvasId, pending, approved, rejected) => {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    if (!ctx) {
+
+        console.warn("canvas does not appear");
+        return;
+    }
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+                {
+                    label: 'Approved Sites',
+                    data: approved,
+                    borderColor: 'green',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4
+                },
+                {
+                    label: 'Rejected Sites',
+                    data: rejected,
+                    borderColor: 'red',
+                    borderDash: [5, 5],
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4
+                },
+                {
+                    label: 'Pending Sites',
+                    data: pending,
+                    borderColor: 'orange',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+        }
+    });
+};
+
+window.showStatus = function (type, message) {
+    alert(message);
+
+    // Or console log for debugging
+    console.log(`${type}: ${message}`);
+};
+
+
 
 //window.getLocationMap = function (latitude, longitude) {
 //    setTimeout(function () {
@@ -332,8 +486,4 @@ window.initActivityChart = function (data) {
 //        }
 //    }, 10);
 //};
-
-
-
-
 
